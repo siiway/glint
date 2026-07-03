@@ -100,17 +100,28 @@ export async function resolveUserProfiles(
 
   if (missIds.size === 0) return { nameMap, usernameMap, avatarMap };
 
-  // Fetch from Prism for cache misses.
-  // teams.get() batch-resolves team members and refreshes team-member cache.
-  // IDs not present in the team may remain unresolved.
+  // Fetch from Prism for cache misses via the OAuth-scoped endpoint
+  // (GET /api/oauth/me/team/:teamId/members, requires teams:read scope).
+  // The session API (GET /api/teams/:id) may not include members when called
+  // with an OAuth access token. IDs not present in the team remain unresolved.
   try {
     const prism = getPrism(config);
-    const { members } = await prism.teams.get(session.accessToken, teamId);
+    const raw = await prism.request<{
+      members: Array<{
+        user_id: string;
+        username?: string;
+        display_name?: string;
+        avatar_url?: string;
+      }>;
+    }>("GET", `/api/oauth/me/team/${teamId}/members`, {
+      token: session.accessToken,
+    });
+    const members = raw.members ?? [];
 
     const puts: Promise<void>[] = [];
     for (const m of members) {
-      const name = m.display_name || m.username;
-      const username = m.username;
+      const name = m.display_name || m.username || m.user_id;
+      const username = m.username || "";
       const avatarUrl: string | null = m.avatar_url ?? null;
 
       if (ttl > 0) {
@@ -137,7 +148,7 @@ export async function resolveUserProfiles(
 
     await Promise.all(puts);
   } catch (error) {
-    // teams.get() failed or token lacks teams:read.
+    // OAuth endpoint failed or token lacks teams:read.
     void error;
   }
 

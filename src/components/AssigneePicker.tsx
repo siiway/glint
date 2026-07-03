@@ -156,11 +156,21 @@ export function AssigneePicker({
     }
     const q = query.trim().toLowerCase();
     if (!q) return base;
-    return base.filter(
+    const matches = base.filter(
       (m) =>
-        m.name.toLowerCase().includes(q) ||
-        m.username.toLowerCase().includes(q),
+        m.username.toLowerCase().includes(q) ||
+        m.name.toLowerCase().includes(q),
     );
+    // Sort: username matches first (priority), then name matches.
+    matches.sort((a, b) => {
+      const aUser = a.username.toLowerCase().includes(q) ? 0 : 1;
+      const bUser = b.username.toLowerCase().includes(q) ? 0 : 1;
+      if (aUser !== bUser) return aUser - bUser;
+      return (a.username || "")
+        .toLowerCase()
+        .localeCompare((b.username || "").toLowerCase());
+    });
+    return matches;
   }, [members, assignees, query]);
 
   const commit = async (nextIds: string[]) => {

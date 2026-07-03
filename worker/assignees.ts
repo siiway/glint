@@ -119,6 +119,37 @@ export async function getAssignableMembers(
     ];
   }
 
+  // Use the OAuth-scoped endpoint (GET /api/oauth/me/team/:teamId/members)
+  // which is documented to require teams:read scope. The session API endpoint
+  // (GET /api/teams/:id) may not include members when called with an OAuth
+  // access token — Prism filters the member list based on scopes and
+  // teams:read alone may only return the caller's own membership.
+  try {
+    const prism = getPrism(config);
+    const raw = await prism.request<{
+      members: Array<{
+        user_id: string;
+        username?: string;
+        display_name?: string;
+        avatar_url?: string;
+      }>;
+    }>("GET", `/api/oauth/me/team/${teamId}/members`, {
+      token: session.accessToken,
+    });
+    const members = raw.members ?? [];
+    if (members.length > 0) {
+      return members.map((m) => ({
+        userId: m.user_id,
+        name: m.display_name || m.username || m.user_id,
+        username: m.username || "",
+        avatarUrl: m.avatar_url ?? null,
+      }));
+    }
+  } catch (e) {
+    console.error("getAssignableMembers: OAuth endpoint failed:", e);
+  }
+
+  // Fallback: try the session API for environments where it works.
   try {
     const prism = getPrism(config);
     const { members } = await prism.teams.get(session.accessToken, teamId);
@@ -128,18 +159,19 @@ export async function getAssignableMembers(
       username: m.username,
       avatarUrl: m.avatar_url ?? null,
     }));
-  } catch {
-    // Token may lack teams:read, or Prism unreachable. Fall back to just the
-    // caller so self-assignment still works.
-    return [
-      {
-        userId: session.userId,
-        name: session.displayName || session.username,
-        username: session.username,
-        avatarUrl: session.avatarUrl ?? null,
-      },
-    ];
+  } catch (e) {
+    console.error("getAssignableMembers: session API fallback failed:", e);
   }
+
+  // Last resort: return just the caller so self-assignment still works.
+  return [
+    {
+      userId: session.userId,
+      name: session.displayName || session.username,
+      username: session.username,
+      avatarUrl: session.avatarUrl ?? null,
+    },
+  ];
 }
 
 // ─── "Assigned to me" list expand/collapse state ────────────────────────────
