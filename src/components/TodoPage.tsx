@@ -52,6 +52,7 @@ import {
   ArrowDown24Regular,
   ArrowMove24Regular,
   ChevronDoubleRight20Regular,
+  ArrowSync24Regular,
 } from "@fluentui/react-icons";
 import { useNavigate, useMatch } from "react-router-dom";
 import { useAuth } from "../auth";
@@ -75,7 +76,7 @@ import {
   BUILTIN_SITE_DEFAULT,
   type ActionKey,
 } from "../utils/actionBar";
-import { useRealtimeSync, type WsEvent } from "../hooks/useRealtimeSync";
+import { useRealtimeSync, type WsEvent, type RealtimeHandle } from "../hooks/useRealtimeSync";
 import {
   useUserSettings,
   DEFAULT_COMPLETE_SOUND_URL,
@@ -354,6 +355,7 @@ export function TodoPage() {
   const [loadingTodos, setLoadingTodos] = useState(false);
   const fetchSetsAbort = useRef<AbortController | null>(null);
   const fetchTodosAbort = useRef<AbortController | null>(null);
+  const wsHandle = useRef<RealtimeHandle | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [switchingSpace, setSwitchingSpace] = useState(false);
 
@@ -691,6 +693,9 @@ export function TodoPage() {
     setId: selectedSetId ?? "",
     enabled: !!selectedSpaceId && !!selectedSetId && !isAssignedView,
     transport: userSettings.realtime_transport ?? "auto",
+    onReady: useCallback((handle: RealtimeHandle) => {
+      wsHandle.current = handle;
+    }, []),
     onEvent: useCallback(
       (event: WsEvent) => {
         if (event.type === "todo:moved") {
@@ -788,6 +793,10 @@ export function TodoPage() {
   const selectedSet = sets.find((s) => s.id === selectedSetId);
   const commentTodo = todos.find((t) => t.id === commentTodoId);
   const canDrag = !isMobile;
+  const isWsSync = (userSettings.realtime_transport ?? "auto") === "ws";
+  const wsSend = (msg: Record<string, unknown>) => {
+    wsHandle.current?.sendMessage(msg as Parameters<RealtimeHandle["sendMessage"]>[0]);
+  };
 
   // Split lists when set is configured to show completed separately
   const splitCompleted = selectedSet?.splitCompleted ?? false;
@@ -800,6 +809,9 @@ export function TodoPage() {
     const title = parentId ? subTitle : newTitle;
     if (!title.trim() || adding || !selectedSpaceId || !selectedSetId) return;
     setAdding(true);
+    if (isWsSync) {
+      wsSend({ type: "todo:create", title, parentId: parentId ?? undefined });
+    }
     const res = await fetch(
       `/api/teams/${selectedSpaceId}/sets/${selectedSetId}/todos`,
       {
@@ -826,6 +838,9 @@ export function TodoPage() {
       prev.map((t) => (t.id === todo.id ? { ...t, completed } : t)),
     );
     if (completed) playCompleteSound();
+    if (isWsSync) {
+      wsSend({ type: "todo:update", id: todo.id, patch: { completed } });
+    }
     await fetch(`/api/teams/${selectedSpaceId}/todos/${todo.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -834,6 +849,9 @@ export function TodoPage() {
   };
 
   const deleteTodo = async (id: string) => {
+    if (isWsSync) {
+      wsSend({ type: "todo:delete", id });
+    }
     const toRemove = new Set<string>();
     const collect = (pid: string) => {
       toRemove.add(pid);
@@ -902,6 +920,9 @@ export function TodoPage() {
       ),
     );
     setEditingId(null);
+    if (isWsSync) {
+      wsSend({ type: "todo:update", id: todoId, patch: { title: editTitle.trim() } });
+    }
     await fetch(`/api/teams/${selectedSpaceId}/todos/${todoId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -954,6 +975,11 @@ export function TodoPage() {
     );
     setSelected(new Set());
     if (completed && ids.length > 0) playCompleteSound();
+    if (isWsSync) {
+      for (const id of ids) {
+        wsSend({ type: "todo:update", id, patch: { completed } });
+      }
+    }
     await Promise.all(
       ids.map((id) =>
         fetch(`/api/teams/${selectedSpaceId}/todos/${id}`, {
@@ -967,6 +993,11 @@ export function TodoPage() {
 
   const bulkDelete = async () => {
     const ids = [...selected];
+    if (isWsSync) {
+      for (const id of ids) {
+        wsSend({ type: "todo:delete", id });
+      }
+    }
     const toRemove = new Set<string>();
     const collect = (pid: string) => {
       toRemove.add(pid);
@@ -1021,6 +1052,11 @@ export function TodoPage() {
       ),
     );
     setDragIndex(null);
+    setDragOverIndex(null);
+    dragCounter.current = 0;
+    if (isWsSync) {
+      wsSend({ type: "todo:reorder", items });
+    }
     await fetch(`/api/teams/${selectedSpaceId}/todos/reorder`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1082,6 +1118,9 @@ export function TodoPage() {
     subDragParentIdRef.current = null;
     setSubDragIndex(null);
     setSubDragParentId(null);
+    if (isWsSync) {
+      wsSend({ type: "todo:reorder", items });
+    }
     await fetch(`/api/teams/${selectedSpaceId}/todos/reorder`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1179,6 +1218,10 @@ export function TodoPage() {
     const refIdx = siblings.findIndex((t) => t.id === refTodoId);
     const insertIdx = position === "after" ? refIdx + 1 : refIdx;
 
+    if (isWsSync) {
+      wsSend({ type: "todo:create", title, parentId: refTodo.parentId ?? undefined });
+    }
+
     const res = await fetch(
       `/api/teams/${selectedSpaceId}/sets/${selectedSetId}/todos`,
       {
@@ -1208,6 +1251,9 @@ export function TodoPage() {
         orderMap[t.id] != null ? { ...t, sortOrder: orderMap[t.id] } : t,
       );
     });
+    if (isWsSync) {
+      wsSend({ type: "todo:reorder", items });
+    }
     await fetch(`/api/teams/${selectedSpaceId}/todos/reorder`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -2309,6 +2355,14 @@ export function TodoPage() {
                   >
                     {selectedSet?.name ?? "Todos"}
                   </Title2>
+                  <Tooltip content={t.refreshList} relationship="label">
+                    <Button
+                      appearance="subtle"
+                      icon={<ArrowSync24Regular />}
+                      size="small"
+                      onClick={() => void fetchTodos()}
+                    />
+                  </Tooltip>
                 </div>
                 <Caption1 style={{ whiteSpace: "nowrap" }}>
                   {userSettings.detailed_status

@@ -84,7 +84,7 @@ export type UserSettings = {
   /** User's personal action bar key order. Null = use workspace/site default. */
   action_bar?: string[] | null;
   /** Preferred realtime transport. "auto" tries WS then falls back to SSE. */
-  realtime_transport?: "ws" | "sse" | "auto";
+  realtime_transport?: "ws" | "sse" | "auto" | "none";
   /** Whether browser favicon follows the currently selected workspace icon. */
   workspace_favicon?: boolean;
   /** Whether to show completed/remaining counts in the header. */

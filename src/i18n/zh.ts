@@ -188,7 +188,9 @@ const zh: typeof en = {
   userPrefsRealtimeAuto: "自动（WebSocket → SSE 回退）",
   userPrefsRealtimeWs: "仅 WebSocket",
   userPrefsRealtimeSse: "仅服务器推送事件（SSE）",
-  userPrefsRealtimeHint: "WebSocket 更高效；SSE 在严格代理环境下也能正常工作。",
+  userPrefsRealtimeNone: "不同步（仅使用刷新按钮）",
+  userPrefsRealtimeHint: "WebSocket 更高效；SSE 在严格代理环境下也能正常工作。\"不同步\" 完全禁用实时同步——使用刷新按钮代替。",
+  refreshList: "刷新列表",
   userPrefsWorkspaceFavicon: "将当前工作区图标用作 favicon",
   userPrefsWorkspaceFaviconHint:
     "当工作区没有图标时，Glint 会根据工作区名称生成字母 favicon。",

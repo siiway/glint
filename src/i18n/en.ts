@@ -199,8 +199,10 @@ export default {
   userPrefsRealtimeAuto: "Auto (WebSocket → SSE fallback)",
   userPrefsRealtimeWs: "WebSocket only",
   userPrefsRealtimeSse: "Server-Sent Events only",
+  userPrefsRealtimeNone: "No sync (refresh button only)",
   userPrefsRealtimeHint:
-    "WebSocket is more efficient; SSE works through strict proxies.",
+    "WebSocket is more efficient; SSE works through strict proxies. \"No sync\" disables realtime entirely — use the refresh button instead.",
+  refreshList: "Refresh list",
   userPrefsWorkspaceFavicon: "Use current workspace icon as favicon",
   userPrefsWorkspaceFaviconHint:
     "When a workspace has no icon, Glint generates a letter favicon from its name.",

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 
 export type UserSettings = {
   action_bar?: string[] | null;
-  realtime_transport?: "ws" | "sse" | "auto";
+  realtime_transport?: "ws" | "sse" | "auto" | "none";
   workspace_favicon?: boolean;
   detailed_status?: boolean;
   personal_avatar_icon?: boolean;

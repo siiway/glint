@@ -243,7 +243,7 @@ export function SettingsPage({
   const [editWsActions, setEditWsActions] = useState<ActionKey[]>(
     () => loadWorkspaceActionBar(teamId) ?? ACTION_BAR_SITE_FALLBACK,
   );
-  const [editTransport, setEditTransport] = useState<"ws" | "sse" | "auto">(
+  const [editTransport, setEditTransport] = useState<"ws" | "sse" | "auto" | "none">(
     () => userSettings.realtime_transport ?? "auto",
   );
   const [editWorkspaceFavicon, setEditWorkspaceFavicon] = useState<boolean>(
@@ -1093,7 +1093,7 @@ export function SettingsPage({
             <RadioGroup
               value={editTransport}
               onChange={(_, d) =>
-                setEditTransport(d.value as "ws" | "sse" | "auto")
+                setEditTransport(d.value as "ws" | "sse" | "auto" | "none")
               }
               layout="vertical"
               style={{ marginTop: 6 }}
@@ -1101,6 +1101,7 @@ export function SettingsPage({
               <Radio value="auto" label={t.userPrefsRealtimeAuto} />
               <Radio value="ws" label={t.userPrefsRealtimeWs} />
               <Radio value="sse" label={t.userPrefsRealtimeSse} />
+              <Radio value="none" label={t.userPrefsRealtimeNone} />
             </RadioGroup>
             <Body1
               style={{

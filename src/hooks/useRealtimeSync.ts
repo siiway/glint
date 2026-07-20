@@ -3,7 +3,17 @@ import type { WsEvent } from "./useWebSocket";
 
 export type { WsEvent };
 
-type Transport = "ws" | "sse" | "auto";
+type Transport = "ws" | "sse" | "auto" | "none";
+
+export type ClientMessage =
+  | { type: "todo:create"; title: string; parentId?: string }
+  | { type: "todo:update"; id: string; patch: Partial<{ title: string; completed: boolean }> }
+  | { type: "todo:delete"; id: string }
+  | { type: "todo:reorder"; items: { id: string; sortOrder: number }[] };
+
+export type RealtimeHandle = {
+  sendMessage: (msg: ClientMessage) => void;
+};
 
 type Options = {
   teamId: string;
@@ -11,7 +21,11 @@ type Options = {
   onEvent: (event: WsEvent) => void;
   enabled?: boolean;
   transport?: Transport;
+  onReady?: (handle: RealtimeHandle) => void;
 };
+
+const HEARTBEAT_INTERVAL = 30000;
+const HEARTBEAT_TIMEOUT = 90000;
 
 export function useRealtimeSync({
   teamId,
@@ -19,14 +33,39 @@ export function useRealtimeSync({
   onEvent,
   enabled = true,
   transport = "auto",
+  onReady,
 }: Options) {
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || transport === "none") return;
 
     let unmounted = false;
     let cleanup: (() => void) | null = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
     let retryDelay = 500;
+    let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+    let heartbeatTimeout: ReturnType<typeof setTimeout> | null = null;
+    let socket: WebSocket | null = null;
+
+    const resetHeartbeat = () => {
+      if (heartbeatTimeout) clearTimeout(heartbeatTimeout);
+      heartbeatTimeout = setTimeout(() => {
+        socket?.close();
+      }, HEARTBEAT_TIMEOUT);
+    };
+
+    const startHeartbeat = () => {
+      resetHeartbeat();
+      heartbeatTimer = setInterval(() => {
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify({ type: "ping" }));
+        }
+      }, HEARTBEAT_INTERVAL);
+    };
+
+    const stopHeartbeat = () => {
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      if (heartbeatTimeout) clearTimeout(heartbeatTimeout);
+    };
 
     const scheduleRetry = (fn: () => void) => {
       const delay = retryDelay;
@@ -42,7 +81,9 @@ export function useRealtimeSync({
 
       es.onmessage = (ev) => {
         try {
-          const event = JSON.parse(ev.data as string) as WsEvent;
+          const data = ev.data as string;
+          if (data === "ping") return;
+          const event = JSON.parse(data) as WsEvent;
           onEvent(event);
         } catch (error) {
           void error;
@@ -76,22 +117,36 @@ export function useRealtimeSync({
 
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
       const url = `${proto}//${location.host}/api/teams/${teamId}/sets/${setId}/ws`;
-      const socket = new WebSocket(url);
+      socket = new WebSocket(url);
 
       socket.onopen = () => {
         retryDelay = 500;
+        startHeartbeat();
+        onReady?.({
+          sendMessage: (msg: ClientMessage) => {
+            if (socket && socket.readyState === WebSocket.OPEN) {
+              socket.send(JSON.stringify(msg));
+            }
+          },
+        });
       };
 
       socket.onmessage = (ev) => {
         try {
-          const event = JSON.parse(ev.data as string) as WsEvent;
-          onEvent(event);
+          const data = JSON.parse(ev.data as string) as WsEvent | { type: "pong" };
+          if (data.type === "pong") {
+            resetHeartbeat();
+            return;
+          }
+          if (data.type === "realtime:ready") return;
+          onEvent(data as WsEvent);
         } catch (error) {
           void error;
         }
       };
 
       socket.onclose = () => {
+        stopHeartbeat();
         if (unmounted) return;
         if (fallbackToSse) {
           connectSse();
@@ -102,8 +157,11 @@ export function useRealtimeSync({
         });
       };
 
-      socket.onerror = () => socket.close();
-      cleanup = () => socket.close();
+      socket.onerror = () => socket?.close();
+      cleanup = () => {
+        stopHeartbeat();
+        socket?.close();
+      };
     };
 
     if (transport === "sse") {
@@ -117,7 +175,8 @@ export function useRealtimeSync({
     return () => {
       unmounted = true;
       if (retry) clearTimeout(retry);
+      stopHeartbeat();
       cleanup?.();
     };
-  }, [teamId, setId, onEvent, enabled, transport]);
+  }, [teamId, setId, onEvent, enabled, transport, onReady]);
 }

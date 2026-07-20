@@ -14,15 +14,15 @@ function getStub(env: Bindings, teamId: string) {
 }
 
 /** Fire-and-forget broadcast to the team's Durable Object. */
-export function broadcast(
+export async function broadcast(
   env: Bindings,
   teamId: string,
   event: Record<string, unknown>,
-): void {
+): Promise<void> {
   const stub = getStub(env, teamId);
   if (!stub) return;
   try {
-    void stub.fetch(
+    await stub.fetch(
       new Request("https://do-internal/broadcast", {
         method: "POST",
         body: JSON.stringify(event),
@@ -30,7 +30,7 @@ export function broadcast(
       }),
     );
   } catch (error) {
-    void error;
+    console.error("[realtime] broadcast failed:", error);
   }
 }
 
@@ -39,6 +39,7 @@ export async function handleWsUpgrade(c: Ctx): Promise<Response> {
   const teamId = c.req.param("teamId")!;
   const setId = c.req.param("setId")!;
   const stub = getStub(c.env, teamId);
+  const session = c.get("session");
   if (!stub) {
     return c.json(
       { error: "Realtime sync is not available on this deployment" },
@@ -57,6 +58,7 @@ export async function handleWsUpgrade(c: Ctx): Promise<Response> {
   const doUrl = new URL(c.req.url);
   doUrl.pathname = "/ws";
   doUrl.searchParams.set("setId", setId);
+  doUrl.searchParams.set("userId", session.userId);
   return stub.fetch(new Request(doUrl.toString(), c.req.raw));
 }
 

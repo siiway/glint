@@ -167,7 +167,7 @@ export const createTodo = async (c: Ctx): Promise<Response> => {
     updatedAt: now,
   };
 
-  broadcast(c.env, teamId, { type: "todo:created", setId, todo: newTodo });
+  c.executionCtx.waitUntil(broadcast(c.env, teamId, { type: "todo:created", setId, todo: newTodo }));
   return c.json({ todo: newTodo }, 201);
 };
 
@@ -278,11 +278,11 @@ export const patchTodo = async (c: Ctx): Promise<Response> => {
     .bind(...values)
     .run();
 
-  broadcast(c.env, teamId, {
+  c.executionCtx.waitUntil(broadcast(c.env, teamId, {
     type: "todo:updated",
     setId: existing.set_id,
     todo: { id: todoId, ...body },
-  });
+  }));
 
   return c.json({ ok: true });
 };
@@ -320,11 +320,11 @@ export const reorderTodos = async (c: Ctx): Promise<Response> => {
   );
 
   if (reorderSetId) {
-    broadcast(c.env, teamId, {
+    c.executionCtx.waitUntil(broadcast(c.env, teamId, {
       type: "todo:reordered",
       setId: reorderSetId,
       items,
-    });
+    }));
   }
 
   return c.json({ ok: true });
@@ -453,21 +453,21 @@ export const moveTodo = async (c: Ctx): Promise<Response> => {
   // Notify viewers of the source set (subtree removed) and the target set (new
   // content). The Durable Object delivers each broadcast only to clients
   // subscribed to that broadcast's setId, so we emit one per affected set.
-  broadcast(c.env, teamId, {
+  c.executionCtx.waitUntil(broadcast(c.env, teamId, {
     type: "todo:moved",
     setId: existing.set_id,
     id: todoId,
     fromSetId: existing.set_id,
     toSetId: targetSetId,
-  });
+  }));
   if (existing.set_id !== targetSetId) {
-    broadcast(c.env, teamId, {
+    c.executionCtx.waitUntil(broadcast(c.env, teamId, {
       type: "todo:moved",
       setId: targetSetId,
       id: todoId,
       fromSetId: existing.set_id,
       toSetId: targetSetId,
-    });
+    }));
   }
 
   return c.json({ ok: true });
@@ -497,11 +497,11 @@ export const deleteTodo = async (c: Ctx): Promise<Response> => {
     .bind(todoId, teamId)
     .run();
 
-  broadcast(c.env, teamId, {
+  c.executionCtx.waitUntil(broadcast(c.env, teamId, {
     type: "todo:deleted",
     setId: existing.set_id,
     id: todoId,
-  });
+  }));
 
   return c.json({ ok: true });
 };

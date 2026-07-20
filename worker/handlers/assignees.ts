@@ -105,12 +105,12 @@ export const setAssignees = async (c: Ctx): Promise<Response> => {
   );
   const assignees = resolved.get(todoId) ?? [];
 
-  broadcast(c.env, teamId, {
+  c.executionCtx.waitUntil(broadcast(c.env, teamId, {
     type: "todo:assigned",
     setId: existing.set_id,
     id: todoId,
     assignees,
-  });
+  }));
 
   return c.json({ ok: true, assignees });
 };
