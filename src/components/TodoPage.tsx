@@ -482,10 +482,13 @@ export function TodoPage() {
 
   const [prevSelectedSetIdForSelection, setPrevSelectedSetIdForSelection] =
     useState(selectedSetId);
-  if (prevSelectedSetIdForSelection !== selectedSetId) {
-    setPrevSelectedSetIdForSelection(selectedSetId);
-    setSelected(new Set());
-  }
+  useEffect(() => {
+    if (prevSelectedSetIdForSelection !== selectedSetId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPrevSelectedSetIdForSelection(selectedSetId);
+      setSelected(new Set());
+    }
+  }, [prevSelectedSetIdForSelection, selectedSetId]);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -853,15 +856,15 @@ export function TodoPage() {
     setTodos((prev) =>
       prev.map((t) => (t.id === todo.id ? { ...t, completed } : t)),
     );
-    if (completed) playCompleteSound();
     if (isWsSync) {
       wsSend({ type: "todo:update", id: todo.id, patch: { completed } });
     }
-    await fetch(`/api/teams/${selectedSpaceId}/todos/${todo.id}`, {
+    const res = await fetch(`/api/teams/${selectedSpaceId}/todos/${todo.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ completed }),
     });
+    if (res.ok && completed) playCompleteSound();
   };
 
   const deleteTodo = async (id: string) => {
@@ -990,13 +993,12 @@ export function TodoPage() {
       prev.map((t) => (selected.has(t.id) ? { ...t, completed } : t)),
     );
     setSelected(new Set());
-    if (completed && ids.length > 0) playCompleteSound();
     if (isWsSync) {
       for (const id of ids) {
         wsSend({ type: "todo:update", id, patch: { completed } });
       }
     }
-    await Promise.all(
+    const results = await Promise.all(
       ids.map((id) =>
         fetch(`/api/teams/${selectedSpaceId}/todos/${id}`, {
           method: "PATCH",
@@ -1005,6 +1007,8 @@ export function TodoPage() {
         }),
       ),
     );
+    if (completed && ids.length > 0 && results.some((r) => r.ok))
+      playCompleteSound();
   };
 
   const bulkDelete = async () => {

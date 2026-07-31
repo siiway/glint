@@ -119,8 +119,9 @@ export function CommentsDialog({
   };
 
   const deleteComment = async (commentId: string) => {
+    if (!todoId) return;
     setComments((prev) => prev.filter((c) => c.id !== commentId));
-    if (todoId) onCommentCountChange(todoId, -1);
+    onCommentCountChange(todoId, -1);
     await fetch(`/api/teams/${teamId}/todos/${todoId}/comments/${commentId}`, {
       method: "DELETE",
     });

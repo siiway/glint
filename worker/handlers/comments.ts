@@ -91,6 +91,8 @@ export const createComment = async (c: Ctx): Promise<Response> => {
 
   const { body } = await c.req.json<{ body: string }>();
   if (!body?.trim()) return c.json({ error: "Body is required" }, 400);
+  if (body.trim().length > 50000)
+    return c.json({ error: "Body is too long" }, 400);
 
   const id = crypto.randomUUID();
   const now = new Date().toISOString();

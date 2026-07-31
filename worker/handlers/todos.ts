@@ -91,6 +91,8 @@ export const createTodo = async (c: Ctx): Promise<Response> => {
   }>();
   const trimmedTitle = title?.trim();
   if (!trimmedTitle) return c.json({ error: "Title is required" }, 400);
+  if (trimmedTitle.length > 10000)
+    return c.json({ error: "Title is too long" }, 400);
 
   const permKey: PermissionKey = parentId ? "add_subtodos" : "create_todos";
   if (!(await hasPermission(c.env.DB, teamId, role, permKey, setId))) {

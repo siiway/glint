@@ -38,6 +38,14 @@ self-assign shortcut. Runtime feature detection lives in `worker/assignees.ts`
 `src/components/AssignedToMe.tsx`; the GitHub-style picker is
 `src/components/AssigneePicker.tsx`.
 
+## Documentation
+
+Keep the documentation up to date. Whenever you add, change, or remove an API
+endpoint, configuration option, permission, or user-facing feature, update the
+corresponding pages under `docs/` **in the same change**. Remember to update
+both the English (`docs/`) and Chinese (`docs/zh/`) versions, and adjust the
+sidebar in `docs/.vitepress/config.ts` when adding or removing pages.
+
 ## Contributing
 
 Also follow the instructions in `CONTRIBUTING.md`.

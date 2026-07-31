@@ -19,7 +19,11 @@ const LS_KEY = "glint_user_settings_cache";
 function readCache(): UserSettings {
   try {
     const v = localStorage.getItem(LS_KEY);
-    if (v) return JSON.parse(v) as UserSettings;
+    if (v) {
+      const parsed = JSON.parse(v);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
+        return parsed as UserSettings;
+    }
   } catch (error) {
     void error;
   }

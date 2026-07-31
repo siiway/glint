@@ -1508,9 +1508,11 @@ export function SettingsPage({
                                   size="small"
                                   icon={<Copy24Regular />}
                                   onClick={() => {
-                                    navigator.clipboard.writeText(
-                                      `${window.location.origin}/shared/${link.token}`,
-                                    );
+                                    navigator.clipboard
+                                      .writeText(
+                                        `${window.location.origin}/shared/${link.token}`,
+                                      )
+                                      .catch(() => {});
                                     setCopiedToken(link.token);
                                     setTimeout(
                                       () => setCopiedToken(null),

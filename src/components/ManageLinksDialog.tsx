@@ -256,7 +256,7 @@ export function ManageLinksDialog({
 
   const copyLink = (token: string) => {
     const url = `${window.location.origin}/shared/${token}`;
-    navigator.clipboard.writeText(url);
+    navigator.clipboard.writeText(url).catch(() => {});
     setCopied(token);
     setTimeout(() => setCopied(null), 2000);
   };
@@ -683,9 +683,11 @@ export function ManageLinksDialog({
                                 size="small"
                                 icon={<Copy24Regular />}
                                 onClick={() => {
-                                  navigator.clipboard.writeText(
-                                    getBadgeMarkdown(link.token),
-                                  );
+                                  navigator.clipboard
+                                    .writeText(
+                                      getBadgeMarkdown(link.token),
+                                    )
+                                    .catch(() => {});
                                   setCopied(`bmd-${link.token}`);
                                   setTimeout(() => setCopied(null), 2000);
                                 }}
@@ -698,9 +700,11 @@ export function ManageLinksDialog({
                                 size="small"
                                 icon={<Copy24Regular />}
                                 onClick={() => {
-                                  navigator.clipboard.writeText(
-                                    getBadgeUrl(link.token),
-                                  );
+                                  navigator.clipboard
+                                    .writeText(
+                                      getBadgeUrl(link.token),
+                                    )
+                                    .catch(() => {});
                                   setCopied(`burl-${link.token}`);
                                   setTimeout(() => setCopied(null), 2000);
                                 }}
@@ -859,10 +863,12 @@ export function ManageLinksDialog({
                                   <Button
                                     size="small"
                                     icon={<Copy24Regular />}
-                                    onClick={() => {
-                                      navigator.clipboard.writeText(
-                                        getTodoListMarkdown(link.token),
-                                      );
+                                      onClick={() => {
+                                        navigator.clipboard
+                                          .writeText(
+                                            getTodoListMarkdown(link.token),
+                                          )
+                                          .catch(() => {});
                                       setCopied(`lmd-${link.token}`);
                                       setTimeout(() => setCopied(null), 2000);
                                     }}
@@ -874,10 +880,12 @@ export function ManageLinksDialog({
                                   <Button
                                     size="small"
                                     icon={<Copy24Regular />}
-                                    onClick={() => {
-                                      navigator.clipboard.writeText(
-                                        getTodoListUrl(link.token),
-                                      );
+                                      onClick={() => {
+                                        navigator.clipboard
+                                          .writeText(
+                                            getTodoListUrl(link.token),
+                                          )
+                                          .catch(() => {});
                                       setCopied(`lurl-${link.token}`);
                                       setTimeout(() => setCopied(null), 2000);
                                     }}

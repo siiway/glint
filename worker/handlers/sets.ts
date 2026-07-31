@@ -116,6 +116,8 @@ export const createSet = async (c: Ctx): Promise<Response> => {
   const { name } = await c.req.json<{ name: string }>();
   const trimmedName = name?.trim();
   if (!trimmedName) return c.json({ error: "Name is required" }, 400);
+  if (trimmedName.length > 1000)
+    return c.json({ error: "Name is too long" }, 400);
 
   const duplicated = await c.env.DB.prepare(
     "SELECT id FROM todo_sets WHERE team_id = ? AND name = ?",

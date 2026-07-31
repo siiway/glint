@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Button,
   Dropdown,
@@ -52,16 +52,15 @@ export function MoveTodoDialog({
   const [targetSetId, setTargetSetId] = useState(defaultSetId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [prevOpen, setPrevOpen] = useState(open);
 
-  if (prevOpen !== open) {
-    setPrevOpen(open);
+  useEffect(() => {
     if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTargetSetId(defaultSetId);
       setError(null);
       setBusy(false);
     }
-  }
+  }, [open, defaultSetId]);
 
   const targetName = sets.find((s) => s.id === targetSetId)?.name ?? "";
 
