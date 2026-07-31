@@ -76,6 +76,7 @@ import {
   BUILTIN_SITE_DEFAULT,
   type ActionKey,
 } from "../utils/actionBar";
+import { setAccentColor } from "../store/accent";
 import { useRealtimeSync, type WsEvent, type RealtimeHandle } from "../hooks/useRealtimeSync";
 import {
   useUserSettings,
@@ -113,28 +114,28 @@ const useStyles = makeStyles({
     overflow: "hidden",
   },
   mainHeader: {
-    padding: "16px 24px",
+    padding: "12px 20px",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
+    borderBottom: `2px solid ${tokens.colorNeutralStroke1}`,
     gap: "8px",
   },
   mainHeaderMobile: {
-    padding: "12px 16px",
+    padding: "10px 12px",
   },
   mainContent: {
     flex: 1,
     overflowY: "auto",
-    padding: "16px 24px",
+    padding: "12px 20px",
   },
   mainContentMobile: {
-    padding: "12px 16px",
+    padding: "8px 12px",
   },
   inputRow: {
     display: "flex",
     gap: "8px",
-    marginBottom: "16px",
+    marginBottom: "12px",
   },
   inputFlex: {
     flex: 1,
@@ -151,10 +152,15 @@ const useStyles = makeStyles({
     alignItems: "center",
     gap: "6px",
     padding: "6px 8px",
-    borderRadius: tokens.borderRadiusMedium,
+    borderRadius: "6px",
     userSelect: "none" as const,
+    border: "1px solid transparent",
+    transition: "border-top-color 0.12s, border-right-color 0.12s, border-bottom-color 0.12s, border-left-color 0.12s",
     "&:hover": {
-      backgroundColor: tokens.colorNeutralBackground1Hover,
+      borderTopColor: tokens.colorNeutralStroke2,
+      borderRightColor: tokens.colorNeutralStroke2,
+      borderBottomColor: tokens.colorNeutralStroke2,
+      borderLeftColor: tokens.colorNeutralStroke2,
     },
   },
   todoItemMobile: {
@@ -162,7 +168,11 @@ const useStyles = makeStyles({
     gap: "8px",
   },
   todoItemSelected: {
-    backgroundColor: tokens.colorNeutralBackground1Selected,
+    borderTopColor: tokens.colorNeutralForeground1,
+    borderRightColor: tokens.colorNeutralForeground1,
+    borderBottomColor: tokens.colorNeutralForeground1,
+    borderLeftColor: tokens.colorNeutralForeground1,
+    backgroundColor: tokens.colorNeutralBackground1,
   },
   todoItemDragging: {
     opacity: "0.4",
@@ -261,7 +271,7 @@ const useStyles = makeStyles({
   },
   empty: {
     textAlign: "center" as const,
-    padding: "48px 0",
+    padding: "32px 0",
     color: tokens.colorNeutralForeground4,
   },
   actionBar: {
@@ -535,6 +545,7 @@ export function TodoPage() {
         setSiteName("Glint");
         setSiteLogo("");
         setDefaultTimezone("UTC");
+        setAccentColor("");
       });
       return;
     }
@@ -547,11 +558,15 @@ export function TodoPage() {
             site_name: string;
             site_logo_url: string;
             default_timezone?: string;
+            accent_color?: string;
           };
         }) => {
           setSiteName(data.settings.site_name || "Glint");
           setSiteLogo(data.settings.site_logo_url || "");
           setDefaultTimezone(data.settings.default_timezone || "UTC");
+          if (data.settings.accent_color) {
+            setAccentColor(data.settings.accent_color);
+          }
         },
       )
       .catch(() => {});
@@ -718,6 +733,7 @@ export function TodoPage() {
           }
           return;
         }
+        if (event.type === "realtime:ready") return;
         if (event.setId !== selectedSetId) return;
         setTodos((prev) => {
           switch (event.type) {
@@ -1384,11 +1400,15 @@ export function TodoPage() {
             site_name: string;
             site_logo_url: string;
             default_timezone?: string;
+            accent_color?: string;
           };
         }) => {
           setSiteName(data.settings.site_name || "Glint");
           setSiteLogo(data.settings.site_logo_url || "");
           setDefaultTimezone(data.settings.default_timezone || "UTC");
+          if (data.settings.accent_color) {
+            setAccentColor(data.settings.accent_color);
+          }
         },
       )
       .catch(() => {});
@@ -2743,7 +2763,6 @@ export function TodoPage() {
             border: `1px solid ${tokens.colorPaletteRedBorder1}`,
             borderRadius: tokens.borderRadiusMedium,
             padding: "8px 14px",
-            boxShadow: tokens.shadow16,
             maxWidth: "90vw",
           }}
         >

@@ -3,7 +3,6 @@ import {
   Button,
   Title1,
   Body1,
-  CardHeader,
   makeStyles,
   tokens,
 } from "@fluentui/react-components";
@@ -16,6 +15,8 @@ const useStyles = makeStyles({
     fontSize: "48px",
     color: tokens.colorPaletteRedForeground1,
     marginBottom: "16px",
+    display: "flex",
+    justifyContent: "center",
   },
   title: {
     marginBottom: "8px",
@@ -33,7 +34,9 @@ export function NotAuthorizedPage() {
 
   return (
     <AuthShell>
-      <CardHeader image={<LockClosed24Regular className={styles.icon} />} />
+      <div className={styles.icon}>
+        <LockClosed24Regular />
+      </div>
       <Title1 className={styles.title}>{t.notAuthorizedTitle}</Title1>
       <Body1 className={styles.subtitle}>{t.notAuthorizedDesc}</Body1>
       <Button appearance="primary" size="large" onClick={() => navigate("/")}>

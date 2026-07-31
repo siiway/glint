@@ -4,7 +4,6 @@ import {
   Title1,
   Body1,
   Body2,
-  CardHeader,
   makeStyles,
   tokens,
 } from "@fluentui/react-components";
@@ -18,6 +17,8 @@ const useStyles = makeStyles({
     fontSize: "48px",
     color: tokens.colorPaletteRedForeground1,
     marginBottom: "16px",
+    display: "flex",
+    justifyContent: "center",
   },
   title: {
     marginBottom: "8px",
@@ -30,8 +31,8 @@ const useStyles = makeStyles({
     display: "block",
     marginBottom: "24px",
     padding: "8px 12px",
-    borderRadius: tokens.borderRadiusMedium,
-    backgroundColor: tokens.colorNeutralBackground2,
+    borderRadius: "10px",
+    backgroundColor: tokens.colorNeutralBackground3,
     color: tokens.colorNeutralForeground2,
     wordBreak: "break-word",
   },
@@ -72,7 +73,9 @@ export function LoginFailedPage() {
 
   return (
     <AuthShell maxWidth={440}>
-      <CardHeader image={<ErrorCircle24Regular className={styles.icon} />} />
+      <div className={styles.icon}>
+        <ErrorCircle24Regular />
+      </div>
       <Title1 className={styles.title}>{t.loginFailedTitle}</Title1>
       <Body1 className={styles.description}>{description}</Body1>
       {message && <Body2 className={styles.detail}>{message}</Body2>}

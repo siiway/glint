@@ -25,22 +25,22 @@ import { EmptyState } from "./EmptyState";
 
 const useStyles = makeStyles({
   header: {
-    padding: "16px 24px",
+    padding: "12px 20px",
     display: "flex",
     alignItems: "center",
     gap: "8px",
-    borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
+    borderBottom: `2px solid ${tokens.colorNeutralStroke1}`,
   },
   headerMobile: {
-    padding: "12px 16px",
+    padding: "10px 12px",
   },
   content: {
     flex: 1,
     overflowY: "auto",
-    padding: "16px 24px",
+    padding: "12px 20px",
   },
   contentMobile: {
-    padding: "12px 16px",
+    padding: "8px 12px",
   },
   group: {
     marginBottom: "8px",
@@ -51,10 +51,15 @@ const useStyles = makeStyles({
     gap: "6px",
     padding: "6px 4px",
     cursor: "pointer",
-    borderRadius: tokens.borderRadiusMedium,
+    borderRadius: "6px",
     userSelect: "none" as const,
+    border: "1px solid transparent",
+    transition: "border-top-color 0.12s, border-right-color 0.12s, border-bottom-color 0.12s, border-left-color 0.12s",
     "&:hover": {
-      backgroundColor: tokens.colorNeutralBackground1Hover,
+      borderTopColor: tokens.colorNeutralStroke2,
+      borderRightColor: tokens.colorNeutralStroke2,
+      borderBottomColor: tokens.colorNeutralStroke2,
+      borderLeftColor: tokens.colorNeutralStroke2,
     },
   },
   groupName: {
@@ -68,9 +73,14 @@ const useStyles = makeStyles({
     alignItems: "center",
     gap: "8px",
     padding: "6px 8px 6px 26px",
-    borderRadius: tokens.borderRadiusMedium,
+    borderRadius: "6px",
+    border: "1px solid transparent",
+    transition: "border-top-color 0.12s, border-right-color 0.12s, border-bottom-color 0.12s, border-left-color 0.12s",
     "&:hover": {
-      backgroundColor: tokens.colorNeutralBackground1Hover,
+      borderTopColor: tokens.colorNeutralStroke2,
+      borderRightColor: tokens.colorNeutralStroke2,
+      borderBottomColor: tokens.colorNeutralStroke2,
+      borderLeftColor: tokens.colorNeutralStroke2,
     },
   },
   todoTitle: {

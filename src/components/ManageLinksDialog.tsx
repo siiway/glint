@@ -40,9 +40,9 @@ const useStyles = makeStyles({
     overflowY: "auto",
   },
   linkCard: {
-    border: `1px solid ${tokens.colorNeutralStroke2}`,
-    borderRadius: tokens.borderRadiusMedium,
-    padding: "16px",
+    border: `1px solid ${tokens.colorNeutralStroke1}`,
+    borderRadius: "10px",
+    padding: "14px",
     display: "flex",
     flexDirection: "column",
     gap: "12px",

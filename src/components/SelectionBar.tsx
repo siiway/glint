@@ -20,12 +20,12 @@ const useStyles = makeStyles({
     display: "flex",
     alignItems: "center",
     gap: "8px",
-    padding: "8px 24px",
-    borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground2,
+    padding: "8px 20px",
+    borderBottom: `2px solid ${tokens.colorNeutralStroke1}`,
+    backgroundColor: tokens.colorNeutralBackground1,
   },
   barMobile: {
-    padding: "8px 16px",
+    padding: "8px 12px",
     flexWrap: "wrap" as const,
   },
   actions: {

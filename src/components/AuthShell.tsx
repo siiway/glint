@@ -13,9 +13,7 @@ const useStyles = makeStyles({
     minHeight: "100vh",
     display: "flex",
     flexDirection: "column",
-    backgroundColor: tokens.colorNeutralBackground2,
-    backgroundImage: `radial-gradient(ellipse at 20% 80%, color-mix(in srgb, ${tokens.colorBrandBackground} 8%, transparent) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, color-mix(in srgb, ${tokens.colorBrandBackground} 8%, transparent) 0%, transparent 50%)`,
-    backgroundAttachment: "fixed",
+    backgroundColor: tokens.colorNeutralBackground1,
   },
   main: {
     flex: 1,
@@ -28,10 +26,9 @@ const useStyles = makeStyles({
   },
   card: {
     width: "100%",
-    borderRadius: "12px",
-    border: `1px solid ${tokens.colorNeutralStroke3}`,
+    borderRadius: "14px",
+    border: `2px solid ${tokens.colorNeutralStroke1}`,
     backgroundColor: tokens.colorNeutralBackground1,
-    boxShadow: tokens.shadow16,
     display: "flex",
     flexDirection: "column",
     padding: "40px",
@@ -70,7 +67,7 @@ export function AuthShell({ children, maxWidth = 400, cardGap = 20 }: Props) {
   const styles = useStyles();
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} auth-grid`}>
       <div className={styles.main}>
         <div className={styles.card} style={{ maxWidth, gap: cardGap }}>
           {children}

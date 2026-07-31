@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { Assignee } from "../types";
 
 export type WsEvent =
+  | { type: "realtime:ready" }
   | { type: "todo:created"; setId: string; todo: TodoPayload }
   | {
       type: "todo:updated";

@@ -3,7 +3,6 @@ import {
   Button,
   Title1,
   Body1,
-  CardHeader,
   makeStyles,
   tokens,
 } from "@fluentui/react-components";
@@ -16,6 +15,8 @@ const useStyles = makeStyles({
   icon: {
     fontSize: "48px",
     color: tokens.colorBrandForeground1,
+    display: "flex",
+    justifyContent: "center",
   },
   logo: {
     maxWidth: "160px",
@@ -54,9 +55,9 @@ export function LoginPage() {
       {siteLogo ? (
         <img src={siteLogo} alt={siteName} className={styles.logo} />
       ) : (
-        <CardHeader
-          image={<CheckmarkCircle24Regular className={styles.icon} />}
-        />
+        <div className={styles.icon}>
+          <CheckmarkCircle24Regular />
+        </div>
       )}
       <Title1>{siteName}</Title1>
       <Body1 className={styles.subtitle}>{t.tagline}</Body1>

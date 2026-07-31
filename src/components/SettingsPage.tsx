@@ -128,19 +128,19 @@ const useStyles = makeStyles({
     display: "flex",
     alignItems: "center",
     gap: "12px",
-    padding: "16px 24px",
-    borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
+    padding: "12px 20px",
+    borderBottom: `2px solid ${tokens.colorNeutralStroke1}`,
   },
   content: {
     flex: 1,
     overflowY: "auto",
-    padding: "24px",
+    padding: "20px",
   },
   section: {
-    marginBottom: "32px",
+    marginBottom: "20px",
   },
   sectionTitle: {
-    marginBottom: "16px",
+    marginBottom: "12px",
   },
   field: {
     display: "flex",
@@ -181,9 +181,9 @@ const useStyles = makeStyles({
   saveBar: {
     display: "flex",
     gap: "8px",
-    padding: "12px 24px",
-    borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground2,
+    padding: "12px 20px",
+    borderTop: `2px solid ${tokens.colorNeutralStroke1}`,
+    backgroundColor: tokens.colorNeutralBackground1,
   },
   tableScroll: {
     overflowX: "auto",

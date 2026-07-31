@@ -34,11 +34,16 @@ const useStyles = makeStyles({
   },
   item: {
     padding: "6px 10px",
-    borderRadius: tokens.borderRadiusSmall,
+    borderRadius: "6px",
     cursor: "pointer",
     fontSize: "13px",
+    border: "1px solid transparent",
+    transition: "border-top-color 0.12s, border-right-color 0.12s, border-bottom-color 0.12s, border-left-color 0.12s",
     "&:hover": {
-      backgroundColor: tokens.colorNeutralBackground1Hover,
+      borderTopColor: tokens.colorNeutralStroke2,
+      borderRightColor: tokens.colorNeutralStroke2,
+      borderBottomColor: tokens.colorNeutralStroke2,
+      borderLeftColor: tokens.colorNeutralStroke2,
     },
   },
   itemSelected: {

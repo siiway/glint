@@ -7,11 +7,13 @@ const useStyles = makeStyles({
     display: "flex",
     flexDirection: "column",
     height: "100%",
+    width: "100%",
     overflow: "hidden",
   },
   content: {
     flex: 1,
     overflow: "auto",
+    width: "100%",
   },
 });
 

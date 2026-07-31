@@ -36,8 +36,8 @@ const useStyles = makeStyles({
     display: "flex",
     gap: "8px",
     padding: "8px",
-    borderRadius: tokens.borderRadiusMedium,
-    backgroundColor: tokens.colorNeutralBackground2,
+    borderRadius: "6px",
+    backgroundColor: tokens.colorNeutralBackground3,
   },
   commentContent: {
     flex: 1,

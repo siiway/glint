@@ -9,8 +9,6 @@ import {
 } from "react-router-dom";
 import {
   FluentProvider,
-  webLightTheme,
-  webDarkTheme,
   Spinner,
   MessageBar,
   MessageBarBody,
@@ -27,6 +25,8 @@ import {
 import { AuthProvider, useAuth } from "./auth";
 import { I18nProvider, useI18n } from "./i18n";
 import { useThemeMode } from "./store/theme";
+import { useAccentColor } from "./store/accent";
+import { getTheme } from "./theme";
 import { PageLayout } from "./components/PageLayout";
 import { InitPage } from "./components/InitPage";
 import { LoginPage } from "./components/LoginPage";
@@ -203,10 +203,12 @@ function AppShell() {
 
 export default function App() {
   const dark = useColorScheme();
+  const accent = useAccentColor();
+  const theme = getTheme(dark, accent);
 
   return (
     <FluentProvider
-      theme={dark ? webDarkTheme : webLightTheme}
+      theme={theme}
       style={{ height: "100%" }}
     >
       <I18nProvider>

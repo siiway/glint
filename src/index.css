@@ -21,17 +21,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Paint canvas background outside the React tree (overscroll, load flash). */
 html {
   background: #ffffff;
   color-scheme: light;
 }
 html[data-theme="dark"] {
-  background: #1f1f1f;
+  background: #000000;
   color-scheme: dark;
 }
 
-/* Slim custom scrollbars (WebKit). */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -40,15 +38,27 @@ html[data-theme="dark"] {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
+  background: rgba(0, 0, 0, 0.12);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.22);
 }
 [data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.12);
 }
 [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.auth-grid {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+[data-theme="dark"] .auth-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
 }
