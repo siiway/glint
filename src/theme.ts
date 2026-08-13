@@ -89,7 +89,7 @@ const LIGHT = {
   colorNeutralBackground3Hover: "#ebebeb",
   colorNeutralBackground3Pressed: "#e0e0e0",
   colorNeutralBackground3Selected: "#e6e6e6",
-  colorNeutralStroke1: "#000000",
+  colorNeutralStroke1: "#c8c8c8",
   colorNeutralStroke2: "#d0d0d0",
   colorNeutralStroke3: "#e0e0e0",
   colorNeutralStroke4: "#ededed",
