@@ -297,8 +297,7 @@ const zh: typeof en = {
 
   // Settings - Share Links tab
   settingsTabShareLinks: "分享链接",
-  settingsShareLinksTitle: "所有分享链接",
-  settingsShareLinksDesc: "管理此团队所有分组的分享链接。",
+  settingsShareLinksTitle: "团队所有分享链接",
   settingsShareLinksSet: "分组",
   settingsShareLinksName: "名称",
   settingsShareLinksPermissions: "权限",
@@ -338,6 +337,7 @@ const zh: typeof en = {
   brandingSiteName: "站点名称",
   brandingLogoUrl: "Logo URL",
   brandingAccentColor: "强调色",
+  brandingPickColor: "选择颜色",
   brandingDefaults: "默认设置",
   brandingDefaultSetName: "默认分组名称",
   brandingSaveSettings: "保存设置",

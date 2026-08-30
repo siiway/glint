@@ -21,7 +21,6 @@ import {
   tokens,
 } from "@fluentui/react-components";
 import {
-  Dismiss24Regular,
   ArrowUpload24Regular,
   CheckmarkCircle20Filled,
   ErrorCircle20Filled,
@@ -416,18 +415,7 @@ export function ImportMsTodoDialog({
     <Dialog open={open} onOpenChange={(_, d) => !d.open && handleClose()}>
       <DialogSurface style={{ maxWidth: 720 }}>
         <DialogBody>
-          <DialogTitle
-            action={
-              <Button
-                appearance="subtle"
-                icon={<Dismiss24Regular />}
-                onClick={handleClose}
-                disabled={importing}
-              />
-            }
-          >
-            {t.msTodoTitle}
-          </DialogTitle>
+          <DialogTitle>{t.msTodoTitle}</DialogTitle>
           <DialogContent>
             <div className={styles.intro}>
               <Body1>

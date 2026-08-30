@@ -48,7 +48,6 @@ import {
 } from "@fluentui/react-icons";
 import type { TodoSet, TodoSpace } from "../types";
 import { ROLE_COLORS } from "../types";
-import { Footer } from "./Footer";
 import { useI18n } from "../i18n";
 import { LocalLanguage24Regular } from "@fluentui/react-icons";
 import { useThemeMode, setThemeMode, type ThemeMode } from "../store/theme";
@@ -707,7 +706,6 @@ export function Sidebar({
             />
           </Tooltip>
         </div>
-        <Footer />
       </>
     );
   }

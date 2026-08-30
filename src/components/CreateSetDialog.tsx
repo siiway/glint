@@ -11,7 +11,6 @@ import {
   DialogActions,
   tokens,
 } from "@fluentui/react-components";
-import { Dismiss24Regular } from "@fluentui/react-icons";
 import { useI18n } from "../i18n";
 
 type Props = {
@@ -55,17 +54,7 @@ export function CreateSetDialog({ open, onClose, onCreate }: Props) {
     <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>
       <DialogSurface>
         <DialogBody>
-          <DialogTitle
-            action={
-              <Button
-                appearance="subtle"
-                icon={<Dismiss24Regular />}
-                onClick={onClose}
-              />
-            }
-          >
-            {t.sidebarNewSet}
-          </DialogTitle>
+          <DialogTitle>{t.sidebarNewSet}</DialogTitle>
           <DialogContent>
             {error && (
               <Body2

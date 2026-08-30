@@ -17,7 +17,6 @@ import {
   makeStyles,
   tokens,
 } from "@fluentui/react-components";
-import { Dismiss24Regular } from "@fluentui/react-icons";
 import { parse as parseYaml } from "yaml";
 import { useI18n } from "../i18n";
 import {
@@ -309,15 +308,7 @@ export function SetTransferDialog({
     <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>
       <DialogSurface style={{ maxWidth: 700 }}>
         <DialogBody>
-          <DialogTitle
-            action={
-              <Button
-                appearance="subtle"
-                icon={<Dismiss24Regular />}
-                onClick={onClose}
-              />
-            }
-          >
+          <DialogTitle>
             {mode === "import" ? t.transferImportTitle : t.transferExportTitle}
           </DialogTitle>
           <DialogContent>

@@ -313,9 +313,7 @@ export default {
 
   // Settings - Share Links tab
   settingsTabShareLinks: "Share Links",
-  settingsShareLinksTitle: "All Share Links",
-  settingsShareLinksDesc:
-    "Manage all share links across all sets in this team.",
+  settingsShareLinksTitle: "All Team Share Links",
   settingsShareLinksSet: "Set",
   settingsShareLinksName: "Name",
   settingsShareLinksPermissions: "Permissions",
@@ -357,6 +355,7 @@ export default {
   brandingSiteName: "Site Name",
   brandingLogoUrl: "Logo URL",
   brandingAccentColor: "Accent Color",
+  brandingPickColor: "Pick color",
   brandingDefaults: "Defaults",
   brandingDefaultSetName: "Default Set Name",
   brandingSaveSettings: "Save Settings",

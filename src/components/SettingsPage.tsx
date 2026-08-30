@@ -1,4 +1,10 @@
-import { useState, useEffect, useCallback, type ReactElement } from "react";
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  type ReactElement,
+} from "react";
 import {
   Input,
   Button,
@@ -36,6 +42,7 @@ import {
   People24Regular,
   Comment24Regular,
   ArrowMove24Regular,
+  Eyedropper24Regular,
 } from "@fluentui/react-icons";
 import { Footer } from "./Footer";
 import { useI18n } from "../i18n";
@@ -225,6 +232,7 @@ export function SettingsPage({
 
   // Editable state
   const [editSettings, setEditSettings] = useState<TeamSettings | null>(null);
+  const accentColorInputRef = useRef<HTMLInputElement>(null);
   const [editPerms, setEditPerms] = useState<
     Record<string, Record<string, boolean>>
   >({});
@@ -1189,6 +1197,39 @@ export function SettingsPage({
                   placeholder="#0078d4"
                   style={{ width: 140 }}
                 />
+                <input
+                  ref={accentColorInputRef}
+                  type="color"
+                  value={
+                    /^#[0-9a-fA-F]{6}$/.test(editSettings.accent_color)
+                      ? editSettings.accent_color
+                      : "#0078d4"
+                  }
+                  onChange={(e) =>
+                    setEditSettings(
+                      (s) => s && { ...s, accent_color: e.target.value },
+                    )
+                  }
+                  disabled={!canManage}
+                  tabIndex={-1}
+                  aria-hidden
+                  style={{
+                    position: "absolute",
+                    width: 1,
+                    height: 1,
+                    opacity: 0,
+                    pointerEvents: "none",
+                  }}
+                />
+                <Tooltip content={t.brandingPickColor} relationship="label">
+                  <Button
+                    size="small"
+                    appearance="subtle"
+                    icon={<Eyedropper24Regular />}
+                    disabled={!canManage}
+                    onClick={() => accentColorInputRef.current?.click()}
+                  />
+                </Tooltip>
                 {editSettings.accent_color && (
                   <div
                     style={{
@@ -1246,17 +1287,7 @@ export function SettingsPage({
             </Title3>
             <div className={styles.field}>
               <Body2 className={styles.fieldLabel}>{t.settingsTeamId}</Body2>
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <Input value={teamId} readOnly style={{ flex: 1 }} />
-                <Tooltip content="Copy to clipboard" relationship="label">
-                  <Button
-                    size="small"
-                    appearance="subtle"
-                    icon={<Copy24Regular />}
-                    onClick={() => void navigator.clipboard.writeText(teamId)}
-                  />
-                </Tooltip>
-              </div>
+              <Input value={teamId} readOnly style={{ width: "100%" }} />
               <Body2
                 style={{
                   color: tokens.colorNeutralForeground3,
@@ -1432,14 +1463,6 @@ export function SettingsPage({
             <Title3 className={styles.sectionTitle}>
               {t.settingsShareLinksTitle}
             </Title3>
-            <Body1
-              style={{
-                color: tokens.colorNeutralForeground4,
-                marginBottom: 16,
-              }}
-            >
-              {t.settingsShareLinksDesc}
-            </Body1>
 
             {shareLinks.length === 0 ? (
               <Body1 style={{ color: tokens.colorNeutralForeground4 }}>

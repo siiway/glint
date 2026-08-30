@@ -1839,7 +1839,8 @@ export function TodoPage() {
           subDragOverIndex === index &&
           subDragIndex !== index);
 
-    const isActionBarVisible = hoveredTodoId === todo.id || shiftHeld;
+    const isActionBarVisible =
+      hoveredTodoId === todo.id || (shiftHeld && editingId === null);
 
     return (
       <div key={todo.id}>
@@ -1887,7 +1888,7 @@ export function TodoPage() {
           }
           onMouseEnter={() => setHoveredTodoId(todo.id)}
           onMouseLeave={() => setHoveredTodoId(null)}
-          draggable={canDrag}
+          draggable={canDrag && !isEditing}
           onDragStart={
             canDrag
               ? (e) => {
@@ -2040,6 +2041,7 @@ export function TodoPage() {
                   }}
                   onClick={(e) => e.stopPropagation()}
                   autoFocus
+                  style={{ userSelect: "text" }}
                 />
                 <Button
                   appearance="transparent"
