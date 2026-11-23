@@ -5,7 +5,9 @@ Glint 使用 Prism OAuth 2.0 进行身份验证，支持两种客户端流程：
 - **PKCE（公开客户端）**——前端生成 code verifier/challenge 对，client secret 不会暴露给浏览器。推荐用于单页应用（SPA）。
 - **机密客户端**——服务端保存 `client_secret` 并直接完成授权码交换，前端不接触 secret。
 
-会话以 JSON 对象的形式存储在 Cloudflare KV 中（`session:{uuid}`），TTL 可配置（默认 24 小时）。会话 ID 存储在名为 `session` 的 `httpOnly`、`Secure`、`SameSite=Lax` Cookie 中。
+会话以 JSON 对象的形式存储在 Cloudflare KV 中（`session:{uuid}`），TTL 可配置（默认 24 小时）。会话 ID 存储在名为 `__Host-session` 的 `httpOnly`、`Secure`、`SameSite=Lax` Cookie 中。
+
+`__Host-` 前缀意味着浏览器只会在 Cookie 带有 `Secure`、`Path=/` 且没有 `Domain` 属性、并且来自 Glint 自身主机时才接受它。这样可以防止同级子域名上的页面在父域名上设置自己的会话 Cookie，从而让你登录到另一个账号。因此 Glint 必须通过 HTTPS 提供服务（本地开发时浏览器会将 `http://localhost` 视为安全来源）。
 
 ---
 
@@ -132,7 +134,7 @@ Glint 前端在该标志为 `true` 时会显示一个警告弹窗，允许用户
 5. **Token Introspect** — 调用 Prism 的 `/api/oauth/introspect` 检查 token 的 `client_id`，若与 Glint 自身的 client ID 不符则将 `isAppToken` 设为 `true`。
 6. **创建会话** — 将会话对象存入 KV，TTL 取 `session_ttl` 配置或 token 的 `expires_in` 中较大值。
 7. **团队缓存** — 将用户的团队成员关系存入 KV（`user-teams:{userId}`，TTL 1 小时），供跨应用 Bearer Token 认证使用。
-8. **设置 Cookie** — 设置 `session` Cookie，属性为 `httpOnly`、`Secure`、`SameSite=Lax`，`Max-Age` 与会话 TTL 一致。
+8. **设置 Cookie** — 设置 `__Host-session` Cookie，属性为 `httpOnly`、`Secure`、`SameSite=Lax`，`Max-Age` 与会话 TTL 一致。
 
 ---
 
@@ -146,7 +148,7 @@ Glint 前端在该标志为 `true` 时会显示一个警告弹窗，允许用户
 { "ok": true }
 ```
 
-会话从 KV 中删除，`session` Cookie 被清除。即使未登录也可安全调用。
+会话从 KV 中删除，`__Host-session` Cookie 被清除。即使未登录也可安全调用。
 
 ---
 

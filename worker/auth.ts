@@ -1,4 +1,3 @@
-import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { createMiddleware } from "hono/factory";
 import { PrismClient } from "@siiway/prism";
 import type {
@@ -10,6 +9,11 @@ import type {
   TeamRole,
 } from "./types";
 import { getAppConfig } from "./config";
+import {
+  getSessionCookie,
+  setSessionCookie,
+  deleteSessionCookie,
+} from "./sessionCookie";
 
 export const PERSONAL_SPACE_PREFIX = "personal:";
 export const SESSION_MIN_TTL_SECONDS = 24 * 60 * 60;
@@ -121,19 +125,19 @@ export const requireAuth = createMiddleware<{
   Bindings: Bindings;
   Variables: Variables;
 }>(async (c, next) => {
-  const sessionId = getCookie(c, "session");
+  const sessionId = getSessionCookie(c);
   if (!sessionId) return c.json({ error: "Unauthorized" }, 401);
 
   const cached = await c.env.KV.get(`session:${sessionId}`, "json");
   if (!cached) {
-    deleteCookie(c, "session");
+    deleteSessionCookie(c);
     return c.json({ error: "Session expired" }, 401);
   }
 
   const session = cached as SessionData;
   if (Date.now() > session.expiresAt) {
     await c.env.KV.delete(`session:${sessionId}`);
-    deleteCookie(c, "session");
+    deleteSessionCookie(c);
     return c.json({ error: "Session expired" }, 401);
   }
 
@@ -143,13 +147,7 @@ export const requireAuth = createMiddleware<{
     session,
   );
   if (renewed) {
-    setCookie(c, "session", sessionId, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "Lax",
-      path: "/",
-      maxAge: SESSION_MIN_TTL_SECONDS,
-    });
+    setSessionCookie(c, sessionId, SESSION_MIN_TTL_SECONDS);
   }
 
   // Proactively refresh the Prism access token when it's about to expire.

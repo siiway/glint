@@ -1,5 +1,4 @@
 import { Hono } from "hono";
-import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import type { Bindings, Variables, SessionData } from "../types";
 import { getAppConfig, parseAllowedTeamIds } from "../config";
 import {
@@ -11,6 +10,11 @@ import {
 } from "../auth";
 import { userTeamsKvKey, USER_TEAMS_KV_TTL } from "../cross-app-auth";
 import { storeSiteToken } from "../siteToken";
+import {
+  getSessionCookie,
+  setSessionCookie,
+  deleteSessionCookie,
+} from "../sessionCookie";
 
 const auth = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
@@ -25,19 +29,19 @@ auth.get("/api/auth/config", async (c) => {
 });
 
 auth.get("/api/auth/me", async (c) => {
-  const sessionId = getCookie(c, "session");
+  const sessionId = getSessionCookie(c);
   if (!sessionId) return c.json({ user: null });
 
   const cached = await c.env.KV.get(`session:${sessionId}`, "json");
   if (!cached) {
-    deleteCookie(c, "session");
+    deleteSessionCookie(c);
     return c.json({ user: null });
   }
 
   const session = cached as SessionData;
   if (Date.now() > session.expiresAt) {
     await c.env.KV.delete(`session:${sessionId}`);
-    deleteCookie(c, "session");
+    deleteSessionCookie(c);
     return c.json({ user: null });
   }
 
@@ -47,13 +51,7 @@ auth.get("/api/auth/me", async (c) => {
     session,
   );
   if (renewed) {
-    setCookie(c, "session", sessionId, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "Lax",
-      path: "/",
-      maxAge: SESSION_MIN_TTL_SECONDS,
-    });
+    setSessionCookie(c, sessionId, SESSION_MIN_TTL_SECONDS);
   }
 
   return c.json({
@@ -150,13 +148,7 @@ auth.post("/api/auth/callback", async (c) => {
     expirationTtl: USER_TEAMS_KV_TTL,
   });
 
-  setCookie(c, "session", sessionId, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "Lax",
-    path: "/",
-    maxAge: ttl,
-  });
+  setSessionCookie(c, sessionId, ttl);
 
   return c.json({
     user: {
@@ -173,10 +165,10 @@ auth.post("/api/auth/callback", async (c) => {
 });
 
 auth.post("/api/auth/logout", async (c) => {
-  const sessionId = getCookie(c, "session");
+  const sessionId = getSessionCookie(c);
   if (sessionId) {
     await c.env.KV.delete(`session:${sessionId}`);
-    deleteCookie(c, "session");
+    deleteSessionCookie(c);
   }
   return c.json({ ok: true });
 });

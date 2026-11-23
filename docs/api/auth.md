@@ -5,7 +5,9 @@ Glint uses Prism OAuth 2.0 for authentication. Two client flows are supported:
 - **PKCE (public client)** — the frontend generates a code verifier/challenge pair. No client secret is ever sent to the browser. Recommended for SPAs.
 - **Confidential client** — the server holds a `client_secret` and exchanges codes directly. The frontend never sees the secret.
 
-Sessions are stored as JSON objects in Cloudflare KV (`session:{uuid}`) with a configurable TTL (default: 24 hours). The session ID is stored in an `httpOnly`, `Secure`, `SameSite=Lax` cookie named `session`.
+Sessions are stored as JSON objects in Cloudflare KV (`session:{uuid}`) with a configurable TTL (default: 24 hours). The session ID is stored in an `httpOnly`, `Secure`, `SameSite=Lax` cookie named `__Host-session`.
+
+The `__Host-` prefix means browsers only accept the cookie when it is `Secure`, has `Path=/` and has no `Domain`, and only from Glint's own host. This prevents a page on a sibling subdomain from planting its own session cookie on the parent domain and signing you into a different account. Because of this, Glint must be served over HTTPS (browsers treat `http://localhost` as secure for local development).
 
 ---
 
@@ -132,7 +134,7 @@ The response shape is identical to `/api/auth/me`.
 5. **Token introspection** — Calls Prism's `/api/oauth/introspect` to check the token's `client_id`. Sets `isAppToken: true` if it differs from Glint's own client ID.
 6. **Session creation** — Stores a session object in KV with a TTL derived from `session_ttl` config or the token's `expires_in`.
 7. **Team cache** — Stores the user's team memberships in KV (`user-teams:{userId}`, TTL 1 hour) for use by cross-app bearer token auth.
-8. **Cookie** — Sets the `session` cookie with `httpOnly`, `Secure`, `SameSite=Lax`, and `Max-Age` matching the session TTL.
+8. **Cookie** — Sets the `__Host-session` cookie with `httpOnly`, `Secure`, `SameSite=Lax`, and `Max-Age` matching the session TTL.
 
 ---
 
@@ -146,7 +148,7 @@ Destroys the current session and clears the session cookie.
 { "ok": true }
 ```
 
-The session is deleted from KV and the `session` cookie is cleared. This endpoint is always safe to call even if not logged in.
+The session is deleted from KV and the `__Host-session` cookie is cleared. This endpoint is always safe to call even if not logged in.
 
 ---
 

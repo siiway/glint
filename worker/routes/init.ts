@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { getCookie } from "hono/cookie";
+import { getSessionCookie } from "../sessionCookie";
 import { PrismError } from "@siiway/prism";
 import type { Bindings, Variables, AppConfig, SessionData } from "../types";
 import {
@@ -35,7 +35,7 @@ init.get("/api/init/branding", async (c) => {
 init.get("/api/init/config", async (c) => {
   const configured = await c.env.KV.get("init:configured");
   if (configured === "true") {
-    const sessionId = getCookie(c, "session");
+    const sessionId = getSessionCookie(c);
     if (!sessionId) return c.json({ error: "Unauthorized" }, 401);
     const cached = await c.env.KV.get(`session:${sessionId}`, "json");
     if (!cached) return c.json({ error: "Unauthorized" }, 401);
@@ -62,7 +62,7 @@ init.put("/api/init/config", async (c) => {
   const configured = await c.env.KV.get("init:configured");
 
   if (configured === "true") {
-    const sessionId = getCookie(c, "session");
+    const sessionId = getSessionCookie(c);
     if (!sessionId) return c.json({ error: "Unauthorized" }, 401);
     const cached = await c.env.KV.get(`session:${sessionId}`, "json");
     if (!cached) return c.json({ error: "Unauthorized" }, 401);
@@ -206,7 +206,7 @@ init.post("/api/init/setup", async (c) => {
  * `allow_self_register_permissions` enabled in Prism.
  */
 init.post("/api/init/register-permissions", async (c) => {
-  const sessionId = getCookie(c, "session");
+  const sessionId = getSessionCookie(c);
   if (!sessionId) return c.json({ error: "Unauthorized" }, 401);
   const cached = await c.env.KV.get(`session:${sessionId}`, "json");
   if (!cached) return c.json({ error: "Unauthorized" }, 401);

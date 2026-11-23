@@ -12,7 +12,7 @@ https://glint.your-domain.com
 
 ## Authentication
 
-Most endpoints require an authenticated session established via Prism OAuth. Authentication is tracked with an `httpOnly` cookie named `session`. Cross-app endpoints use `Authorization: Bearer <token>` instead.
+Most endpoints require an authenticated session established via Prism OAuth. Authentication is tracked with an `httpOnly` cookie named `__Host-session`. Cross-app endpoints use `Authorization: Bearer <token>` instead.
 
 See [Authentication API](./auth) for full details on the login flow.
 
