@@ -2,18 +2,13 @@
 *::before,
 *::after {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
 html,
 body,
 #root {
   height: 100%;
-}
-
-#root > * {
-  height: 100%;
+  margin: 0;
 }
 
 body {
@@ -21,49 +16,1426 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-html {
-  background: #ffffff;
-  color-scheme: light;
-}
-html[data-theme="dark"] {
-  background: #000000;
-  color-scheme: dark;
+.glint-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.12);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.22);
-}
-[data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
-}
-[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
+.glint-list-actions {
+  max-width: calc(100vw - 24px);
 }
 
-.auth-grid {
-  background-image:
-    linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-[data-theme="dark"] .auth-grid {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+@media (max-width: 480px) {
+  .glint-list-actions .fui-Button {
+    min-width: 0;
+    padding-inline: 5px;
+  }
 }
 
-.fui-Badge {
+.glint-page-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 28px 48px;
+}
+
+.glint-center {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+  padding: 24px;
+}
+
+.glint-muted {
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--colorNeutralForeground4);
+}
+
+.glint-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--colorPaletteRedForeground1);
+}
+
+.glint-error-color {
+  color: var(--colorPaletteRedForeground1);
+}
+
+.glint-ellipsis {
+  margin: 0 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.glint-row-end {
+  justify-content: flex-end;
+}
+
+.glint-grow {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.glint-divider {
+  margin: 12px 0;
+}
+
+.glint-input {
+  width: 100%;
+}
+
+.glint-textarea {
+  width: 100%;
+  font-family: inherit;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────────── */
+
+.glint-sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: inherit;
+}
+
+.glint-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px 8px 10px;
   flex-shrink: 0;
+}
+
+.glint-brand-button {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 6px 8px;
+  font-weight: 400;
+  height: auto;
+}
+
+.glint-brand-text,
+.glint-account-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.glint-brand-name,
+.glint-account-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--colorNeutralForeground1);
+}
+
+.glint-brand-sub,
+.glint-account-sub {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-chevron {
+  flex-shrink: 0;
+  font-size: 16px;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-sidebar-search {
+  padding: 0 10px 8px;
+  flex-shrink: 0;
+}
+
+.glint-search-button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 8px;
+  height: 32px;
+  font-weight: 400;
+  border: 1px solid var(--colorNeutralStroke2);
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-search-label {
+  flex: 1;
+  text-align: left;
+  font-size: 13px;
+}
+
+.glint-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--colorNeutralForeground3);
+  white-space: nowrap;
+}
+
+.glint-sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 8px;
+}
+
+.glint-sidebar-footer {
+  flex-shrink: 0;
+  padding: 8px;
+  border-top: 1px solid var(--colorNeutralStroke2);
+}
+
+.glint-account-button {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 6px 8px;
+  height: auto;
+  font-weight: 400;
+}
+
+.glint-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--colorNeutralStroke2);
+}
+
+.glint-topbar-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.glint-resizer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  margin-left: -2px;
+  z-index: 50;
+  cursor: col-resize;
+  background: transparent;
+  transition: background-color 0.1s;
+}
+
+.glint-resizer:hover,
+.glint-resizer.is-active {
+  background: var(--colorNeutralStroke1);
+}
+
+.glint-resizer:focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2);
+  outline-offset: -2px;
+}
+
+.glint-resizing,
+.glint-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+/* ── Set tree ────────────────────────────────────────────────────────────── */
+
+.glint-set-tree {
+  display: flex;
+  flex-direction: column;
+  padding: 0 6px;
+}
+
+.glint-set-tree-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 4px;
+}
+
+.glint-set-tree-label {
+  font-size: 12px;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-set-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.glint-set {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 4px 4px 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--colorNeutralForeground2);
+  font-size: 13px;
+  user-select: none;
+}
+
+.glint-set:hover {
+  background: var(--colorNeutralBackground3);
+  color: var(--colorNeutralForeground1);
+}
+
+.glint-set.is-active {
+  background: var(--colorNeutralBackground3);
+  color: var(--colorNeutralForeground1);
+  font-weight: 600;
+}
+
+.glint-set.is-dragging {
+  opacity: 0.45;
+}
+
+.glint-set.is-drop-target {
+  background: var(--colorNeutralBackground1Selected);
+}
+
+.glint-set-icon {
+  flex-shrink: 0;
+  font-size: 16px;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-set-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glint-set-rename {
+  flex: 1;
+}
+
+.glint-set-count {
+  flex-shrink: 0;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--colorNeutralBackground4);
+  color: var(--colorNeutralForeground3);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.glint-set-more {
+  flex-shrink: 0;
+  opacity: 0;
+}
+
+.glint-set:hover .glint-set-more,
+.glint-set.is-active .glint-set-more,
+.glint-set-more:focus-visible {
+  opacity: 1;
+}
+
+.glint-set-drop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--colorBrandBackground2);
+  color: var(--colorNeutralForeground1);
+  pointer-events: none;
+}
+
+.glint-set-drop > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.glint-set-drop > .is-active {
+  background: var(--colorBrandBackground);
+  color: var(--colorNeutralForegroundOnBrand);
+}
+
+.glint-set-tree-foot {
+  display: flex;
+  gap: 4px;
+  padding: 6px 2px 0;
+}
+
+.glint-set-tree-foot button {
+  flex: 1;
+  justify-content: flex-start;
+}
+
+/* ── Todos ───────────────────────────────────────────────────────────────── */
+
+.glint-todos-block {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.glint-todos {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 24px;
+}
+
+.glint-todo-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.glint-todo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 6px;
+  user-select: none;
+  color: var(--colorNeutralForeground1);
+}
+
+.glint-todo:hover {
+  background: var(--colorNeutralBackground1Hover);
+}
+
+.glint-todo.is-focused {
+  background: var(--colorNeutralBackground1Hover);
+  box-shadow: inset 2px 0 0 var(--colorCompoundBrandForeground1);
+}
+
+.glint-todo.is-selected {
+  background: var(--colorNeutralBackground1Selected);
+}
+
+.glint-todo.is-dragging {
+  opacity: 0.4;
+}
+
+.glint-todo.is-drop-above {
+  box-shadow: inset 0 2px 0 var(--colorBrandForeground1);
+}
+
+.glint-todo.is-drop-below {
+  box-shadow: inset 0 -2px 0 var(--colorBrandForeground1);
+}
+
+.glint-todo.is-drop-inside {
+  background: var(--colorBrandBackground2);
+}
+
+.glint-todo-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.glint-todo-expand {
+  flex-shrink: 0;
+}
+
+.glint-todo-main > .glint-icon-button {
+  flex: 0 0 24px;
+  width: 24px;
+  min-width: 24px;
+  max-width: 24px;
+}
+
+.glint-todo-expand-placeholder {
+  flex: 0 0 24px;
+  width: 24px;
+}
+
+.glint-todo-title {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.glint-todo.is-completed .glint-todo-title {
+  color: var(--colorNeutralForeground4);
+  text-decoration: line-through;
+}
+
+.glint-todo-edit {
+  flex: 1;
+}
+
+.glint-todo-actions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-shrink: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s;
+}
+
+.glint-todo-actions[data-visible="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.glint-todo-actions:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.glint-todo-more {
+  flex-shrink: 0;
+  opacity: 0;
+}
+
+.glint-todo:hover .glint-todo-more,
+.glint-todo.is-focused .glint-todo-more,
+.glint-todo-more:focus-visible {
+  opacity: 1;
+}
+
+.glint-icon-button {
+  min-width: 24px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+}
+
+.glint-assignees {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.glint-assignee + .glint-assignee {
+  margin-left: -6px;
+}
+
+.glint-assignee {
+  border: 1px solid var(--colorNeutralBackground1);
+  border-radius: 50%;
+}
+
+.glint-assignee-more {
+  margin-left: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--colorNeutralBackground1);
+  background: var(--colorNeutralBackground4);
+  color: var(--colorNeutralForeground2);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.glint-comment-count {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  padding: 0 2px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--colorNeutralForeground4);
+}
+
+.glint-comment-count:hover {
+  color: var(--colorBrandForeground1);
+}
+
+.glint-section-head {
+  display: flex;
+  align-items: center;
+  margin: 12px 0 4px;
+}
+
+.glint-selection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: 8px;
+  background: var(--colorNeutralBackground2);
+}
+
+.glint-selection-count {
+  font-size: 13px;
+  color: var(--colorNeutralForeground2);
+}
+
+.glint-selection-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.glint-quickadd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.glint-quickadd.is-inline {
+  padding: 2px 0 6px;
+}
+
+.glint-quickadd > .glint-input {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (hover: none), (max-width: 600px) {
+  .glint-todo-actions {
+    display: none;
+  }
+  .glint-todo-more {
+    opacity: 1;
+  }
+}
+
+.glint-mention-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  min-width: 220px;
+}
+
+.glint-mention-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.glint-mention-row:hover {
+  background: var(--colorNeutralBackground3);
+}
+
+.glint-mention-name {
+  color: var(--colorNeutralForeground1);
+}
+
+/* ── Assigned to me ──────────────────────────────────────────────────────── */
+
+.glint-assigned {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.glint-assigned-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.glint-assigned-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--colorNeutralStroke2);
+}
+
+.glint-assigned-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.glint-assigned-row {
+  padding-left: 34px;
+}
+
+/* ── Assignee picker ─────────────────────────────────────────────────────── */
+
+.glint-assign-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+}
+
+.glint-assign-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.glint-assign-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  color: var(--colorNeutralForeground1);
+}
+
+.glint-assign-row:hover {
+  background: var(--colorNeutralBackground3);
+}
+
+.glint-assign-row.is-checked {
+  background: var(--colorNeutralBackground1Selected);
+}
+
+.glint-assign-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glint-assign-empty {
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--colorNeutralForeground3);
+}
+
+/* ── Comments ────────────────────────────────────────────────────────────── */
+
+.glint-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.glint-comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--colorNeutralBackground2);
+}
+
+.glint-comment-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.glint-comment-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.glint-comment-author {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.glint-comment-text {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.glint-comment-input {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.glint-comment-input > :first-child {
+  flex: 1;
+}
+
+/* ── Settings ────────────────────────────────────────────────────────────── */
+
+.glint-settings {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 28px 48px;
+}
+
+.glint-settings-nav {
+  position: sticky;
+  top: 24px;
+  flex-shrink: 0;
+  width: 200px;
+}
+
+.glint-settings-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.glint-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 24px 20px;
+}
+
+.glint-section-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--colorNeutralStroke2);
+}
+
+.glint-checklist {
+  gap: 6px;
+}
+
+.glint-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.glint-chip {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--colorNeutralBackground3);
+  color: var(--colorNeutralForeground2);
+  font-size: 12px;
+}
+
+.glint-logo-preview {
+  max-width: 120px;
+  max-height: 40px;
+  object-fit: contain;
+}
+
+.glint-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.glint-table th {
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--colorNeutralForeground3);
+  border-bottom: 1px solid var(--colorNeutralStroke1);
+  white-space: nowrap;
+}
+
+.glint-table td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--colorNeutralStroke2);
+  vertical-align: middle;
+}
+
+.glint-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.glint-perm {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.glint-perm-label {
+  color: var(--colorNeutralForeground1);
+}
+
+.glint-perm code {
+  font-size: 11px;
+}
+
+.glint-failures {
+  margin: 6px 0 0 18px;
+  padding: 0;
+}
+
+.glint-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.glint-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.glint-field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--colorNeutralForeground2);
+}
+
+.glint-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.glint-stats {
+  display: flex;
+  gap: 12px;
+  margin: 10px 0;
+  font-size: 12px;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-preview {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: 8px;
+  background: var(--colorNeutralBackground2);
+  font-size: 13px;
+}
+
+.glint-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.glint-preview-done {
+  color: var(--colorNeutralForeground3);
+  text-decoration: line-through;
+}
+
+.glint-preview-comment {
+  padding-top: 2px;
+  color: var(--colorNeutralForeground3);
+  font-size: 12px;
+}
+
+.glint-spacer-end {
+  margin-right: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.glint-import-actions.fui-DialogActions {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.glint-dialog-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ── Auth and status pages ───────────────────────────────────────────────── */
+
+/* The sign-in canvas: the page grid the old auth shell had, tinted with the
+   accent so the card reads as raised without a shadow. */
+.glint-auth {
+  display: flex;
+  min-height: 100dvh;
+  padding: 32px 16px;
+  background-color: var(--colorNeutralBackground1);
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--colorNeutralStroke2) 55%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--colorNeutralStroke2) 55%, transparent) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      1200px 520px at 50% -140px,
+      color-mix(in srgb, var(--colorBrandBackground) 14%, transparent),
+      transparent 70%
+    );
+  background-size:
+    24px 24px,
+    24px 24px,
+    100% 100%;
+}
+
+.glint-auth-inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.glint-auth-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+  padding: 32px 32px 26px;
+  border: 1px solid var(--colorNeutralStroke1);
+  border-radius: 12px;
+  background: var(--colorNeutralBackground1);
+}
+
+/* A soft accent wash behind the mark, clipped by the card's radius. */
+.glint-auth-card-glow {
+  position: absolute;
+  inset: -60% 20% auto;
+  height: 200px;
+  background: radial-gradient(
+    60% 70% at 50% 100%,
+    color-mix(in srgb, var(--colorBrandBackground) 18%, transparent),
+    transparent 72%
+  );
+  pointer-events: none;
+}
+
+.glint-auth-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.glint-auth-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--colorNeutralStroke1);
+  border-radius: 12px;
+  background: var(--colorNeutralBackground1);
+  color: var(--colorBrandForeground1);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.glint-auth-logo {
+  max-width: 32px;
+  max-height: 32px;
+  object-fit: contain;
+}
+
+.glint-auth-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.glint-auth-tagline {
+  margin: 0;
+  max-width: 32ch;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-auth-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.glint-auth-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--colorBrandBackground);
+  color: var(--colorNeutralForegroundOnBrand);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+
+.glint-auth-action:hover {
+  background: var(--colorBrandBackgroundHover);
+}
+
+.glint-auth-action:active {
+  background: var(--colorBrandBackgroundPressed);
+}
+
+.glint-auth-action:focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2);
+  outline-offset: 2px;
+}
+
+.glint-auth-action-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.glint-auth-note {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--colorNeutralForeground4);
+}
+
+.glint-auth-points {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 22px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--colorNeutralStroke2);
+  list-style: none;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-auth-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.glint-auth-points li::before {
+  content: "";
+  flex-shrink: 0;
+  width: 5px;
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--colorBrandBackground);
+}
+
+.glint-auth-subtitle {
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--colorNeutralForeground2);
+}
+
+.glint-auth-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-auth-footer a {
+  color: var(--colorNeutralForeground3);
+  text-decoration: none;
+}
+
+.glint-auth-footer a:hover {
+  color: var(--colorNeutralForeground1);
+  text-decoration: underline;
+}
+
+.glint-review {
+  display: grid;
+  grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.glint-review dt {
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-review dd {
+  margin: 0;
+  word-break: break-all;
+}
+
+.glint-status-mark {
+  font-size: 48px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -2px;
+  color: var(--colorBrandForeground1);
+}
+
+.glint-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  text-align: center;
+}
+
+.glint-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: 10px;
+  background: var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground3);
+  font-size: 28px;
+}
+
+.glint-empty-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.glint-session-expired {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--colorStatusDangerBackground1);
+  color: var(--colorStatusDangerForeground1);
+  font-size: 13px;
+}
+
+.glint-session-expired > :first-child {
+  font-weight: 600;
+}
+
+.glint-session-expired button {
+  margin-left: auto;
+}
+
+/* ── Plain buttons and inline inputs ─────────────────────────────────────── */
+
+.glint-button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--colorBrandBackground);
+  color: var(--colorNeutralForegroundOnBrand);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.glint-button-primary:hover {
+  background: var(--colorBrandBackgroundHover);
+}
+
+.glint-button-primary:active {
+  background: var(--colorBrandBackgroundPressed);
+}
+
+.glint-button-primary:focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2);
+  outline-offset: 2px;
+}
+
+.glint-button-primary:disabled {
+  background: var(--colorNeutralBackgroundDisabled);
+  color: var(--colorNeutralForegroundDisabled);
+  cursor: default;
+}
+
+.glint-inline-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 26px;
+  padding: 2px 6px;
+  border: 1px solid var(--colorNeutralStroke1);
+  border-bottom-color: var(--colorBrandStroke1);
+  border-radius: 4px;
+  background: var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground1);
+  font: inherit;
+  font-size: 13px;
+}
+
+.glint-inline-input:focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2);
+  outline-offset: -1px;
+}
+
+/* ── Keyboard help ───────────────────────────────────────────────────────── */
+
+.glint-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin: 12px 0;
+}
+
+.glint-keys-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.glint-keys-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.glint-keys-title {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-keys-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.glint-keys-combo {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 960px) {
+  .glint-settings {
+    flex-direction: column;
+    padding: 16px 12px 32px;
+  }
+
+  .glint-settings-nav {
+    position: static;
+    width: 100%;
+  }
+
+  .glint-page-inner {
+    padding: 16px 12px 32px;
+  }
 }

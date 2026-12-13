@@ -18,8 +18,8 @@ Sub-todos are nested todos attached to a parent. They support the same actions (
 
 **To create a sub-todo:**
 
-1. Hover over an existing todo to reveal its `...` menu.
-2. Click **Add sub-todo** (or use the right-click context menu).
+1. Right-click the todo, press `Shift+F10` or the menu key, or click its `...` button.
+2. Choose **Add sub-todo**.
 3. Type the title and press **Enter**.
 
 Sub-todos appear indented below their parent. Use the chevron icon to collapse or expand a parent's sub-todo list.
@@ -49,9 +49,9 @@ Assignment lets you say "this is on these people." A todo can be assigned to
 **multiple** team members at once, and each assignee's avatar is shown on the
 todo row.
 
-- Use **Assign…** (action bar, `...` menu, or right-click) to open the
-  assignee picker — a GitHub-style popup with a search box and a checkable
-  member list. Ticking a member assigns them; unticking removes them. Everyone
+- Use **Assign…** (action bar, or the row menu via right-click, `...` or `Shift+F10`) to open the
+  assignee picker — a search box over the team's members, with a checkmark on
+  everyone currently assigned. Ticking a member assigns them; unticking removes them. Everyone
   currently assigned shows a check.
 - Use **Assign to me** / **Unassign me** for the one-click self-assign shortcut.
   (This replaces the old "claim" feature; existing claims were migrated to
@@ -83,8 +83,8 @@ endpoint, which partitions results by workspace.
 
 ## Inline Editing
 
-1. Click **Edit** from the `...` menu or right-click context menu.
-2. The todo title becomes an editable input field.
+1. Open the row menu (right-click, `...` or `Shift+F10`) and click **Edit**.
+2. The todo title becomes an editable input field, with the browser's own right-click menu.
 3. Press **Enter** to save, or **Escape** to cancel without saving.
 
 Requires: `edit_own_todos` for your own todos, `edit_any_todo` for others'.
@@ -95,10 +95,19 @@ Requires: `edit_own_todos` for your own todos, `edit_any_todo` for others'.
 
 On desktop, grab the grip handle on the left side of any todo and drag it to a new position. The order is saved immediately to the server.
 
-- Drag-and-drop is not available on mobile.
-- Only top-level todos within the same set can be reordered relative to each other. Sub-todo ordering follows the same rule within their parent's sub-list.
+Where you drop the todo on its target decides the result:
 
-Requires: `reorder_todos` permission.
+- Drop on the **top quarter** of another todo to place it **above** that todo as a sibling.
+- Drop on the **bottom quarter** to place it **below** that todo as a sibling.
+- Drop on the **middle** to make it the **last sub-todo** of that todo.
+
+A todo always keeps its entire sub-todo subtree when it is moved.
+
+- Drag-and-drop is not available on mobile.
+- Dropping a todo inside one of its own sub-todos (which would create a cycle) is prevented.
+- Sibling todos cannot share the same title; a move that would collide is rejected.
+
+Requires: `reorder_todos` permission. Changing a todo's parent also requires permission to edit it (`edit_own_todos` / `edit_any_todo`) and to add todos at the destination (`add_subtodos` under a todo, `create_todos` at the top level).
 
 ---
 
@@ -108,8 +117,8 @@ A todo (together with all of its sub-todos) can be moved from one set to another
 
 There are two ways to move a todo:
 
-- **Context menu** — right-click a todo (or open its `...` menu) and choose **Move to list**. A dialog opens where you pick the destination list, then click **Insert at top** or **Insert at bottom** (or **Cancel**).
-- **Drag-and-drop (desktop only)** — drag a todo onto a set in the sidebar. While hovering over a set, two overlays appear: drop on the **left half** to add it to the top of that list, or the **right half** to add it to the bottom.
+- **Move dialog** — open the row menu (right-click, `...` or `Shift+F10`) and choose **Move to list**. A dialog opens where you pick the destination list, then click **Insert at top** or **Insert at bottom** (or **Cancel**).
+- **Drag-and-drop (desktop only)** — drag a todo onto a set in the sidebar. While hovering over a set, two hints appear side by side: drop on the **left half** to insert at the top of that list, or the **right half** to insert at the bottom.
 
 A todo cannot be moved into a list that already has a top-level todo with the same title.
 
@@ -136,8 +145,7 @@ Multi-select allows bulk actions across many todos at once.
 
 **Entering selection mode:**
 
-- Right-click any todo → **Select**
-- Or open the `...` menu → **Select**
+- Use the selection bar above the list, or press `Space` on a focused todo.
 
 **Selecting items:**
 
@@ -147,40 +155,58 @@ Multi-select allows bulk actions across many todos at once.
 
 **Bulk actions (via the selection bar):**
 
-| Action | Description |
-| --- | --- |
-| **Mark Complete** | Sets all selected todos to completed |
-| **Mark Incomplete** | Clears completion on all selected todos |
-| **Delete** | Permanently deletes all selected todos (and their sub-todos) |
-| **Clear** | Exits selection mode without changes |
+| Action              | Description                                                  |
+| ------------------- | ------------------------------------------------------------ |
+| **Mark Complete**   | Sets all selected todos to completed                         |
+| **Mark Incomplete** | Clears completion on all selected todos                      |
+| **Delete**          | Permanently deletes all selected todos (and their sub-todos) |
+| **Clear**           | Exits selection mode without changes                         |
 
 ---
 
-## Right-Click Context Menu
+## Context Menu
 
-Right-click any todo to open a context menu with all available actions:
+Right-click a todo, press `Shift+F10` or the menu key while it is focused, or click its `...` button — all three open the same menu. It lists the available actions (add before / after / sub-todo, comment, edit, assign, assign to me, complete, move, delete), plus **Expand all** and **Collapse all** for nested todos and the completed section, filtered by your permissions (actions you lack are hidden).
 
-- Add sub-todo
-- Comments
-- Select / Deselect
-- Select All
-- Edit
-- Mark complete / Mark incomplete
-- Move to list
-- Delete
-
-Available actions are filtered based on your current permissions. Actions you lack permission for are hidden or disabled.
+Inside the inline title editor the browser's own menu is left alone.
 
 ---
 
 ## Keyboard Shortcuts
 
-| Shortcut | Action |
-| --- | --- |
-| **Enter** | Submit the new-todo input |
-| **Escape** | Cancel inline edit |
-| **Ctrl+Enter** / **Cmd+Enter** | Send a comment |
-| **Shift+click** | Range-select todos (in multi-select mode) |
+The list is keyboard-first. Press `?` anywhere outside a text field for the same
+sheet, and turn the single-key bindings off in **Settings → Preferences**.
+
+| Key             | Action                               |
+| --------------- | ------------------------------------ |
+| `j` / `↑`       | Previous todo                        |
+| `k` / `↓`       | Next todo                            |
+| `g` `g` / `G`   | Focus the first / last todo          |
+| `←` / `→`       | Collapse / expand a sub-todo list    |
+| `x`             | Toggle completion                    |
+| `e`             | Rename the focused todo              |
+| `o`             | Add a todo below the focused one     |
+| `Enter`         | Add a sub-todo under the focused one |
+| `a`             | Assign the focused todo              |
+| `c`             | Open its comments                    |
+| `m`             | Move it to another list              |
+| `d` `d`         | Delete it (asks first)               |
+| `Space`         | Select or deselect it                |
+| `h` / `l`       | Previous / next list                 |
+| `Ctrl+K` / `⌘K` | Search lists and actions             |
+| `?`             | Open this shortcut sheet             |
+| `Esc`           | Clear the selection and the focus    |
+
+Clicking a row focuses it, so the keys act on what you can see. `Shift+click`
+range-selects. In a text field, `Enter` submits and `Esc` cancels, and the
+list keys stay out of the way.
+
+**Quick add** understands `@username`: typing `@ada` offers the team's members
+and picking one assigns the new todo as it is created.
+
+**Search** (`Ctrl+K`) filters list names in this workspace only. The same
+palette also lists a few actions — switch workspace, open settings, and open
+the shortcut sheet — in their own group. It does not search todos.
 
 ---
 

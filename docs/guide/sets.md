@@ -26,7 +26,7 @@ The new set appears at the end of the list with the next available `sortOrder`. 
 
 ## Renaming Sets
 
-1. Hover over a set in the sidebar to reveal the `...` menu.
+1. Right-click a set in the sidebar, press `Shift+F10` or the menu key while it is focused, or click its `...` button — all three open the same menu.
 2. Click **Rename**.
 3. Enter the new name in the dialog and confirm.
 
@@ -36,7 +36,7 @@ Requires: `manage_sets`, or you must be the creator of the set.
 
 ## Deleting Sets
 
-1. Open the `...` menu on the set.
+1. Open the set's menu (right-click, `Shift+F10`, or `...`).
 2. Click **Delete**.
 3. Confirm the deletion in the dialog.
 
@@ -52,7 +52,8 @@ Requires: `manage_sets`, or you must be the creator of the set.
 
 On desktop, drag sets in the sidebar using the drag handle to change their order. The new order is saved immediately via the reorder API.
 
-Drag-and-drop is not available on mobile. On mobile, sets can be reordered from **Settings → Sets** (if you have `manage_sets`).
+Drag-and-drop is not available on touch screens. Reorder from the sidebar on a
+pointer device, or rename a set from its right-click / `Shift+F10` / `...` menu.
 
 Requires: `manage_sets`.
 
@@ -60,7 +61,7 @@ Requires: `manage_sets`.
 
 ## Per-Set Options
 
-Each set has configurable options accessible via the `...` menu → **Options** (or the set's settings panel).
+Each set has configurable options accessible via its menu (right-click, `Shift+F10`, or `...`) → **Options** (or the set's settings panel).
 
 ### Split Completed Todos
 
@@ -72,11 +73,11 @@ This is set per-set and does not affect other sets. The setting persists for all
 
 Auto-renew turns a set into a recurring checklist. When enabled, **all completed todos in the set are reset to incomplete once per day** at a configured time — ideal for daily standups, routines, or habit lists.
 
-| Option | Description |
-| --- | --- |
-| **Auto-renew** | Master toggle for the feature. |
-| **Renew time** | The `HH:MM` local time of day at which the reset runs (e.g. `06:00`). |
-| **Timezone** | The IANA timezone used to interpret the renew time. When left blank, the team's `default_timezone` (Settings → Branding) is used. |
+| Option         | Description                                                                                                                       |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Auto-renew** | Master toggle for the feature.                                                                                                    |
+| **Renew time** | The `HH:MM` local time of day at which the reset runs (e.g. `06:00`).                                                             |
+| **Timezone**   | The IANA timezone used to interpret the renew time. When left blank, the team's `default_timezone` (Settings → Branding) is used. |
 
 A Cloudflare cron job runs every 15 minutes and renews each eligible set the first time the local clock passes its renew time on a new day. The set's todos and titles are kept — only their completion state is cleared.
 
@@ -90,7 +91,7 @@ Sets can be exported and imported in **Markdown**, **JSON**, or **YAML** formats
 
 ### Export
 
-1. Open the `...` menu on a set and choose **Export**.
+1. Open a set's menu (right-click, `Shift+F10`, or `...`) and choose **Export**.
 2. Pick a format (Markdown / JSON / YAML) and whether to include comments.
 3. The file downloads with a name derived from the set.
 

@@ -1,5 +1,3 @@
-import type { UserSettings } from "../hooks/useUserSettings";
-
 export const ALL_ACTION_KEYS = [
   "add_before",
   "add_after",
@@ -22,60 +20,64 @@ export const BUILTIN_SITE_DEFAULT: ActionKey[] = [
   "delete",
 ];
 
-export function loadUserActionBar(): ActionKey[] | null {
+const WS_KEY = (spaceId: string) => `glint_action_bar_ws_${spaceId}`;
+
+function isActionKey(value: unknown): value is ActionKey {
+  return (
+    typeof value === "string" &&
+    (ALL_ACTION_KEYS as readonly string[]).includes(value)
+  );
+}
+
+function parseKeys(raw: string | null): ActionKey[] | null {
+  if (!raw) return null;
   try {
-    const cache = localStorage.getItem("glint_user_settings_cache");
-    if (cache) {
-      const parsed = JSON.parse(cache) as UserSettings;
-      if (
-        Array.isArray(parsed.action_bar) &&
-        parsed.action_bar.every((k: unknown) =>
-          ALL_ACTION_KEYS.includes(k as ActionKey),
-        )
-      )
-        return parsed.action_bar as ActionKey[];
-      if (parsed.action_bar === null) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (Array.isArray(parsed) && parsed.every(isActionKey)) {
+      return parsed as ActionKey[];
     }
-    const v = localStorage.getItem("glint_action_bar_user");
-    if (v) {
-      const parsed = JSON.parse(v);
-      if (
-        Array.isArray(parsed) &&
-        parsed.every((k: unknown) => ALL_ACTION_KEYS.includes(k as ActionKey))
-      )
-        return parsed as ActionKey[];
-    }
-  } catch (error) {
-    void error;
+  } catch {
+    // ignore
   }
   return null;
 }
 
 export function loadWorkspaceActionBar(spaceId: string): ActionKey[] | null {
   try {
-    const v = localStorage.getItem(`glint_action_bar_ws_${spaceId}`);
-    if (v) {
-      const parsed = JSON.parse(v);
-      if (
-        Array.isArray(parsed) &&
-        parsed.every((k: unknown) => ALL_ACTION_KEYS.includes(k as ActionKey))
-      )
-        return parsed as ActionKey[];
-    }
-  } catch (error) {
-    void error;
+    return parseKeys(localStorage.getItem(WS_KEY(spaceId)));
+  } catch {
+    return null;
   }
-  return null;
 }
 
+export function saveWorkspaceActionBar(spaceId: string, keys: ActionKey[]) {
+  try {
+    localStorage.setItem(WS_KEY(spaceId), JSON.stringify(keys));
+  } catch {
+    // ignore
+  }
+}
+
+export function clearWorkspaceActionBar(spaceId: string) {
+  try {
+    localStorage.removeItem(WS_KEY(spaceId));
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * The action bar in effect for a workspace: the person's choice, then the
+ * workspace's, then the site default.
+ */
 export function getEffectiveActions(
   spaceId: string,
-  siteDefault: ActionKey[] = BUILTIN_SITE_DEFAULT,
-  userActionBar?: string[] | null,
+  siteDefault: ActionKey[],
+  userActionBar: string[] | null | undefined,
 ): ActionKey[] {
-  const userBar =
-    userActionBar !== undefined
-      ? (userActionBar as ActionKey[] | null)
-      : loadUserActionBar();
-  return userBar ?? loadWorkspaceActionBar(spaceId) ?? siteDefault;
+  if (Array.isArray(userActionBar)) {
+    const valid = userActionBar.filter(isActionKey);
+    if (valid.length === userActionBar.length) return valid;
+  }
+  return loadWorkspaceActionBar(spaceId) ?? siteDefault;
 }

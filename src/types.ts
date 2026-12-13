@@ -1,3 +1,5 @@
+export type TeamRole = "owner" | "co-owner" | "admin" | "member";
+
 export type Assignee = {
   userId: string;
   name: string | null;
@@ -19,7 +21,6 @@ export type Todo = {
   updatedAt: string;
 };
 
-/** A team member that a todo can be assigned to. */
 export type TeamMember = {
   userId: string;
   name: string;
@@ -36,9 +37,11 @@ export type TodoSet = {
   renewTime: string;
   timezone: string;
   lastRenewedAt: string | null;
-  // If true, show incomplete and completed root todos separately in the UI
   splitCompleted?: boolean;
   createdAt: string;
+  total?: number;
+  completed?: number;
+  pending?: number;
 };
 
 export type Comment = {
@@ -79,8 +82,6 @@ export type ShareLinkPermissions = {
   canReorder: boolean;
 };
 
-export type TeamRole = "owner" | "co-owner" | "admin" | "member";
-
 export type TodoSpace = {
   id: string;
   name: string;
@@ -89,12 +90,131 @@ export type TodoSpace = {
   avatarUrl?: string;
 };
 
-export const ROLE_COLORS: Record<
-  TeamRole,
-  "brand" | "success" | "informative" | "warning"
-> = {
-  owner: "brand",
-  "co-owner": "warning",
-  admin: "success",
-  member: "informative",
+export type TeamInfo = {
+  id: string;
+  name: string;
+  role: TeamRole;
+  avatarUrl?: string;
 };
+
+export type User = {
+  id: string;
+  username: string;
+  displayName?: string;
+  avatarUrl?: string;
+  teams: TeamInfo[];
+  isAppToken?: boolean;
+};
+
+export type TeamSettings = {
+  site_name: string;
+  site_logo_url: string;
+  accent_color: string;
+  default_set_name: string;
+  allow_member_create_sets: boolean;
+  default_timezone: string;
+};
+
+export type AppConfig = {
+  prism_base_url: string;
+  prism_client_id: string;
+  prism_client_secret: string;
+  prism_redirect_uri: string;
+  use_pkce: boolean;
+  allowed_team_id: string;
+  owner_team_id: string;
+  session_ttl: number;
+  welcome_message: string;
+  action_bar_defaults: string[];
+  user_profile_cache_ttl: number;
+  allowed_team_id_from_env: boolean;
+};
+
+export type PermissionsMatrix = Record<string, Record<string, boolean>>;
+
+export type PermissionsData = {
+  keys: string[];
+  defaults: PermissionsMatrix;
+  global: PermissionsMatrix;
+  sets: Record<string, PermissionsMatrix>;
+  role: TeamRole;
+};
+
+export type EffectivePermissions = {
+  permissions: Record<string, boolean>;
+  role: TeamRole;
+};
+
+export type TodoListResponse = {
+  todos: Todo[];
+  role: TeamRole;
+  permissions: Record<string, boolean>;
+};
+
+export type SetListResponse = {
+  sets: TodoSet[];
+  role: TeamRole;
+};
+
+export type UserSettings = {
+  action_bar?: string[] | null;
+  realtime_transport?: "ws" | "sse" | "auto" | "none";
+  workspace_favicon?: boolean;
+  detailed_status?: boolean;
+  personal_avatar_icon?: boolean;
+  complete_sound_enabled?: boolean;
+  complete_sound_url?: string;
+  keyboard_nav?: boolean;
+};
+
+export type AssignedGroup = {
+  setId: string;
+  setName: string | null;
+  todos: {
+    id: string;
+    setId: string;
+    parentId: string | null;
+    title: string;
+    userId: string;
+    completed: boolean;
+    createdAt: string;
+    updatedAt: string;
+  }[];
+};
+
+export type AssignedResponse = {
+  groups: AssignedGroup[];
+  expand: Record<string, boolean>;
+};
+
+export type RealtimeEvent =
+  | { type: "todo:created"; setId: string; todo: Todo }
+  | {
+      type: "todo:updated";
+      setId: string;
+      todo: Partial<Todo> & { id: string };
+    }
+  | { type: "todo:deleted"; setId: string; id: string }
+  | {
+      type: "todo:reordered";
+      setId: string;
+      items: { id: string; sortOrder: number }[];
+    }
+  | { type: "todo:assigned"; setId?: string; id: string; assignees: Assignee[] }
+  | {
+      type: "todo:moved";
+      setId: string;
+      id: string;
+      fromSetId: string;
+      toSetId: string;
+    }
+  | {
+      type: "todo:batch";
+      setId: string;
+      action: "complete" | "uncomplete" | "delete" | "move";
+      ids: string[];
+      toSetId?: string;
+    }
+  | { type: "realtime:ready" };
+
+export const ASSIGNED_VIEW_ID = "assigned-to-me";

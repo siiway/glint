@@ -4,23 +4,27 @@ All Glint configuration lives in Cloudflare KV and is managed through the web UI
 
 ---
 
+## Local development
+
+After applying local D1 migrations, run `DEV_BYPASS=true bun run dev --host 127.0.0.1` to open a local personal workspace without Prism or the setup wizard. Use loopback only. Restart without the variable to restore normal login. Preview and production builds ignore this switch.
+
 ## App Config
 
 Configured during the initialization wizard or in **Settings → App Config** (owner only after setup).
 
-| Key | Description |
-| --- | --- |
-| `prism_base_url` | Base URL of your Prism instance, e.g. `https://id.example.com`. No trailing slash. |
-| `prism_client_id` | OAuth Client ID from your Prism app registration. |
-| `prism_client_secret` | OAuth client secret. Only required for confidential clients. Leave empty when using PKCE. |
-| `prism_redirect_uri` | The callback URL registered in your Prism app, e.g. `https://glint.example.com/callback`. Must match exactly. |
-| `use_pkce` | `true` for public (PKCE) clients; `false` for confidential (secret-based) clients. |
-| `allowed_team_id` | Restrict sign-in to members of a specific Prism team. Leave empty to allow any authenticated Prism user. |
-| `owner_team_id` | Restrict who can view/change the app config and register permissions to owners of this Prism team. Leave empty to fall back to `allowed_team_id`. |
-| `session_ttl` | Session lifetime in seconds. `0` lets Glint derive the lifetime from the Prism access-token expiry. |
-| `welcome_message` | Message shown once to every user right after they sign in (in a dialog). Leave empty to disable. |
-| `action_bar_defaults` | Array of action keys shown in the per-todo quick-action bar for all users by default. See [Action Bar](#action-bar-defaults) below. |
-| `user_profile_cache_ttl` | How long (in seconds) resolved user names/avatars are cached in KV. `0` disables caching. Default: `86400` (1 day). |
+| Key                      | Description                                                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `prism_base_url`         | Base URL of your Prism instance, e.g. `https://id.example.com`. No trailing slash.                                                                |
+| `prism_client_id`        | OAuth Client ID from your Prism app registration.                                                                                                 |
+| `prism_client_secret`    | OAuth client secret. Only required for confidential clients. Leave empty when using PKCE.                                                         |
+| `prism_redirect_uri`     | The callback URL registered in your Prism app, e.g. `https://glint.example.com/callback`. Must match exactly.                                     |
+| `use_pkce`               | `true` for public (PKCE) clients; `false` for confidential (secret-based) clients.                                                                |
+| `allowed_team_id`        | Restrict sign-in to members of a specific Prism team. Leave empty to allow any authenticated Prism user.                                          |
+| `owner_team_id`          | Restrict who can view/change the app config and register permissions to owners of this Prism team. Leave empty to fall back to `allowed_team_id`. |
+| `session_ttl`            | Session lifetime in seconds. `0` lets Glint derive the lifetime from the Prism access-token expiry.                                               |
+| `welcome_message`        | Message shown once to every user right after they sign in (in a dialog). Leave empty to disable.                                                  |
+| `action_bar_defaults`    | Array of action keys shown in the per-todo quick-action bar for all users by default. See [Action Bar](#action-bar-defaults) below.               |
+| `user_profile_cache_ttl` | How long (in seconds) resolved user names/avatars are cached in KV. `0` disables caching. Default: `86400` (1 day).                               |
 
 All values are stored under the KV key `config:app` as a JSON object.
 
@@ -30,13 +34,13 @@ All values are stored under the KV key `config:app` as a JSON object.
 
 ### PKCE vs Confidential Client
 
-| | PKCE (Public) | Confidential |
-| --- | --- | --- |
-| `use_pkce` | `true` | `false` |
-| `prism_client_secret` | empty | required |
-| Token exchange | Code + PKCE verifier | Code + client secret |
-| Security model | Verifier stays in Worker | Secret stays in Worker, never in browser |
-| Best for | Most deployments | High-security private deployments |
+|                       | PKCE (Public)            | Confidential                             |
+| --------------------- | ------------------------ | ---------------------------------------- |
+| `use_pkce`            | `true`                   | `false`                                  |
+| `prism_client_secret` | empty                    | required                                 |
+| Token exchange        | Code + PKCE verifier     | Code + client secret                     |
+| Security model        | Verifier stays in Worker | Secret stays in Worker, never in browser |
+| Best for              | Most deployments         | High-security private deployments        |
 
 Both modes are equally secure when deployed on Cloudflare Workers — the PKCE verifier and the client secret are both handled server-side and never exposed to the browser.
 
@@ -80,14 +84,14 @@ Like `allowed_team_id`, multiple team IDs can be specified, separated by commas,
 
 Per-team branding and behaviour, configurable in **Settings → Branding** (owner or users with `manage_settings`).
 
-| Key | Description |
-| --- | --- |
-| `site_name` | Display name shown in the sidebar header, browser tab title, and login page. |
-| `site_logo_url` | URL to a logo image. When set, replaces the text title in the sidebar. Must be publicly accessible. |
-| `accent_color` | CSS color value (hex, `rgb()`, etc.) applied as the primary theme color. Leave empty for default. |
-| `default_set_name` | Name given to the auto-created set when a team is first accessed. Default: `"Not Grouped"`. |
-| `allow_member_create_sets` | When `true`, members can create sets without the `manage_sets` permission. Default: `false`. |
-| `default_timezone` | IANA timezone (e.g. `UTC`, `Asia/Shanghai`) used by set [auto-renew](./sets#auto-renew) when a set has no timezone of its own. Default: `"UTC"`. |
+| Key                        | Description                                                                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `site_name`                | Display name shown in the sidebar header, browser tab title, and login page.                                                                     |
+| `site_logo_url`            | URL to a logo image. When set, replaces the text title in the sidebar. Must be publicly accessible.                                              |
+| `accent_color`             | Accent colour as `#rgb`, `#rrggbb` (or with alpha), driving buttons, links, focus rings and selected states. Leave empty for the default blue.   |
+| `default_set_name`         | Name given to the auto-created set when a team is first accessed. Default: `"Not Grouped"`.                                                      |
+| `allow_member_create_sets` | When `true`, members can create sets without the `manage_sets` permission. Default: `false`.                                                     |
+| `default_timezone`         | IANA timezone (e.g. `UTC`, `Asia/Shanghai`) used by set [auto-renew](./sets#auto-renew) when a set has no timezone of its own. Default: `"UTC"`. |
 
 Team settings are stored under the KV key `team_settings:{teamId}`.
 
@@ -99,18 +103,18 @@ The `action_bar_defaults` field in App Config sets which quick-action buttons ap
 
 Valid action keys:
 
-| Key | Action |
-| --- | --- |
-| `add_before` | Insert a new todo above this one |
-| `add_after` | Insert a new todo below this one |
-| `add_subtodo` | Add a nested sub-todo |
-| `edit` | Edit the todo title |
-| `complete` | Toggle completion |
-| `assign_self` | Assign / unassign the todo to yourself |
-| `assign` | Open the assignee picker (assign to team members) |
-| `comment` | Open the comments panel |
-| `move` | Move the todo to another list |
-| `delete` | Delete the todo |
+| Key           | Action                                            |
+| ------------- | ------------------------------------------------- |
+| `add_before`  | Insert a new todo above this one                  |
+| `add_after`   | Insert a new todo below this one                  |
+| `add_subtodo` | Add a nested sub-todo                             |
+| `edit`        | Edit the todo title                               |
+| `complete`    | Toggle completion                                 |
+| `assign_self` | Assign / unassign the todo to yourself            |
+| `assign`      | Open the assignee picker (assign to team members) |
+| `comment`     | Open the comments panel                           |
+| `move`        | Move the todo to another list                     |
+| `delete`      | Delete the todo                                   |
 
 Built-in site default (used when not configured): `["add_after", "edit", "complete", "delete"]`.
 
@@ -132,9 +136,9 @@ Stores all persistent data: todos, sets, comments, and permission overrides.
     {
       "binding": "DB",
       "database_name": "glint-db",
-      "database_id": "YOUR_DATABASE_ID"
-    }
-  ]
+      "database_id": "YOUR_DATABASE_ID",
+    },
+  ],
 }
 ```
 
@@ -160,9 +164,9 @@ Used for sessions, configuration, team settings, and user-teams caching.
     {
       "binding": "KV",
       "id": "YOUR_KV_ID",
-      "preview_id": "YOUR_KV_PREVIEW_ID"
-    }
-  ]
+      "preview_id": "YOUR_KV_PREVIEW_ID",
+    },
+  ],
 }
 ```
 
@@ -179,13 +183,9 @@ Powers realtime WebSocket sync. No manual creation is needed — Cloudflare prov
 ```jsonc
 {
   "durable_objects": {
-    "bindings": [
-      { "name": "TODO_SYNC", "class_name": "TodoSync" }
-    ]
+    "bindings": [{ "name": "TODO_SYNC", "class_name": "TodoSync" }],
   },
-  "migrations": [
-    { "tag": "v1", "new_classes": ["TodoSync"] }
-  ]
+  "migrations": [{ "tag": "v1", "new_classes": ["TodoSync"] }],
 }
 ```
 
@@ -206,8 +206,8 @@ Glint registers a Cloudflare Cron Trigger that runs every 15 minutes:
 ```jsonc
 {
   "triggers": {
-    "crons": ["*/15 * * * *"]
-  }
+    "crons": ["*/15 * * * *"],
+  },
 }
 ```
 
@@ -222,16 +222,16 @@ No additional setup is required; Cloudflare invokes the schedule automatically o
 
 ## KV Key Reference
 
-| Key pattern | Contents | TTL |
-| --- | --- | --- |
-| `init:configured` | `"1"` once setup is complete | None (permanent) |
-| `config:app` | JSON object with all app config fields | None (permanent) |
-| `team_settings:{teamId}` | JSON object with branding/settings | None (permanent) |
-| `session:{sessionId}` | JSON session data including access token | Set to token expiry |
-| `user-teams:{userId}` | JSON array of `TeamInfo` objects | 10 minutes |
-| `user_profile:{userId}` | Cached display name / username / avatar from Prism | `user_profile_cache_ttl` (default 1 day) |
-| `user_settings:{userId}` | JSON of personal preferences | None (permanent) |
-| `site:service_token` | Long-lived Prism service token for profile resolution | Refreshed by cron |
+| Key pattern              | Contents                                              | TTL                                      |
+| ------------------------ | ----------------------------------------------------- | ---------------------------------------- |
+| `init:configured`        | `"1"` once setup is complete                          | None (permanent)                         |
+| `config:app`             | JSON object with all app config fields                | None (permanent)                         |
+| `team_settings:{teamId}` | JSON object with branding/settings                    | None (permanent)                         |
+| `session:{sessionId}`    | JSON session data including access token              | Set to token expiry                      |
+| `user-teams:{userId}`    | JSON array of `TeamInfo` objects                      | 10 minutes                               |
+| `user_profile:{userId}`  | Cached display name / username / avatar from Prism    | `user_profile_cache_ttl` (default 1 day) |
+| `user_settings:{userId}` | JSON of personal preferences                          | None (permanent)                         |
+| `site:service_token`     | Long-lived Prism service token for profile resolution | Refreshed by cron                        |
 
 The `user-teams` cache is populated at login and used by cross-app middleware to resolve team membership without a live Prism API call. It expires after 10 minutes; if absent, the middleware falls back to a live lookup.
 
@@ -241,8 +241,8 @@ The `user-teams` cache is populated at login and used by cross-app middleware to
 
 Only one optional environment variable exists:
 
-| Variable | Purpose |
-| --- | --- |
+| Variable          | Purpose                                                                         |
+| ----------------- | ------------------------------------------------------------------------------- |
 | `ALLOWED_TEAM_ID` | Overrides `config:app.allowed_team_id`. Cannot be changed from the UI when set. |
 
 Set it in `wrangler.jsonc`:
@@ -250,8 +250,8 @@ Set it in `wrangler.jsonc`:
 ```jsonc
 {
   "vars": {
-    "ALLOWED_TEAM_ID": "your-prism-team-uuid"
-  }
+    "ALLOWED_TEAM_ID": "your-prism-team-uuid",
+  },
 }
 ```
 

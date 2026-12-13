@@ -1,0 +1,122 @@
+/* Sidebar lanes: the pinned entries and the utility rows stay put, the set
+   list between them is the only thing that scrolls. The compound selectors
+   keep these overrides ahead of src/index.css whatever order the bundles land
+   in. */
+
+.glint-sidebar .glint-sidebar-scroll {
+  overflow: hidden;
+  padding: 0;
+}
+
+.glint-sidebar .glint-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--colorNeutralForeground2);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.glint-sidebar .glint-nav-item:hover {
+  background: var(--colorNeutralBackground3);
+  color: var(--colorNeutralForeground1);
+  text-decoration: none;
+}
+
+.glint-sidebar .glint-nav-item.is-active {
+  background: var(--colorNeutralBackground3);
+  color: var(--colorNeutralForeground1);
+  font-weight: 600;
+}
+
+.glint-sidebar .glint-nav-item:focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2);
+  outline-offset: -2px;
+}
+
+.glint-sidebar .glint-nav-item-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glint-sidebar .glint-nav-item-icon {
+  flex-shrink: 0;
+  font-size: 16px;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-sidebar .glint-nav-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 auto;
+  padding: 6px 6px 8px;
+  border-top: 1px solid var(--colorNeutralStroke2);
+}
+
+.glint-sidebar .glint-nav-foot .glint-account-button {
+  margin-top: 2px;
+}
+
+.glint-set-tree.glint-nav-sets {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 6px;
+}
+
+.glint-set-tree .glint-nav-pinned {
+  flex: 0 0 auto;
+  padding: 0 0 4px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--colorNeutralStroke2);
+}
+
+.glint-set-tree .glint-nav-sets-actions {
+  display: flex;
+  gap: 2px;
+  flex: 0 0 auto;
+  padding: 0 0 6px;
+}
+
+.glint-set-tree .glint-nav-sets-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: flex-start;
+  font-weight: 400;
+}
+
+.glint-set-tree .glint-nav-sets-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.glint-sidebar-search .glint-search-full {
+  width: 100%;
+}
+
+.glint-menu-label {
+  margin: 0;
+  padding: 6px 8px 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--colorNeutralForeground3);
+}

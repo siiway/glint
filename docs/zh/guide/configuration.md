@@ -4,23 +4,27 @@ Glint 的所有配置都存储在 Cloudflare KV 中，并通过 Web 界面或环
 
 ---
 
+## 本地开发
+
+应用本地 D1 迁移后，运行 `DEV_BYPASS=true bun run dev --host 127.0.0.1`，即可跳过 Prism 登录和初始化向导，进入开发账号的个人工作区。仅限本机回环地址。去掉变量重启即可恢复正常登录。预览和生产构建忽略该开关。
+
 ## 应用配置
 
 在初始化向导中或在**设置 → 应用配置**（设置完成后仅所有者可访问）中进行配置。
 
-| 键 | 说明 |
-| --- | --- |
-| `prism_base_url` | Prism 实例的根 URL，例如 `https://id.example.com`。末尾不加斜杠。 |
-| `prism_client_id` | 来自 Prism 应用注册的 OAuth 客户端 ID。 |
-| `prism_client_secret` | OAuth 客户端密钥。仅机密客户端需要。使用 PKCE 时留空。 |
-| `prism_redirect_uri` | Prism 应用中注册的回调 URL，例如 `https://glint.example.com/callback`。必须完全匹配。 |
-| `use_pkce` | 公开（PKCE）客户端设为 `true`；机密（密钥）客户端设为 `false`。 |
-| `allowed_team_id` | 将登录限制为特定 Prism 团队的成员。留空则允许任何已认证的 Prism 用户登录。 |
-| `owner_team_id` | 将查看 / 修改应用配置以及注册权限的权限限制为该 Prism 团队的 owner。留空则回退为 `allowed_team_id`。 |
-| `session_ttl` | 会话的有效期（秒）。设为 `0` 时让 Glint 根据 Prism 访问令牌的过期时间推导有效期。 |
-| `welcome_message` | 每位用户登录后在对话框中向其展示一次的消息。留空则禁用。 |
-| `action_bar_defaults` | 默认情况下为所有用户显示在待办事项快捷操作栏中的操作键数组。详见下方[操作栏默认值](#操作栏默认值)。 |
-| `user_profile_cache_ttl` | 解析后的用户名/头像在 KV 中缓存的时长（秒）。设为 `0` 时禁用缓存。默认值：`86400`（1 天）。 |
+| 键                       | 说明                                                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `prism_base_url`         | Prism 实例的根 URL，例如 `https://id.example.com`。末尾不加斜杠。                                    |
+| `prism_client_id`        | 来自 Prism 应用注册的 OAuth 客户端 ID。                                                              |
+| `prism_client_secret`    | OAuth 客户端密钥。仅机密客户端需要。使用 PKCE 时留空。                                               |
+| `prism_redirect_uri`     | Prism 应用中注册的回调 URL，例如 `https://glint.example.com/callback`。必须完全匹配。                |
+| `use_pkce`               | 公开（PKCE）客户端设为 `true`；机密（密钥）客户端设为 `false`。                                      |
+| `allowed_team_id`        | 将登录限制为特定 Prism 团队的成员。留空则允许任何已认证的 Prism 用户登录。                           |
+| `owner_team_id`          | 将查看 / 修改应用配置以及注册权限的权限限制为该 Prism 团队的 owner。留空则回退为 `allowed_team_id`。 |
+| `session_ttl`            | 会话的有效期（秒）。设为 `0` 时让 Glint 根据 Prism 访问令牌的过期时间推导有效期。                    |
+| `welcome_message`        | 每位用户登录后在对话框中向其展示一次的消息。留空则禁用。                                             |
+| `action_bar_defaults`    | 默认情况下为所有用户显示在待办事项快捷操作栏中的操作键数组。详见下方[操作栏默认值](#操作栏默认值)。  |
+| `user_profile_cache_ttl` | 解析后的用户名/头像在 KV 中缓存的时长（秒）。设为 `0` 时禁用缓存。默认值：`86400`（1 天）。          |
 
 所有值存储在 KV 键 `config:app` 下的 JSON 对象中。
 
@@ -30,13 +34,13 @@ Glint 的所有配置都存储在 Cloudflare KV 中，并通过 Web 界面或环
 
 ### PKCE 与机密客户端对比
 
-| | PKCE（公开） | 机密 |
-| --- | --- | --- |
-| `use_pkce` | `true` | `false` |
-| `prism_client_secret` | 空 | 必须填写 |
-| 令牌交换方式 | 授权码 + PKCE 验证器 | 授权码 + 客户端密钥 |
-| 安全模型 | 验证器保存在 Worker 中 | 密钥保存在 Worker 中，永不暴露给浏览器 |
-| 适用场景 | 大多数部署 | 高安全性私有部署 |
+|                       | PKCE（公开）           | 机密                                   |
+| --------------------- | ---------------------- | -------------------------------------- |
+| `use_pkce`            | `true`                 | `false`                                |
+| `prism_client_secret` | 空                     | 必须填写                               |
+| 令牌交换方式          | 授权码 + PKCE 验证器   | 授权码 + 客户端密钥                    |
+| 安全模型              | 验证器保存在 Worker 中 | 密钥保存在 Worker 中，永不暴露给浏览器 |
+| 适用场景              | 大多数部署             | 高安全性私有部署                       |
 
 部署在 Cloudflare Workers 上时，两种模式同样安全——PKCE 验证器和客户端密钥都在服务端处理，不会暴露给浏览器。
 
@@ -80,14 +84,14 @@ team_a, team_b, team_c
 
 按团队配置的品牌和行为，在**设置 → 品牌**中配置（所有者或拥有 `manage_settings` 权限的用户）。
 
-| 键 | 说明 |
-| --- | --- |
-| `site_name` | 显示在侧边栏标题、浏览器标签页标题和登录页面中的名称。 |
-| `site_logo_url` | Logo 图片的 URL。设置后替代侧边栏中的文字标题。必须可公开访问。 |
-| `accent_color` | 作为主题色应用的 CSS 颜色值（十六进制、`rgb()` 等）。留空则使用默认主题色。 |
-| `default_set_name` | 首次访问团队时自动创建的分组名称。默认值：`"Not Grouped"`（未分组）。 |
-| `allow_member_create_sets` | 为 `true` 时，成员无需 `manage_sets` 权限即可创建分组。默认值：`false`。 |
-| `default_timezone` | 当分组自身未设置时区时，分组[自动续期](./sets#auto-renew)使用的 IANA 时区（如 `UTC`、`Asia/Shanghai`）。默认值：`"UTC"`。 |
+| 键                         | 说明                                                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `site_name`                | 显示在侧边栏标题、浏览器标签页标题和登录页面中的名称。                                                                    |
+| `site_logo_url`            | Logo 图片的 URL。设置后替代侧边栏中的文字标题。必须可公开访问。                                                           |
+| `accent_color`             | 强调色，支持 `#rgb`、`#rrggbb`（可带 alpha），决定按钮、链接、焦点环与选中态。留空使用默认蓝色。                          |
+| `default_set_name`         | 首次访问团队时自动创建的分组名称。默认值：`"Not Grouped"`（未分组）。                                                     |
+| `allow_member_create_sets` | 为 `true` 时，成员无需 `manage_sets` 权限即可创建分组。默认值：`false`。                                                  |
+| `default_timezone`         | 当分组自身未设置时区时，分组[自动续期](./sets#auto-renew)使用的 IANA 时区（如 `UTC`、`Asia/Shanghai`）。默认值：`"UTC"`。 |
 
 团队设置存储在 KV 键 `team_settings:{teamId}` 下。
 
@@ -99,18 +103,18 @@ team_a, team_b, team_c
 
 有效的操作键：
 
-| 键 | 操作 |
-| --- | --- |
-| `add_before` | 在此待办事项上方插入新项 |
-| `add_after` | 在此待办事项下方插入新项 |
-| `add_subtodo` | 添加嵌套子待办事项 |
-| `edit` | 编辑待办事项标题 |
-| `complete` | 切换完成状态 |
-| `assign_self` | 将待办事项分配给自己 / 取消分配 |
-| `assign` | 打开分配选择器（分配给团队成员） |
-| `comment` | 打开评论面板 |
-| `move` | 将待办移动到其他列表 |
-| `delete` | 删除待办事项 |
+| 键            | 操作                             |
+| ------------- | -------------------------------- |
+| `add_before`  | 在此待办事项上方插入新项         |
+| `add_after`   | 在此待办事项下方插入新项         |
+| `add_subtodo` | 添加嵌套子待办事项               |
+| `edit`        | 编辑待办事项标题                 |
+| `complete`    | 切换完成状态                     |
+| `assign_self` | 将待办事项分配给自己 / 取消分配  |
+| `assign`      | 打开分配选择器（分配给团队成员） |
+| `comment`     | 打开评论面板                     |
+| `move`        | 将待办移动到其他列表             |
+| `delete`      | 删除待办事项                     |
 
 内置站点默认值（未配置时使用）：`["add_after", "edit", "complete", "delete"]`。
 
@@ -132,9 +136,9 @@ team_a, team_b, team_c
     {
       "binding": "DB",
       "database_name": "glint-db",
-      "database_id": "YOUR_DATABASE_ID"
-    }
-  ]
+      "database_id": "YOUR_DATABASE_ID",
+    },
+  ],
 }
 ```
 
@@ -160,9 +164,9 @@ wrangler d1 migrations apply glint-db
     {
       "binding": "KV",
       "id": "YOUR_KV_ID",
-      "preview_id": "YOUR_KV_PREVIEW_ID"
-    }
-  ]
+      "preview_id": "YOUR_KV_PREVIEW_ID",
+    },
+  ],
 }
 ```
 
@@ -179,13 +183,9 @@ wrangler kv namespace create KV --preview
 ```jsonc
 {
   "durable_objects": {
-    "bindings": [
-      { "name": "TODO_SYNC", "class_name": "TodoSync" }
-    ]
+    "bindings": [{ "name": "TODO_SYNC", "class_name": "TodoSync" }],
   },
-  "migrations": [
-    { "tag": "v1", "new_classes": ["TodoSync"] }
-  ]
+  "migrations": [{ "tag": "v1", "new_classes": ["TodoSync"] }],
 }
 ```
 
@@ -206,8 +206,8 @@ Glint 注册了一个每 15 分钟运行一次的 Cloudflare Cron Trigger：
 ```jsonc
 {
   "triggers": {
-    "crons": ["*/15 * * * *"]
-  }
+    "crons": ["*/15 * * * *"],
+  },
 }
 ```
 
@@ -222,16 +222,16 @@ Glint 注册了一个每 15 分钟运行一次的 Cloudflare Cron Trigger：
 
 ## KV 键参考
 
-| 键模式 | 内容 | TTL |
-| --- | --- | --- |
-| `init:configured` | 设置完成后为 `"1"` | 无（永久） |
-| `config:app` | 包含所有应用配置字段的 JSON 对象 | 无（永久） |
-| `team_settings:{teamId}` | 包含品牌/设置的 JSON 对象 | 无（永久） |
-| `session:{sessionId}` | 包含访问令牌的 JSON 会话数据 | 设置为令牌过期时间 |
-| `user-teams:{userId}` | `TeamInfo` 对象的 JSON 数组 | 10 分钟 |
-| `user_profile:{userId}` | 来自 Prism 的缓存显示名称 / 用户名 / 头像 | `user_profile_cache_ttl`（默认 1 天） |
-| `user_settings:{userId}` | 个人偏好的 JSON | 无（永久） |
-| `site:service_token` | 用于资料解析的长期 Prism 服务令牌 | 由 cron 刷新 |
+| 键模式                   | 内容                                      | TTL                                   |
+| ------------------------ | ----------------------------------------- | ------------------------------------- |
+| `init:configured`        | 设置完成后为 `"1"`                        | 无（永久）                            |
+| `config:app`             | 包含所有应用配置字段的 JSON 对象          | 无（永久）                            |
+| `team_settings:{teamId}` | 包含品牌/设置的 JSON 对象                 | 无（永久）                            |
+| `session:{sessionId}`    | 包含访问令牌的 JSON 会话数据              | 设置为令牌过期时间                    |
+| `user-teams:{userId}`    | `TeamInfo` 对象的 JSON 数组               | 10 分钟                               |
+| `user_profile:{userId}`  | 来自 Prism 的缓存显示名称 / 用户名 / 头像 | `user_profile_cache_ttl`（默认 1 天） |
+| `user_settings:{userId}` | 个人偏好的 JSON                           | 无（永久）                            |
+| `site:service_token`     | 用于资料解析的长期 Prism 服务令牌         | 由 cron 刷新                          |
 
 `user-teams` 缓存在登录时写入，由跨应用中间件使用，无需实时调用 Prism API 即可解析团队成员关系。缓存 10 分钟后过期；若缺失，中间件会回退到实时查询。
 
@@ -241,8 +241,8 @@ Glint 注册了一个每 15 分钟运行一次的 Cloudflare Cron Trigger：
 
 只有一个可选环境变量：
 
-| 变量 | 用途 |
-| --- | --- |
+| 变量              | 用途                                                        |
+| ----------------- | ----------------------------------------------------------- |
 | `ALLOWED_TEAM_ID` | 覆盖 `config:app.allowed_team_id`。设置后无法通过 UI 修改。 |
 
 在 `wrangler.jsonc` 中设置：
@@ -250,8 +250,8 @@ Glint 注册了一个每 15 分钟运行一次的 Cloudflare Cron Trigger：
 ```jsonc
 {
   "vars": {
-    "ALLOWED_TEAM_ID": "your-prism-team-uuid"
-  }
+    "ALLOWED_TEAM_ID": "your-prism-team-uuid",
+  },
 }
 ```
 

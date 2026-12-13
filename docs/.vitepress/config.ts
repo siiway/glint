@@ -7,6 +7,7 @@ const guideSidebar = (prefix = "") => [
     items: [
       { text: "Getting Started", link: `${prefix}/guide/getting-started` },
       { text: "Configuration", link: `${prefix}/guide/configuration` },
+      { text: "Interface", link: `${prefix}/guide/interface` },
     ],
   },
   {
@@ -53,6 +54,7 @@ const zhGuideSidebar = [
     items: [
       { text: "快速开始", link: "/zh/guide/getting-started" },
       { text: "配置", link: "/zh/guide/configuration" },
+      { text: "界面", link: "/zh/guide/interface" },
     ],
   },
   {
@@ -68,9 +70,7 @@ const zhGuideSidebar = [
   },
   {
     text: "集成",
-    items: [
-      { text: "跨应用集成", link: "/zh/guide/cross-app" },
-    ],
+    items: [{ text: "跨应用集成", link: "/zh/guide/cross-app" }],
   },
 ];
 
@@ -93,47 +93,53 @@ const zhApiSidebar = [
   },
 ];
 
-export default withMermaid(defineConfig({
-  title: "Glint",
-  description: "A team-based todo list powered by Cloudflare Workers and Prism",
-  head: [
-    ["link", { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }],
-  ],
-  locales: {
-    root: {
-      label: "English",
-      lang: "en",
-      themeConfig: {
-        nav: [
-          { text: "Guide", link: "/guide/getting-started" },
-          { text: "API", link: "/api/" },
-        ],
-        sidebar: {
-          "/guide/": guideSidebar(),
-          "/api/": apiSidebar(),
+export default withMermaid(
+  defineConfig({
+    title: "Glint",
+    description:
+      "A team-based todo list powered by Cloudflare Workers and Prism",
+    head: [
+      ["link", { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }],
+    ],
+    locales: {
+      root: {
+        label: "English",
+        lang: "en",
+        themeConfig: {
+          nav: [
+            { text: "Guide", link: "/guide/getting-started" },
+            { text: "API", link: "/api/" },
+          ],
+          sidebar: {
+            "/guide/": guideSidebar(),
+            "/api/": apiSidebar(),
+          },
+        },
+      },
+      zh: {
+        label: "\u4E2D\u6587",
+        lang: "zh-CN",
+        title: "Glint",
+        description:
+          "\u57FA\u4E8E Cloudflare Workers \u548C Prism \u7684\u56E2\u961F\u5F85\u529E\u4E8B\u9879\u7BA1\u7406\u5DE5\u5177",
+        themeConfig: {
+          nav: [
+            { text: "\u6307\u5357", link: "/zh/guide/getting-started" },
+            { text: "API", link: "/zh/api/" },
+          ],
+          sidebar: {
+            "/zh/guide/": zhGuideSidebar,
+            "/zh/api/": zhApiSidebar,
+          },
         },
       },
     },
-    zh: {
-      label: "\u4E2D\u6587",
-      lang: "zh-CN",
-      title: "Glint",
-      description: "\u57FA\u4E8E Cloudflare Workers \u548C Prism \u7684\u56E2\u961F\u5F85\u529E\u4E8B\u9879\u7BA1\u7406\u5DE5\u5177",
-      themeConfig: {
-        nav: [
-          { text: "\u6307\u5357", link: "/zh/guide/getting-started" },
-          { text: "API", link: "/zh/api/" },
-        ],
-        sidebar: {
-          "/zh/guide/": zhGuideSidebar,
-          "/zh/api/": zhApiSidebar,
-        },
-      },
+    themeConfig: {
+      logo: "/favicon.svg",
+      socialLinks: [
+        { icon: "github", link: "https://github.com/siiway/glint" },
+      ],
     },
-  },
-  themeConfig: {
-    logo: "/favicon.svg",
-    socialLinks: [{ icon: "github", link: "https://github.com/siiway/glint" }],
-  },
-  mermaid: {},
-}));
+    mermaid: {},
+  }),
+);

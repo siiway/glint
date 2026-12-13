@@ -61,7 +61,13 @@ export const setAssignees = async (c: Ctx): Promise<Response> => {
   if (!existing) return c.json({ error: "Not found" }, 404);
 
   if (
-    !(await hasPermission(c.env.DB, teamId, role, "assign_todos", existing.set_id))
+    !(await hasPermission(
+      c.env.DB,
+      teamId,
+      role,
+      "assign_todos",
+      existing.set_id,
+    ))
   ) {
     return c.json({ error: "No permission to assign todos" }, 403);
   }
@@ -105,12 +111,14 @@ export const setAssignees = async (c: Ctx): Promise<Response> => {
   );
   const assignees = resolved.get(todoId) ?? [];
 
-  c.executionCtx.waitUntil(broadcast(c.env, teamId, {
-    type: "todo:assigned",
-    setId: existing.set_id,
-    id: todoId,
-    assignees,
-  }));
+  c.executionCtx.waitUntil(
+    broadcast(c.env, teamId, {
+      type: "todo:assigned",
+      setId: existing.set_id,
+      id: todoId,
+      assignees,
+    }),
+  );
 
   return c.json({ ok: true, assignees });
 };
@@ -134,7 +142,7 @@ export const getAssignedToMe = async (c: Ctx): Promise<Response> => {
 
   const result = await c.env.DB.prepare(
     `SELECT t.id, t.set_id, t.parent_id, t.title, t.completed, t.sort_order,
-            t.created_at, t.updated_at,
+            t.user_id, t.created_at, t.updated_at,
             s.name AS set_name, s.sort_order AS set_sort
      FROM todo_assignees a
      JOIN todos t ON t.id = a.todo_id
@@ -155,6 +163,7 @@ export const getAssignedToMe = async (c: Ctx): Promise<Response> => {
         setId: string;
         parentId: string | null;
         title: string;
+        userId: string;
         completed: boolean;
         createdAt: string;
         updatedAt: string;
@@ -176,6 +185,7 @@ export const getAssignedToMe = async (c: Ctx): Promise<Response> => {
       setId,
       parentId: (row.parent_id as string) || null,
       title: row.title as string,
+      userId: row.user_id as string,
       completed: row.completed === 1,
       createdAt: row.created_at as string,
       updatedAt: row.updated_at as string,
@@ -255,7 +265,8 @@ export const getAssignedToMeAll = async (c: Ctx): Promise<Response> => {
   for (const row of result.results) {
     const teamId = row.team_id as string;
     if (!workspaces.has(teamId)) {
-      const isPersonal = isPersonalSpaceId(teamId, session.userId) || teamId === personalId;
+      const isPersonal =
+        isPersonalSpaceId(teamId, session.userId) || teamId === personalId;
       workspaces.set(teamId, {
         teamId,
         name: isPersonal

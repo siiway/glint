@@ -28,6 +28,7 @@ userSettings.put("/api/user/settings", requireAuth, async (c) => {
     "personal_avatar_icon",
     "complete_sound_enabled",
     "complete_sound_url",
+    "keyboard_nav",
   ];
   const patch: UserSettings = { ...existing };
   for (const key of allowed) {

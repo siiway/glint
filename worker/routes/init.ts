@@ -9,12 +9,13 @@ import {
   parseAllowedTeamIds,
   resolveOwnerTeamIds,
 } from "../config";
-import { getPrism, getTeamRole } from "../auth";
+import { devSession, getPrism, getTeamRole } from "../auth";
 import { CROSS_APP_SCOPES } from "../crossAppScopes";
 
 const init = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
 init.get("/api/init/status", async (c) => {
+  if (devSession(c.req.url)) return c.json({ configured: true });
   const configured = await c.env.KV.get("init:configured");
   return c.json({ configured: configured === "true" });
 });

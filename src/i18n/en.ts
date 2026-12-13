@@ -2,7 +2,6 @@ export default {
   // Common
   loading: "Loading...",
   saving: "Saving...",
-  save: "Save",
   cancel: "Cancel",
   close: "Close",
   back: "Back",
@@ -10,7 +9,6 @@ export default {
   edit: "Edit",
   rename: "Rename",
   add: "Add",
-  confirm: "Confirm",
   continue: "Continue",
 
   // App token warning
@@ -45,7 +43,6 @@ export default {
 
   // Footer
   footerGitHub: "GitHub",
-  footerLicense: "Licensed under the",
   footerLicenseName: "GNU GPL v3.0",
 
   // Init page
@@ -88,9 +85,6 @@ export default {
   todoPlaceholder: "What needs to be done?",
   todoLoadingTodos: "Loading todos...",
   todoEmpty: "No todos yet. Add one above!",
-  todoNoTeams: "No teams found",
-  todoNoTeamsDesc:
-    "You need to be a member of at least one team on Prism to use Glint.",
   todoOpenSets: "Open sets",
   todoCreateSet: "Create a todo set to get started",
   todoSelectSet: "Select a todo set",
@@ -98,17 +92,13 @@ export default {
   todoItemCount: "{count} item | {count} items",
   todoItemCountDetailed:
     "{count} item - {completed} completed - {incomplete} remaining | {count} items - {completed} completed - {incomplete} remaining",
-  todoImportMarkdown: "Import from Markdown",
-  todoImportMarkdownDesc:
-    "Paste a Markdown checklist. Supports nested items via indentation.",
-  todoImportMarkdownPlaceholder:
-    "- [x] Done task\n- [ ] Open task\n  - [ ] Sub-task",
   todoImporting: "Importing...",
   todoImport: "Import",
   todoExport: "Export",
-  todoImportEmpty: "No valid checklist items found.",
-  transferImportTitle: "Import",
-  transferExportTitle: "Export",
+  transferImportTitle: "Import into the current list",
+  transferFormat: "Format",
+  transferInsertAt: "Insert position",
+  transferExportTitle: "Export from the current list",
   transferIncludeComments: "Include comments",
   transferReplaceExisting: "Replace existing todos",
   transferParseError: "Parse failed. Please check the format.",
@@ -151,8 +141,6 @@ export default {
   // Context menu / actions
   actionAddSubTodo: "Add sub-todo",
   actionComments: "Comments",
-  actionSelect: "Select",
-  actionDeselect: "Deselect",
   actionSelectAll: "Select all",
   actionAssign: "Assign…",
   actionAssignSelf: "Assign to me",
@@ -183,7 +171,6 @@ export default {
   moveFailed: "Failed to move todo",
 
   // Action bar
-  actionBarCustomize: "Customize quick actions",
   actionBarTitle: "Quick Actions",
   actionBarUserLevel: "My preferences",
   actionBarWorkspaceLevel: "Workspace default",
@@ -191,17 +178,15 @@ export default {
   actionBarSaveUser: "Save for me",
   actionBarSaveWorkspace: "Save as workspace default",
   actionBarResetUser: "Reset to default",
-  todoInsertPlaceholder: "New todo...",
 
   // User preferences
-  userPrefsTitle: "User Preferences",
   userPrefsRealtimeTransport: "Realtime Transport",
   userPrefsRealtimeAuto: "Auto (WebSocket → SSE fallback)",
   userPrefsRealtimeWs: "WebSocket only",
   userPrefsRealtimeSse: "Server-Sent Events only",
   userPrefsRealtimeNone: "No sync (refresh button only)",
   userPrefsRealtimeHint:
-    "WebSocket is more efficient; SSE works through strict proxies. \"No sync\" disables realtime entirely — use the refresh button instead.",
+    'WebSocket is more efficient; SSE works through strict proxies. "No sync" disables realtime entirely — use the refresh button instead.',
   refreshList: "Refresh list",
   userPrefsWorkspaceFavicon: "Use current workspace icon as favicon",
   userPrefsWorkspaceFaviconHint:
@@ -213,16 +198,12 @@ export default {
   personalAvatarIcon: "Use my avatar as personal workspace icon",
   personalAvatarIconHint:
     "Use your personal avatar as the icon and favicon for your personal workspace.",
-  completeSound: "Completion Sound",
-  completeSoundHint:
-    "Play a sound when a todo is marked complete. Provide a URL to an audio file.",
   completeSoundEnabled: "Play sound on complete",
   completeSoundEnabledHint: "Enable to play a sound when a todo is completed.",
   completeSoundUrl: "Sound file URL",
   completeSoundUrlPlaceholder: "https://example.com/done.mp3",
   completeSoundTest: "Test",
   collapseSidebar: "Collapse sidebar",
-  expandSidebar: "Expand sidebar",
   tzSearchPlaceholder: "Search timezone or offset...",
   tzNoMatch: "No match",
 
@@ -244,7 +225,6 @@ export default {
   sidebarNewSet: "New set",
   sidebarImportSet: "Import set",
   sidebarSetPlaceholder: "Set name...",
-  sidebarRenameSet: "Rename Set",
   sidebarSetSettings: "Set Settings",
   sidebarSettings: "Settings",
 
@@ -267,7 +247,6 @@ export default {
     "Create links to share this set. Each link has its own permissions.",
   linksEmpty: "No share links yet.",
   linksCreateNew: "New Link",
-  linksLinkName: "Link name",
   linksLinkNamePlaceholder: "e.g. Read-only for stakeholders",
   linksAllowedEmails: "Restrict to emails",
   linksAllowedEmailsPlaceholder: "a@x.com, b@x.com (empty = public)",
@@ -281,7 +260,6 @@ export default {
   linksReadOnly: "Read-only",
   linksFullAccess: "Full access",
   linksCustom: "Custom",
-  linksSave: "Save",
   linksDelete: "Delete link",
   linksDeleteConfirm: "Are you sure? Anyone using this link will lose access.",
 
@@ -292,7 +270,6 @@ export default {
   shareBadgeLabel: "Label",
   shareBadgeColor: "Color",
   shareBadgeLabelColor: "Label Color",
-  shareBadgePreview: "Preview",
   shareBadgeCopyMarkdown: "Copy Markdown",
   shareBadgeCopyUrl: "Copy Image URL",
   shareBadgeAutoColor: "auto (by progress)",
@@ -312,7 +289,6 @@ export default {
   shareTodoListTitle: "Title",
 
   // Settings - Share Links tab
-  settingsTabShareLinks: "Share Links",
   settingsShareLinksTitle: "All Team Share Links",
   settingsShareLinksSet: "Set",
   settingsShareLinksName: "Name",
@@ -327,15 +303,12 @@ export default {
   setRenewTime: "Renew time",
   setTimezone: "Timezone",
   setTimezoneHint: "Leave empty to use the team's default timezone.",
-  setLastRenewed: "Last renewed",
-  setNeverRenewed: "Never",
 
   // Per-set display options
   setSplitCompleted: "Show completed separately",
   setSplitCompletedHint:
     "When enabled, completed root todos are shown in their own section.",
   completedSection: "Completed ({count})",
-  incompleteSection: "Incomplete ({count})",
 
   // Global timezone
   settingsDefaultTimezone: "Default Timezone",
@@ -343,32 +316,27 @@ export default {
   // Settings page
   settingsTitle: "Settings",
   settingsTabBranding: "Branding",
-  settingsTabPermissions: "Permissions",
   settingsTabPreferences: "Preferences",
   settingsTabAppConfig: "App Config",
   settingsLoadingSettings: "Loading settings...",
   settingsSaveSuccess: "Saved.",
-  settingsSaveFailed: "Save failed: {error}",
 
   // Settings - Branding
   brandingSiteTitle: "Site Branding",
   brandingSiteName: "Site Name",
   brandingLogoUrl: "Logo URL",
   brandingAccentColor: "Accent Color",
-  brandingPickColor: "Pick color",
   brandingDefaults: "Defaults",
   brandingDefaultSetName: "Default Set Name",
-  brandingSaveSettings: "Save Settings",
 
   // Settings - Permissions
   permissionsTitle: "Permission Rules",
   permissionsViewOnly: "You can view permissions but cannot edit them.",
-  permissionsScope: "Scope:",
+  permissionsScope: "Scope",
   permissionsScopeGlobal: "Global (team-wide)",
   permissionsScopeSet: "Set: {name}",
   permissionsSetOverrideHint:
-    "Per-set overrides take priority over global rules.",
-  permissionsOwnerNote: "Owner always has full access (not shown).",
+    "Per-set overrides take priority over global rules. Owners always have full access.",
   permissionsHeaderPermission: "Permission",
   permissionsHeaderCoOwner: "Co-owner",
   permissionsHeaderAdmin: "Admin",
@@ -397,7 +365,6 @@ export default {
   appConfigOwnerTeamId: "Admin Team ID",
   appConfigOwnerTeamIdHint:
     "Only owners of these team(s) can view or change the app config and register permissions. Leave empty to fall back to the Allowed Team ID. Supports multiple team IDs separated by comma, semicolon, or spaces.",
-  appConfigSave: "Save App Config",
   appConfigWelcomeMessage: "Welcome Message",
   appConfigWelcomeMessageHint:
     "Shown once to every user right after they sign in. Leave empty to disable.",
@@ -472,16 +439,79 @@ export default {
     "Are you sure you want to reset permissions to defaults? All custom permissions for this scope will be lost.",
 
   // Password input
-  showPassword: "Show password",
-  hidePassword: "Hide password",
 
   // Theme switcher
   themeLabel: "Theme",
-  themeSystem: "System",
-  themeLight: "Light",
-  themeDark: "Dark",
+  languageLabel: "Language",
 
   // Settings - Branding (extra)
-  settingsWorkbenchIntegration: "Workbench Integration",
   settingsTeamId: "Team ID",
+
+  // Keyboard navigation
+  keyboardNav: "Keyboard shortcuts",
+  keyboardNavHint:
+    "Use j or ↑ to move up, k or ↓ to move down. Press ? for help.",
+  keyboardSectionMove: "Move",
+  keyboardSectionAct: "Act",
+  keyboardSectionLists: "Lists",
+  keyboardMoveNext: "Next todo",
+  keyboardMovePrev: "Previous todo",
+  keyboardMoveFirst: "First todo",
+  keyboardMoveLast: "Last todo",
+  keyboardCollapse: "Collapse or expand",
+  keyboardComplete: "Toggle complete",
+  keyboardEdit: "Rename todo",
+  keyboardAddAfter: "New todo below",
+  keyboardAddChild: "New sub-todo",
+  keyboardAssign: "Assign…",
+  keyboardComment: "Comments",
+  keyboardMoveToList: "Move to list",
+  keyboardDelete: "Delete todo",
+  keyboardNextSet: "Next list",
+  keyboardPrevSet: "Previous list",
+  keyboardSelect: "Select or deselect",
+  keyboardSearch: "Search lists and actions",
+  keyboardHelp: "Show this help",
+  keyboardHelpHint: "Press ? anywhere outside a text field.",
+  keyboardClose: "Close",
+
+  // Command palette
+  cmdPlaceholder: "Search lists or actions…",
+  cmdGroupSets: "Lists",
+  cmdGroupActions: "Actions",
+  cmdNoResults: "Nothing matches “{query}”.",
+  cmdStartHint: "No lists yet",
+  cmdCollapseAll: "Collapse all",
+  duplicateSibling: "A todo with this title already exists at this level.",
+  duplicateSetName:
+    "A list with this name already exists in this workspace. Choose another name.",
+  teamSpaces: "Team",
+  cmdExpandAll: "Expand all",
+  cmdCurrentSet: "current list",
+
+  // Batch and feedback
+  batchUpdated: "{count} updated",
+  batchPartial: "{ok} updated, {failed} failed",
+  saveFailed: "Could not save.",
+  deleteFailed: "Could not delete.",
+  moveFailedGeneric: "Could not move.",
+  settingsNavPreferences: "Preferences",
+  settingsNavActionBar: "Quick actions",
+  settingsNavBranding: "Branding",
+  settingsNavPermissions: "Permissions",
+  settingsNavShareLinks: "Share links",
+  settingsNavAppConfig: "App config",
+  authSignInNote:
+    "Sign-in is handled by Prism, the team's identity server. Your password never reaches Glint.",
+  authPointLists: "Lists and sub-todos, shared with the team",
+  authPointAssign: "Assign a todo to several people at once",
+  authPointRealtime: "Changes arrive live, and the keyboard does the rest",
+  allowMemberCreateSets:
+    "Let members create lists without the manage-lists permission",
+  allowMemberCreateSetsHint:
+    "The manage-lists permission still lets owners and co-owners do everything.",
+  notFoundTitle: "Page not found",
+  notFoundDesc: "That page doesn't exist, or it moved somewhere else.",
+  sidebarWidthLabel: "Sidebar width",
+  commentSendHint: "Ctrl+Enter sends",
 };
