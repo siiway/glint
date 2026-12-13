@@ -1,13 +1,15 @@
-import { useEffect } from "react";
-import type { WsEvent } from "./useWebSocket";
+import { useEffect, useRef } from "react";
+import type { RealtimeEvent } from "../types";
 
-export type { WsEvent };
-
-type Transport = "ws" | "sse" | "auto" | "none";
+export type Transport = "ws" | "sse" | "auto" | "none";
 
 export type ClientMessage =
   | { type: "todo:create"; title: string; parentId?: string }
-  | { type: "todo:update"; id: string; patch: Partial<{ title: string; completed: boolean }> }
+  | {
+      type: "todo:update";
+      id: string;
+      patch: Partial<{ title: string; completed: boolean }>;
+    }
   | { type: "todo:delete"; id: string }
   | { type: "todo:reorder"; items: { id: string; sortOrder: number }[] };
 
@@ -18,7 +20,7 @@ export type RealtimeHandle = {
 type Options = {
   teamId: string;
   setId: string;
-  onEvent: (event: WsEvent) => void;
+  onEvent: (event: RealtimeEvent) => void;
   enabled?: boolean;
   transport?: Transport;
   onReady?: (handle: RealtimeHandle) => void;
@@ -35,8 +37,16 @@ export function useRealtimeSync({
   transport = "auto",
   onReady,
 }: Options) {
+  // The caller's handlers change identity on every render (a fresh arrow, or a
+  // refetch); keeping the latest one in a ref keeps the socket open.
+  const eventRef = useRef(onEvent);
+  const readyRef = useRef(onReady);
   useEffect(() => {
-    if (!enabled || transport === "none") return;
+    eventRef.current = onEvent;
+    readyRef.current = onReady;
+  }, [onEvent, onReady]);
+  useEffect(() => {
+    if (!enabled || transport === "none" || !teamId || !setId) return;
 
     let unmounted = false;
     let cleanup: (() => void) | null = null;
@@ -48,9 +58,7 @@ export function useRealtimeSync({
 
     const resetHeartbeat = () => {
       if (heartbeatTimeout) clearTimeout(heartbeatTimeout);
-      heartbeatTimeout = setTimeout(() => {
-        socket?.close();
-      }, HEARTBEAT_TIMEOUT);
+      heartbeatTimeout = setTimeout(() => socket?.close(), HEARTBEAT_TIMEOUT);
     };
 
     const startHeartbeat = () => {
@@ -75,55 +83,59 @@ export function useRealtimeSync({
 
     const connectSse = () => {
       if (unmounted) return;
+      const source = new EventSource(
+        `/api/teams/${encodeURIComponent(teamId)}/sets/${encodeURIComponent(setId)}/sse`,
+      );
 
-      const url = `/api/teams/${teamId}/sets/${setId}/sse`;
-      const es = new EventSource(url);
-
-      es.onmessage = (ev) => {
+      source.onmessage = (event) => {
+        if (typeof event.data !== "string" || event.data === "ping") return;
         try {
-          const data = ev.data as string;
-          if (data === "ping") return;
-          const event = JSON.parse(data) as WsEvent;
-          onEvent(event);
-        } catch (error) {
-          void error;
+          eventRef.current(JSON.parse(event.data) as RealtimeEvent);
+        } catch {
+          // ignore malformed frames
         }
       };
 
-      es.onopen = () => {
+      source.onopen = () => {
         retryDelay = 500;
       };
 
-      es.onerror = () => {
-        es.close();
+      source.onerror = () => {
+        source.close();
         if (unmounted) return;
         scheduleRetry(connectSse);
       };
 
-      cleanup = () => es.close();
+      cleanup = () => source.close();
     };
 
     const connectWs = async (fallbackToSse: boolean) => {
       if (unmounted) return;
 
       try {
-        const probe = await fetch(`/api/teams/${teamId}/sets/${setId}/ws`, {
-          method: "HEAD",
-        });
-        if (probe.status === 503) return;
-      } catch (error) {
-        void error;
+        const probe = await fetch(
+          `/api/teams/${encodeURIComponent(teamId)}/sets/${encodeURIComponent(setId)}/ws`,
+          { method: "HEAD" },
+        );
+        if (probe.status === 503) {
+          if (fallbackToSse) connectSse();
+          return;
+        }
+      } catch {
+        // ignore, try the socket anyway
       }
 
+      if (unmounted) return;
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
-      const url = `${proto}//${location.host}/api/teams/${teamId}/sets/${setId}/ws`;
-      socket = new WebSocket(url);
+      socket = new WebSocket(
+        `${proto}//${location.host}/api/teams/${encodeURIComponent(teamId)}/sets/${encodeURIComponent(setId)}/ws`,
+      );
 
       socket.onopen = () => {
         retryDelay = 500;
         startHeartbeat();
-        onReady?.({
-          sendMessage: (msg: ClientMessage) => {
+        readyRef.current?.({
+          sendMessage: (msg) => {
             if (socket && socket.readyState === WebSocket.OPEN) {
               socket.send(JSON.stringify(msg));
             }
@@ -131,17 +143,19 @@ export function useRealtimeSync({
         });
       };
 
-      socket.onmessage = (ev) => {
+      socket.onmessage = (event) => {
         try {
-          const data = JSON.parse(ev.data as string) as WsEvent | { type: "pong" };
+          const data = JSON.parse(event.data as string) as
+            | RealtimeEvent
+            | { type: "pong" };
           if (data.type === "pong") {
             resetHeartbeat();
             return;
           }
           if (data.type === "realtime:ready") return;
-          onEvent(data as WsEvent);
-        } catch (error) {
-          void error;
+          eventRef.current(data as RealtimeEvent);
+        } catch {
+          // ignore malformed frames
         }
       };
 
@@ -152,9 +166,7 @@ export function useRealtimeSync({
           connectSse();
           return;
         }
-        scheduleRetry(() => {
-          void connectWs(false);
-        });
+        scheduleRetry(() => void connectWs(false));
       };
 
       socket.onerror = () => socket?.close();
@@ -164,13 +176,9 @@ export function useRealtimeSync({
       };
     };
 
-    if (transport === "sse") {
-      connectSse();
-    } else if (transport === "ws") {
-      void connectWs(false);
-    } else {
-      void connectWs(true);
-    }
+    if (transport === "sse") connectSse();
+    else if (transport === "ws") void connectWs(false);
+    else void connectWs(true);
 
     return () => {
       unmounted = true;
@@ -178,5 +186,5 @@ export function useRealtimeSync({
       stopHeartbeat();
       cleanup?.();
     };
-  }, [teamId, setId, onEvent, enabled, transport, onReady]);
+  }, [teamId, setId, enabled, transport]);
 }

@@ -4,7 +4,6 @@ const zh: typeof en = {
   // Common
   loading: "加载中...",
   saving: "保存中...",
-  save: "保存",
   cancel: "取消",
   close: "关闭",
   back: "返回",
@@ -12,7 +11,6 @@ const zh: typeof en = {
   edit: "编辑",
   rename: "重命名",
   add: "添加",
-  confirm: "确认",
   continue: "继续",
 
   // App token warning
@@ -42,7 +40,6 @@ const zh: typeof en = {
 
   // Footer
   footerGitHub: "GitHub",
-  footerLicense: "基于",
   footerLicenseName: "GNU GPL v3.0",
 
   // Init page
@@ -81,8 +78,6 @@ const zh: typeof en = {
   todoPlaceholder: "有什么需要做的？",
   todoLoadingTodos: "加载待办事项...",
   todoEmpty: "还没有待办事项。在上方添加一个吧！",
-  todoNoTeams: "未找到团队",
-  todoNoTeamsDesc: "您需要成为 Prism 上至少一个团队的成员才能使用 Glint。",
   todoOpenSets: "打开分组",
   todoCreateSet: "创建一个待办分组以开始",
   todoSelectSet: "选择一个待办分组",
@@ -90,15 +85,13 @@ const zh: typeof en = {
   todoItemCount: "{count} 个任务 | {count} 个任务",
   todoItemCountDetailed:
     "{count} 个任务 - {completed} 个已完成 - {incomplete} 个未完成 | {count} 个任务 - {completed} 个已完成 - {incomplete} 个未完成",
-  todoImportMarkdown: "从 Markdown 导入",
-  todoImportMarkdownDesc: "粘贴 Markdown 清单。支持通过缩进嵌套子任务。",
-  todoImportMarkdownPlaceholder: "- [x] 已完成\n- [ ] 待完成\n  - [ ] 子任务",
   todoImporting: "导入中...",
   todoImport: "导入",
   todoExport: "导出",
-  todoImportEmpty: "未找到有效的清单项。",
-  transferImportTitle: "导入",
-  transferExportTitle: "导出",
+  transferImportTitle: "导入到当前分组",
+  transferFormat: "格式",
+  transferInsertAt: "插入位置",
+  transferExportTitle: "从当前分组导出",
   transferIncludeComments: "包含评论",
   transferReplaceExisting: "替换现有任务",
   transferParseError: "解析失败，请检查格式。",
@@ -140,8 +133,6 @@ const zh: typeof en = {
   // Context menu / actions
   actionAddSubTodo: "添加子任务",
   actionComments: "评论",
-  actionSelect: "选择",
-  actionDeselect: "取消选择",
   actionSelectAll: "全选",
   actionAssign: "分配…",
   actionAssignSelf: "分配给我",
@@ -172,7 +163,6 @@ const zh: typeof en = {
   moveFailed: "移动待办失败",
 
   // Action bar
-  actionBarCustomize: "自定义快捷操作",
   actionBarTitle: "快捷操作",
   actionBarUserLevel: "我的偏好",
   actionBarWorkspaceLevel: "工作区默认",
@@ -180,16 +170,15 @@ const zh: typeof en = {
   actionBarSaveUser: "为我保存",
   actionBarSaveWorkspace: "设为工作区默认",
   actionBarResetUser: "重置为默认",
-  todoInsertPlaceholder: "新建待办...",
 
   // User preferences
-  userPrefsTitle: "用户偏好设置",
   userPrefsRealtimeTransport: "实时同步传输方式",
   userPrefsRealtimeAuto: "自动（WebSocket → SSE 回退）",
   userPrefsRealtimeWs: "仅 WebSocket",
   userPrefsRealtimeSse: "仅服务器推送事件（SSE）",
   userPrefsRealtimeNone: "不同步（仅使用刷新按钮）",
-  userPrefsRealtimeHint: "WebSocket 更高效；SSE 在严格代理环境下也能正常工作。\"不同步\" 完全禁用实时同步——使用刷新按钮代替。",
+  userPrefsRealtimeHint:
+    'WebSocket 更高效；SSE 在严格代理环境下也能正常工作。"不同步" 完全禁用实时同步——使用刷新按钮代替。',
   refreshList: "刷新列表",
   userPrefsWorkspaceFavicon: "将当前工作区图标用作 favicon",
   userPrefsWorkspaceFaviconHint:
@@ -199,15 +188,12 @@ const zh: typeof en = {
   globalPrefsTitle: "全局个人偏好",
   personalAvatarIcon: "将个人头像用作个人工作区图标",
   personalAvatarIconHint: "将您的个人头像用作个人工作区的图标和 favicon。",
-  completeSound: "完成提示音",
-  completeSoundHint: "在标记待办为完成时播放声音。请提供音频文件的 URL。",
   completeSoundEnabled: "完成时播放声音",
   completeSoundEnabledHint: "启用后在完成待办时播放提示音。",
   completeSoundUrl: "声音文件 URL",
   completeSoundUrlPlaceholder: "https://example.com/done.mp3",
   completeSoundTest: "试听",
   collapseSidebar: "折叠侧栏",
-  expandSidebar: "展开侧栏",
   tzSearchPlaceholder: "搜索时区或偏移量...",
   tzNoMatch: "无匹配",
 
@@ -229,7 +215,6 @@ const zh: typeof en = {
   sidebarNewSet: "新建分组",
   sidebarImportSet: "导入分组",
   sidebarSetPlaceholder: "分组名称...",
-  sidebarRenameSet: "重命名分组",
   sidebarSetSettings: "分组设置",
   sidebarSettings: "设置",
 
@@ -251,7 +236,6 @@ const zh: typeof en = {
   linksDialogDesc: "创建链接来分享此分组。每个链接有独立的权限设置。",
   linksEmpty: "还没有分享链接。",
   linksCreateNew: "新建链接",
-  linksLinkName: "链接名称",
   linksLinkNamePlaceholder: "例如：仅供查看",
   linksAllowedEmails: "限制邮箱",
   linksAllowedEmailsPlaceholder: "a@x.com, b@x.com（留空 = 公开）",
@@ -265,7 +249,6 @@ const zh: typeof en = {
   linksReadOnly: "只读",
   linksFullAccess: "完全访问",
   linksCustom: "自定义",
-  linksSave: "保存",
   linksDelete: "删除链接",
   linksDeleteConfirm: "确定要删除吗？使用此链接的人将失去访问权限。",
 
@@ -276,7 +259,6 @@ const zh: typeof en = {
   shareBadgeLabel: "标签",
   shareBadgeColor: "颜色",
   shareBadgeLabelColor: "标签颜色",
-  shareBadgePreview: "预览",
   shareBadgeCopyMarkdown: "复制 Markdown",
   shareBadgeCopyUrl: "复制图片 URL",
   shareBadgeAutoColor: "自动（按进度）",
@@ -296,7 +278,6 @@ const zh: typeof en = {
   shareTodoListTitle: "标题",
 
   // Settings - Share Links tab
-  settingsTabShareLinks: "分享链接",
   settingsShareLinksTitle: "团队所有分享链接",
   settingsShareLinksSet: "分组",
   settingsShareLinksName: "名称",
@@ -310,14 +291,11 @@ const zh: typeof en = {
   setRenewTime: "续期时间",
   setTimezone: "时区",
   setTimezoneHint: "留空则使用团队默认时区。",
-  setLastRenewed: "上次续期",
-  setNeverRenewed: "从未",
 
   // 分组显示选项
   setSplitCompleted: "将已完成与未完成分开显示",
   setSplitCompletedHint: "启用后，已完成的根任务会在单独的区域显示。",
   completedSection: "已完成 ({count})",
-  incompleteSection: "未完成 ({count})",
 
   // Global timezone
   settingsDefaultTimezone: "默认时区",
@@ -325,31 +303,27 @@ const zh: typeof en = {
   // Settings page
   settingsTitle: "设置",
   settingsTabBranding: "品牌",
-  settingsTabPermissions: "权限",
   settingsTabPreferences: "偏好",
   settingsTabAppConfig: "应用配置",
   settingsLoadingSettings: "加载设置...",
   settingsSaveSuccess: "保存成功。",
-  settingsSaveFailed: "保存失败：{error}",
 
   // Settings - Branding
   brandingSiteTitle: "站点品牌",
   brandingSiteName: "站点名称",
   brandingLogoUrl: "Logo URL",
   brandingAccentColor: "强调色",
-  brandingPickColor: "选择颜色",
   brandingDefaults: "默认设置",
   brandingDefaultSetName: "默认分组名称",
-  brandingSaveSettings: "保存设置",
 
   // Settings - Permissions
   permissionsTitle: "权限规则",
   permissionsViewOnly: "您可以查看权限但无法编辑。",
-  permissionsScope: "范围：",
+  permissionsScope: "范围",
   permissionsScopeGlobal: "全局（团队范围）",
   permissionsScopeSet: "分组：{name}",
-  permissionsSetOverrideHint: "分组级覆盖优先于全局规则。",
-  permissionsOwnerNote: "所有者始终拥有完全访问权（未显示）。",
+  permissionsSetOverrideHint:
+    "分组级覆盖优先于全局规则。所有者始终拥有全部权限。",
   permissionsHeaderPermission: "权限",
   permissionsHeaderCoOwner: "共同所有者",
   permissionsHeaderAdmin: "管理员",
@@ -376,7 +350,6 @@ const zh: typeof en = {
   appConfigOwnerTeamId: "管理团队 ID",
   appConfigOwnerTeamIdHint:
     "只有这些团队的 owner 才能查看 / 修改应用配置以及注册权限。留空则回退为「允许的团队 ID」。支持多个团队 ID，用逗号、分号或空格分隔。",
-  appConfigSave: "保存应用配置",
   appConfigWelcomeMessage: "欢迎消息",
   appConfigWelcomeMessageHint: "在每位用户登录后向其展示一次。留空则禁用。",
   welcomeDialogTitle: "欢迎",
@@ -447,18 +420,77 @@ const zh: typeof en = {
     "确定要重置为默认权限吗？此范围的所有自定义权限将丢失。",
 
   // Password input
-  showPassword: "显示密码",
-  hidePassword: "隐藏密码",
 
   // Theme switcher
   themeLabel: "主题",
-  themeSystem: "跟随系统",
-  themeLight: "浅色",
-  themeDark: "深色",
+  languageLabel: "语言",
 
   // Settings - Branding (extra)
-  settingsWorkbenchIntegration: "Workbench 集成",
   settingsTeamId: "团队 ID",
+
+  // Keyboard navigation
+  keyboardNav: "键盘快捷键",
+  keyboardNavHint: "按 j 或 ↑ 上移，按 k 或 ↓ 下移。按 ? 查看帮助。",
+  keyboardSectionMove: "移动",
+  keyboardSectionAct: "操作",
+  keyboardSectionLists: "列表",
+  keyboardMoveNext: "下一条",
+  keyboardMovePrev: "上一条",
+  keyboardMoveFirst: "第一条",
+  keyboardMoveLast: "最后一条",
+  keyboardCollapse: "折叠或展开",
+  keyboardComplete: "切换完成",
+  keyboardEdit: "重命名",
+  keyboardAddAfter: "在下方新建",
+  keyboardAddChild: "新建子任务",
+  keyboardAssign: "分配…",
+  keyboardComment: "评论",
+  keyboardMoveToList: "移动到其他列表",
+  keyboardDelete: "删除任务",
+  keyboardNextSet: "下一个列表",
+  keyboardPrevSet: "上一个列表",
+  keyboardSelect: "选中或取消选中",
+  keyboardSearch: "搜索分组与快捷操作",
+  keyboardHelp: "显示本帮助",
+  keyboardHelpHint: "在输入框外按 ? 随时打开。",
+  keyboardClose: "关闭",
+
+  // Command palette
+  cmdPlaceholder: "搜索分组或快捷操作…",
+  cmdGroupSets: "列表",
+  cmdGroupActions: "快捷操作",
+  cmdNoResults: "没有匹配“{query}”的结果。",
+  cmdStartHint: "暂无分组",
+  cmdCollapseAll: "全部收起",
+  duplicateSibling: "该层级已有同名任务。",
+  duplicateSetName: "此工作区已有同名分组，请换个名称。",
+  teamSpaces: "团队",
+  cmdExpandAll: "全部展开",
+  cmdCurrentSet: "当前列表",
+
+  // Batch and feedback
+  batchUpdated: "已更新 {count} 项",
+  batchPartial: "{ok} 项成功，{failed} 项失败",
+  saveFailed: "保存失败。",
+  deleteFailed: "删除失败。",
+  moveFailedGeneric: "移动失败。",
+  settingsNavPreferences: "偏好",
+  settingsNavActionBar: "快捷操作",
+  settingsNavBranding: "品牌",
+  settingsNavPermissions: "权限",
+  settingsNavShareLinks: "分享链接",
+  settingsNavAppConfig: "应用配置",
+  authSignInNote: "登录由团队的 Prism 身份服务完成，你的密码不会经过 Glint。",
+  authPointLists: "分组与子任务，和团队共享",
+  authPointAssign: "一条任务可以同时分给多人",
+  authPointRealtime: "改动实时到达，其余交给键盘",
+  allowMemberCreateSets: "允许成员无需「管理分组」权限即可新建分组",
+  allowMemberCreateSetsHint:
+    "「管理分组」权限仍会授予所有者与副所有者全部操作。",
+  notFoundTitle: "页面不存在",
+  notFoundDesc: "该页面不存在，或已经移动。",
+  sidebarWidthLabel: "侧栏宽度",
+  commentSendHint: "Ctrl+Enter 发送",
 };
 
 export default zh;

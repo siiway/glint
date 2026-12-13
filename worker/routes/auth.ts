@@ -3,6 +3,7 @@ import type { Bindings, Variables, SessionData } from "../types";
 import { getAppConfig, parseAllowedTeamIds } from "../config";
 import {
   getPrism,
+  devSession,
   fetchUserTeams,
   resolveSessionTtl,
   renewSessionIfExpiring,
@@ -29,6 +30,11 @@ auth.get("/api/auth/config", async (c) => {
 });
 
 auth.get("/api/auth/me", async (c) => {
+  const local = devSession(c.req.url);
+  if (local) {
+    const { userId: id, username, displayName, teams } = local;
+    return c.json({ user: { id, username, displayName, teams } });
+  }
   const sessionId = getSessionCookie(c);
   if (!sessionId) return c.json({ user: null });
 

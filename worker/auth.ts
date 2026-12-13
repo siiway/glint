@@ -121,10 +121,32 @@ export async function refreshAccessToken(
 
 const TOKEN_REFRESH_WINDOW_MS = 5 * 60 * 1000; // refresh when < 5 min remaining
 
+declare const __GLINT_DEV_BYPASS__: boolean;
+
+export function devSession(url: string): SessionData | null {
+  if (typeof __GLINT_DEV_BYPASS__ === "undefined" || !__GLINT_DEV_BYPASS__)
+    return null;
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname))
+    return null;
+  return {
+    userId: "glint-local-dev",
+    username: "dev",
+    displayName: "Glint Dev",
+    accessToken: "",
+    expiresAt: Date.now() + 3600000,
+    teams: [],
+  };
+}
+
 export const requireAuth = createMiddleware<{
   Bindings: Bindings;
   Variables: Variables;
 }>(async (c, next) => {
+  const local = devSession(c.req.url);
+  if (local) {
+    c.set("session", local);
+    return next();
+  }
   const sessionId = getSessionCookie(c);
   if (!sessionId) return c.json({ error: "Unauthorized" }, 401);
 

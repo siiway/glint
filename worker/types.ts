@@ -91,6 +91,8 @@ export type UserSettings = {
   detailed_status?: boolean;
   /** Whether to use the personal avatar as the personal workspace icon/favicon. */
   personal_avatar_icon?: boolean;
+  /** Whether the list's single-key bindings are on. Absent means on. */
+  keyboard_nav?: boolean;
   /** Whether to play a sound when a todo is marked complete. */
   complete_sound_enabled?: boolean;
   /** URL of the sound file to play on completion when complete_sound_enabled. */

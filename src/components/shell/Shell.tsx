@@ -1,0 +1,418 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import {
+  Avatar,
+  Button,
+  Popover,
+  PopoverTrigger,
+  Spinner,
+} from "@fluentui/react-components";
+import {
+  CheckmarkRegular,
+  ChevronUpDownRegular,
+  KeyboardRegular,
+  NavigationRegular,
+  PeopleTeamRegular,
+  PersonRegular,
+  SearchRegular,
+  SettingsRegular,
+  SignOutRegular,
+} from "@fluentui/react-icons";
+import {
+  AppShell,
+  AppShellClose,
+  MenuPanel,
+  MenuPanelButton,
+  MenuPanelDivider,
+  MenuPanelHeader,
+  MenuPanelRow,
+  SearchButton,
+  Segmented,
+  ThemeSwitch,
+  useSearchShortcut,
+} from "@siiway/ui-react";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../../lib/auth";
+import { api } from "../../lib/client";
+import { queryKeys } from "../../lib/queryKeys";
+import { setAccentColor } from "../../lib/accent";
+import { useI18n, type Locale } from "../../i18n";
+import { useSpaces } from "../../hooks/useSpaces";
+import { useSets } from "../../hooks/useSets";
+import { KeyboardHelp } from "../todo/KeyboardHelp";
+import { SetTree } from "./SetTree";
+import { SidebarResizer } from "./SidebarResizer";
+import { CommandPalette } from "./CommandPalette";
+import "./sidebar.css";
+
+export const DRAWER_BELOW = 960;
+const MIN_WIDTH = 200;
+const MAX_WIDTH = 480;
+const WIDTH_KEY = "glint_sidebar_width";
+
+function readWidth(): number {
+  try {
+    const raw = Number(localStorage.getItem(WIDTH_KEY));
+    return raw >= MIN_WIDTH && raw <= MAX_WIDTH ? raw : 248;
+  } catch {
+    return 248;
+  }
+}
+
+type ShellValue = {
+  spaceId: string;
+  setId: string;
+  openDrawer: () => void;
+  openPalette: () => void;
+  openSet: (setId: string) => void;
+  /** The shortcut sheet lives in the sidebar, so a page's `?` key can ask the
+   *  shell to open it rather than mounting a second copy. */
+  openHelp: () => void;
+};
+
+const ShellContext = createContext<ShellValue | null>(null);
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useShell(): ShellValue {
+  const value = useContext(ShellContext);
+  if (!value) throw new Error("useShell must be used within Shell");
+  return value;
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  const { t, locale, setLocale } = useI18n();
+  const { user, logout } = useAuth();
+  const spaces = useSpaces();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const {
+    spaceId = "",
+    setId = "",
+    section,
+  } = useParams<{
+    spaceId: string;
+    setId: string;
+    section: string;
+  }>();
+  const inSettings = !!section;
+
+  const { data: setsData } = useSets(spaceId || undefined);
+  const { data: teamSettings } = useQuery({
+    queryKey: queryKeys.teamSettings(spaceId),
+    queryFn: () => api.teamSettings(spaceId),
+    enabled: !!spaceId,
+    staleTime: 300_000,
+  });
+
+  useEffect(() => {
+    setAccentColor(teamSettings?.settings.accent_color);
+  }, [teamSettings?.settings.accent_color]);
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerFor, setDrawerFor] = useState(location.key);
+  // A link followed from the drawer leaves it behind. Reconciled during render
+  // so the drawer never paints open on the page it just navigated to.
+  if (location.key !== drawerFor) {
+    setDrawerFor(location.key);
+    if (drawerOpen) setDrawerOpen(false);
+  }
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [spaceMenuOpen, setSpaceMenuOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [width, setWidth] = useState(readWidth);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  useSearchShortcut(setPaletteOpen, { slash: true });
+
+  const currentSpace = spaces.find((space) => space.id === spaceId) ?? null;
+  const siteName = teamSettings?.settings.site_name?.trim() || "Glint";
+
+  const openSet = (targetSetId: string) => {
+    if (!spaceId) return;
+    navigate(
+      `/space/${encodeURIComponent(spaceId)}/set/${encodeURIComponent(targetSetId)}`,
+    );
+  };
+
+  const { personal, teams } = useMemo(
+    () => ({
+      personal: spaces.filter((space) => space.kind === "personal"),
+      teams: spaces.filter((space) => space.kind === "team"),
+    }),
+    [spaces],
+  );
+
+  const settingsPath = `/space/${encodeURIComponent(spaceId)}/settings/preferences`;
+  const settingsActive = location.pathname.startsWith(
+    `/space/${encodeURIComponent(spaceId)}/settings`,
+  );
+
+  const roleText = currentSpace
+    ? currentSpace.kind === "personal"
+      ? t.selectSpacePersonal
+      : currentSpace.role
+    : "";
+
+  const spaceButton = (space: (typeof spaces)[number], icon: ReactElement) => (
+    <MenuPanelButton
+      key={space.id}
+      icon={space.id === spaceId ? <CheckmarkRegular /> : undefined}
+      onClick={() => {
+        setSpaceMenuOpen(false);
+        navigate(`/space/${encodeURIComponent(space.id)}`);
+      }}
+    >
+      <span className="glint-row">
+        {icon}
+        {space.name}
+      </span>
+    </MenuPanelButton>
+  );
+
+  const sidebar = (
+    <div className="glint-sidebar">
+      <div className="glint-sidebar-brand">
+        <Popover
+          open={spaceMenuOpen}
+          onOpenChange={(_, data) => setSpaceMenuOpen(data.open)}
+          positioning={{ position: "below", align: "start", offset: 6 }}
+          trapFocus
+        >
+          <PopoverTrigger disableButtonEnhancement>
+            <Button
+              appearance="subtle"
+              className="glint-brand-button"
+              aria-label={t.selectSpaceTitle}
+            >
+              <Avatar
+                name={currentSpace?.name ?? siteName}
+                image={
+                  currentSpace?.avatarUrl
+                    ? { src: currentSpace.avatarUrl }
+                    : undefined
+                }
+                size={28}
+                shape="square"
+              />
+              <span className="glint-brand-text">
+                <span className="glint-brand-name">
+                  {currentSpace?.name ?? siteName}
+                </span>
+                <span className="glint-brand-sub">{roleText}</span>
+              </span>
+              <ChevronUpDownRegular className="glint-chevron" />
+            </Button>
+          </PopoverTrigger>
+          <MenuPanel>
+            <MenuPanelHeader
+              title={t.selectSpaceTitle}
+              subtitle={t.selectSpaceSubtitle}
+            />
+            <MenuPanelDivider />
+            {personal.length > 0 && (
+              <>
+                <p className="glint-menu-label">{t.selectSpacePersonal}</p>
+                {personal.map((space) => spaceButton(space, <PersonRegular />))}
+              </>
+            )}
+            {teams.length > 0 && (
+              <>
+                <MenuPanelDivider />
+                <p className="glint-menu-label">{t.teamSpaces}</p>
+                {teams.map((space) =>
+                  spaceButton(space, <PeopleTeamRegular />),
+                )}
+              </>
+            )}
+          </MenuPanel>
+        </Popover>
+        <AppShellClose label={t.collapseSidebar} />
+      </div>
+
+      <div className="glint-sidebar-search">
+        <SearchButton
+          className="glint-search-full"
+          label={t.keyboardSearch}
+          onClick={() => setPaletteOpen(true)}
+        />
+      </div>
+
+      <div className="glint-sidebar-scroll">
+        <SetTree
+          spaceId={spaceId}
+          sets={setsData?.sets ?? []}
+          selectedSetId={inSettings ? "" : setId}
+          onOpenSet={openSet}
+        />
+      </div>
+
+      <div className="glint-nav-foot">
+        <button
+          type="button"
+          className="glint-nav-item"
+          onClick={() => setHelpOpen(true)}
+        >
+          <KeyboardRegular className="glint-nav-item-icon" />
+          <span className="glint-nav-item-text">{t.keyboardNav}</span>
+        </button>
+        <Link
+          to={settingsPath}
+          className={`glint-nav-item${settingsActive ? " is-active" : ""}`}
+          onClick={() => setDrawerOpen(false)}
+        >
+          <SettingsRegular className="glint-nav-item-icon" />
+          <span className="glint-nav-item-text">{t.sidebarSettings}</span>
+        </Link>
+
+        <Popover
+          open={accountOpen}
+          onOpenChange={(_, data) => setAccountOpen(data.open)}
+          positioning={{
+            position: "above",
+            align: "start",
+            matchTargetSize: "width",
+            offset: 6,
+          }}
+          trapFocus
+        >
+          <PopoverTrigger disableButtonEnhancement>
+            <Button appearance="subtle" className="glint-account-button">
+              <Avatar
+                name={user?.displayName || user?.username}
+                image={user?.avatarUrl ? { src: user.avatarUrl } : undefined}
+                size={24}
+              />
+              <span className="glint-account-text">
+                <span className="glint-account-name">
+                  {user?.displayName || user?.username}
+                </span>
+                <span className="glint-account-sub">
+                  {user?.username ? `@${user.username}` : ""}
+                </span>
+              </span>
+              <ChevronUpDownRegular className="glint-chevron" />
+            </Button>
+          </PopoverTrigger>
+          <MenuPanel>
+            <MenuPanelHeader
+              title={user?.displayName || user?.username || ""}
+              subtitle={user?.username ? `@${user.username}` : undefined}
+            />
+            <MenuPanelDivider />
+            <MenuPanelRow label={t.themeLabel}>
+              <ThemeSwitch label={t.themeLabel} />
+            </MenuPanelRow>
+            <MenuPanelRow label={t.languageLabel}>
+              <Segmented<Locale>
+                label={t.languageLabel}
+                value={locale}
+                onChange={(next) => setLocale(next)}
+                options={[
+                  { value: "en", label: "English", content: "EN" },
+                  { value: "zh", label: "中文", content: "中文" },
+                ]}
+              />
+            </MenuPanelRow>
+            <MenuPanelDivider />
+            <MenuPanelButton
+              icon={<SignOutRegular />}
+              onClick={() => {
+                void logout();
+              }}
+            >
+              {t.signOut}
+            </MenuPanelButton>
+          </MenuPanel>
+        </Popover>
+      </div>
+
+      <KeyboardHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
+    </div>
+  );
+
+  const header = (
+    <div className="glint-topbar">
+      <Button
+        appearance="subtle"
+        icon={<NavigationRegular />}
+        aria-label={t.todoOpenSets}
+        onClick={() => setDrawerOpen(true)}
+      />
+      <span className="glint-topbar-title">
+        {currentSpace?.name ?? siteName}
+      </span>
+      <Button
+        appearance="subtle"
+        icon={<SearchRegular />}
+        aria-label={t.keyboardSearch}
+        onClick={() => {
+          setPaletteOpen(true);
+        }}
+      />
+    </div>
+  );
+
+  const value: ShellValue = {
+    spaceId,
+    setId,
+    openDrawer: () => setDrawerOpen(true),
+    openPalette: () => {
+      setPaletteOpen(true);
+    },
+    openSet,
+    openHelp: () => setHelpOpen(true),
+  };
+
+  return (
+    <ShellContext value={value}>
+      <AppShell
+        sidebar={sidebar}
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        drawerBelow={DRAWER_BELOW}
+        headerOnlyWithDrawer
+        header={header}
+        sidebarWidth={width}
+      >
+        <div className="glint-page">
+          <SidebarResizer
+            width={width}
+            min={MIN_WIDTH}
+            max={MAX_WIDTH}
+            drawerBelow={DRAWER_BELOW}
+            onWidth={(next) => {
+              setWidth(next);
+              try {
+                localStorage.setItem(WIDTH_KEY, String(next));
+              } catch {
+                // ignore
+              }
+            }}
+          />
+          {children}
+        </div>
+        {paletteOpen && <CommandPalette open onOpenChange={setPaletteOpen} />}
+      </AppShell>
+    </ShellContext>
+  );
+}
+
+export function CenterSpinner({ label }: { label?: string }) {
+  return (
+    <div className="glint-center">
+      <Spinner
+        size="large"
+        label={label}
+        labelPosition={label ? "below" : undefined}
+      />
+    </div>
+  );
+}

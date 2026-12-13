@@ -1,12 +1,12 @@
-/**
- * Shared handlers for todo endpoints.
- * Both routes/todos.ts (cookie-session auth) and routes/cross-app.ts (bearer-token auth)
- * delegate here. Writes broadcast to the team's Durable Object.
- */
-
 import type { Context } from "hono";
 import { PERMISSION_KEYS } from "../types";
-import type { Bindings, Variables, PermissionKey } from "../types";
+import type {
+  Bindings,
+  Variables,
+  PermissionKey,
+  TeamRole,
+  SessionData,
+} from "../types";
 import { getTeamRole } from "../auth";
 import { getAppConfig } from "../config";
 import { hasPermission } from "../permissions";
@@ -14,6 +14,82 @@ import { broadcast } from "../realtime";
 import { resolveAssignees } from "../assignees";
 
 type Ctx = Context<{ Bindings: Bindings; Variables: Variables }>;
+
+export type BatchAction = "complete" | "uncomplete" | "delete" | "move";
+
+export type BatchBody = {
+  action: BatchAction;
+  ids: string[];
+  setId?: string;
+  targetSetId?: string;
+  insertAt?: "top" | "bottom";
+};
+
+const MAX_BATCH = 200;
+
+function parseIds(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  for (const value of raw) {
+    if (typeof value === "string" && value) seen.add(value);
+  }
+  return [...seen];
+}
+
+function placeholders(count: number): string {
+  return Array.from({ length: count }, () => "?").join(", ");
+}
+
+/**
+ * The first todo under `rootId` the caller may not delete, if any. Deleting a
+ * row cascades to its subtree, so this has to be checked before the delete.
+ */
+async function findUndeletableDescendant(
+  db: D1Database,
+  teamId: string,
+  role: TeamRole,
+  userId: string,
+  rootId: string,
+  setId: string,
+): Promise<string | null> {
+  const rows = await db
+    .prepare(
+      "SELECT id, user_id, parent_id FROM todos WHERE team_id = ? AND set_id = ?",
+    )
+    .bind(teamId, setId)
+    .all<{ id: string; user_id: string; parent_id: string | null }>();
+
+  const childrenByParent = new Map<string, { id: string; userId: string }[]>();
+  for (const row of rows.results) {
+    if (row.id === rootId) continue;
+    const key = row.parent_id ?? "";
+    const list = childrenByParent.get(key);
+    if (list) list.push({ id: row.id, userId: row.user_id });
+    else childrenByParent.set(key, [{ id: row.id, userId: row.user_id }]);
+  }
+
+  let mayDeleteOthers = false;
+  const stack = [rootId];
+  while (stack.length > 0) {
+    const current = stack.pop()!;
+    for (const child of childrenByParent.get(current) ?? []) {
+      if (child.userId !== userId) {
+        if (!mayDeleteOthers) {
+          mayDeleteOthers = await hasPermission(
+            db,
+            teamId,
+            role,
+            "delete_any_todo",
+            setId,
+          );
+        }
+        if (!mayDeleteOthers) return child.id;
+      }
+      stack.push(child.id);
+    }
+  }
+  return null;
+}
 
 export const listTodos = async (c: Ctx): Promise<Response> => {
   const teamId = c.req.param("teamId")!;
@@ -169,7 +245,9 @@ export const createTodo = async (c: Ctx): Promise<Response> => {
     updatedAt: now,
   };
 
-  c.executionCtx.waitUntil(broadcast(c.env, teamId, { type: "todo:created", setId, todo: newTodo }));
+  c.executionCtx.waitUntil(
+    broadcast(c.env, teamId, { type: "todo:created", setId, todo: newTodo }),
+  );
   return c.json({ todo: newTodo }, 201);
 };
 
@@ -280,11 +358,13 @@ export const patchTodo = async (c: Ctx): Promise<Response> => {
     .bind(...values)
     .run();
 
-  c.executionCtx.waitUntil(broadcast(c.env, teamId, {
-    type: "todo:updated",
-    setId: existing.set_id,
-    todo: { id: todoId, ...body },
-  }));
+  c.executionCtx.waitUntil(
+    broadcast(c.env, teamId, {
+      type: "todo:updated",
+      setId: existing.set_id,
+      todo: { id: todoId, ...body },
+    }),
+  );
 
   return c.json({ ok: true });
 };
@@ -313,41 +393,60 @@ export const reorderTodos = async (c: Ctx): Promise<Response> => {
     return c.json({ error: "No permission to reorder" }, 403);
   }
 
+  // The permission is per set, so the UPDATE must not reach rows of another
+  // one: an id from a set the caller cannot reorder is refused, not numbered.
+  if (reorderSetId) {
+    const owned = await c.env.DB.prepare(
+      `SELECT id FROM todos WHERE team_id = ? AND set_id = ? AND id IN (${placeholders(items.length)})`,
+    )
+      .bind(teamId, reorderSetId, ...items.map((item) => item.id))
+      .all<{ id: string }>();
+    if (owned.results.length !== items.length) {
+      return c.json({ error: "todo_set_mismatch" }, 403);
+    }
+  }
+
   await c.env.DB.batch(
     items.map(({ id, sortOrder }) =>
       c.env.DB.prepare(
-        "UPDATE todos SET sort_order = ?, updated_at = datetime('now') WHERE id = ? AND team_id = ?",
-      ).bind(sortOrder, id, teamId),
+        reorderSetId
+          ? "UPDATE todos SET sort_order = ?, updated_at = datetime('now') WHERE id = ? AND team_id = ? AND set_id = ?"
+          : "UPDATE todos SET sort_order = ?, updated_at = datetime('now') WHERE id = ? AND team_id = ?",
+      ).bind(
+        ...(reorderSetId
+          ? ([sortOrder, id, teamId, reorderSetId] as const)
+          : ([sortOrder, id, teamId] as const)),
+      ),
     ),
   );
 
   if (reorderSetId) {
-    c.executionCtx.waitUntil(broadcast(c.env, teamId, {
-      type: "todo:reordered",
-      setId: reorderSetId,
-      items,
-    }));
+    c.executionCtx.waitUntil(
+      broadcast(c.env, teamId, {
+        type: "todo:reordered",
+        setId: reorderSetId,
+        items,
+      }),
+    );
   }
 
   return c.json({ ok: true });
 };
 
-export const moveTodo = async (c: Ctx): Promise<Response> => {
-  const teamId = c.req.param("teamId")!;
-  const todoId = (c.req.param("id") ?? c.req.param("todoId"))!;
-  const session = c.get("session");
-  const role = getTeamRole(session, teamId);
-  if (!role) return c.json({ error: "Not a member of this team" }, 403);
+type MoveFailure = { status: 400 | 403 | 404 | 409; code: string };
 
-  const body = await c.req.json<{
-    targetSetId: string;
-    insertAt?: "top" | "bottom";
-  }>();
-  const targetSetId = body.targetSetId;
-  const insertAt = body.insertAt === "top" ? "top" : "bottom";
-  if (!targetSetId) return c.json({ error: "targetSetId is required" }, 400);
+type MoveOk = { ok: true; mutated: string[] };
 
-  const existing = await c.env.DB.prepare(
+export async function moveTodoCore(
+  env: Bindings,
+  teamId: string,
+  session: SessionData,
+  role: TeamRole,
+  todoId: string,
+  targetSetId: string,
+  insertAt: "top" | "bottom",
+): Promise<MoveOk | MoveFailure> {
+  const existing = await env.DB.prepare(
     "SELECT id, user_id, set_id, parent_id, title FROM todos WHERE id = ? AND team_id = ?",
   )
     .bind(todoId, teamId)
@@ -358,51 +457,34 @@ export const moveTodo = async (c: Ctx): Promise<Response> => {
       parent_id: string | null;
       title: string;
     }>();
-  if (!existing) return c.json({ error: "Not found" }, 404);
+  if (!existing) return { status: 404, code: "not_found" };
 
-  // Moving a todo to another set is a remove-from-source + add-to-target, so the
-  // user must be able to edit the todo in its current set and create todos in
-  // the target set.
   const isOwner = existing.user_id === session.userId;
   const editPerm: PermissionKey = isOwner ? "edit_own_todos" : "edit_any_todo";
-  if (
-    !(await hasPermission(c.env.DB, teamId, role, editPerm, existing.set_id))
-  ) {
-    return c.json({ error: "No permission to move this todo" }, 403);
+  if (!(await hasPermission(env.DB, teamId, role, editPerm, existing.set_id))) {
+    return { status: 403, code: "no_permission_move_source" };
   }
   if (
-    !(await hasPermission(c.env.DB, teamId, role, "create_todos", targetSetId))
+    !(await hasPermission(env.DB, teamId, role, "create_todos", targetSetId))
   ) {
-    return c.json(
-      { error: "No permission to add todos to the target set" },
-      403,
-    );
+    return { status: 403, code: "no_permission_move_target" };
   }
 
-  const targetSet = await c.env.DB.prepare(
+  const targetSet = await env.DB.prepare(
     "SELECT id FROM todo_sets WHERE id = ? AND team_id = ?",
   )
     .bind(targetSetId, teamId)
     .first();
-  if (!targetSet) return c.json({ error: "Target set not found" }, 404);
+  if (!targetSet) return { status: 404, code: "set_not_found" };
 
-  // The moved todo becomes a root in the target set, so its title must be
-  // unique among the target set's root todos.
-  const duplicated = await c.env.DB.prepare(
+  const duplicated = await env.DB.prepare(
     "SELECT id FROM todos WHERE set_id = ? AND team_id = ? AND parent_id IS NULL AND title = ? AND id != ?",
   )
     .bind(targetSetId, teamId, existing.title, todoId)
     .first<{ id: string }>();
-  if (duplicated) {
-    return c.json(
-      { error: "Todo item title already exists among sibling todos" },
-      409,
-    );
-  }
+  if (duplicated) return { status: 409, code: "duplicate_title" };
 
-  // Collect the moved todo and all of its descendants so the whole subtree moves
-  // together while keeping its internal parent/child relationships.
-  const sourceRows = await c.env.DB.prepare(
+  const sourceRows = await env.DB.prepare(
     "SELECT id, parent_id FROM todos WHERE set_id = ? AND team_id = ?",
   )
     .bind(existing.set_id, teamId)
@@ -425,14 +507,14 @@ export const moveTodo = async (c: Ctx): Promise<Response> => {
 
   let newSortOrder: number;
   if (insertAt === "top") {
-    await c.env.DB.prepare(
+    await env.DB.prepare(
       "UPDATE todos SET sort_order = sort_order + 1 WHERE set_id = ? AND team_id = ? AND parent_id IS NULL",
     )
       .bind(targetSetId, teamId)
       .run();
     newSortOrder = 1;
   } else {
-    const maxRow = await c.env.DB.prepare(
+    const maxRow = await env.DB.prepare(
       "SELECT COALESCE(MAX(sort_order), 0) as m FROM todos WHERE set_id = ? AND team_id = ? AND parent_id IS NULL",
     )
       .bind(targetSetId, teamId)
@@ -441,35 +523,74 @@ export const moveTodo = async (c: Ctx): Promise<Response> => {
   }
 
   const statements = subtreeIds.map((id) =>
-    c.env.DB.prepare(
+    env.DB.prepare(
       "UPDATE todos SET set_id = ?, updated_at = datetime('now') WHERE id = ? AND team_id = ?",
     ).bind(targetSetId, id, teamId),
   );
   statements.push(
-    c.env.DB.prepare(
+    env.DB.prepare(
       "UPDATE todos SET parent_id = NULL, sort_order = ?, updated_at = datetime('now') WHERE id = ? AND team_id = ?",
     ).bind(newSortOrder, todoId, teamId),
   );
-  await c.env.DB.batch(statements);
+  await env.DB.batch(statements);
 
-  // Notify viewers of the source set (subtree removed) and the target set (new
-  // content). The Durable Object delivers each broadcast only to clients
-  // subscribed to that broadcast's setId, so we emit one per affected set.
-  c.executionCtx.waitUntil(broadcast(c.env, teamId, {
-    type: "todo:moved",
-    setId: existing.set_id,
-    id: todoId,
-    fromSetId: existing.set_id,
-    toSetId: targetSetId,
-  }));
-  if (existing.set_id !== targetSetId) {
-    c.executionCtx.waitUntil(broadcast(c.env, teamId, {
+  return { ok: true, mutated: subtreeIds };
+}
+
+export const moveTodo = async (c: Ctx): Promise<Response> => {
+  const teamId = c.req.param("teamId")!;
+  const todoId = (c.req.param("id") ?? c.req.param("todoId"))!;
+  const session = c.get("session");
+  const role = getTeamRole(session, teamId);
+  if (!role) return c.json({ error: "Not a member of this team" }, 403);
+
+  const body = await c.req.json<{
+    targetSetId: string;
+    insertAt?: "top" | "bottom";
+  }>();
+  const targetSetId = body.targetSetId;
+  const insertAt = body.insertAt === "top" ? "top" : "bottom";
+  if (!targetSetId) return c.json({ error: "targetSetId is required" }, 400);
+
+  const source = await c.env.DB.prepare(
+    "SELECT set_id FROM todos WHERE id = ? AND team_id = ?",
+  )
+    .bind(todoId, teamId)
+    .first<{ set_id: string }>();
+  if (!source) return c.json({ error: "Not found" }, 404);
+
+  const result = await moveTodoCore(
+    c.env,
+    teamId,
+    session,
+    role,
+    todoId,
+    targetSetId,
+    insertAt,
+  );
+  if (!("ok" in result)) {
+    return c.json({ error: result.code }, result.status);
+  }
+
+  c.executionCtx.waitUntil(
+    broadcast(c.env, teamId, {
       type: "todo:moved",
-      setId: targetSetId,
+      setId: source.set_id,
       id: todoId,
-      fromSetId: existing.set_id,
+      fromSetId: source.set_id,
       toSetId: targetSetId,
-    }));
+    }),
+  );
+  if (source.set_id !== targetSetId) {
+    c.executionCtx.waitUntil(
+      broadcast(c.env, teamId, {
+        type: "todo:moved",
+        setId: targetSetId,
+        id: todoId,
+        fromSetId: source.set_id,
+        toSetId: targetSetId,
+      }),
+    );
   }
 
   return c.json({ ok: true });
@@ -495,15 +616,245 @@ export const deleteTodo = async (c: Ctx): Promise<Response> => {
     return c.json({ error: "No permission to delete" }, 403);
   }
 
+  // The row cascades to its whole subtree, so every descendant has to be
+  // deletable by the caller too — otherwise deleting a parent would take
+  // teammates' sub-todos with it.
+  const forbidden = await findUndeletableDescendant(
+    c.env.DB,
+    teamId,
+    role,
+    session.userId,
+    todoId,
+    existing.set_id,
+  );
+  if (forbidden) {
+    return c.json(
+      { error: "subtodo_not_deletable", params: { id: forbidden } },
+      403,
+    );
+  }
+
   await c.env.DB.prepare("DELETE FROM todos WHERE id = ? AND team_id = ?")
     .bind(todoId, teamId)
     .run();
 
-  c.executionCtx.waitUntil(broadcast(c.env, teamId, {
-    type: "todo:deleted",
-    setId: existing.set_id,
-    id: todoId,
-  }));
+  c.executionCtx.waitUntil(
+    broadcast(c.env, teamId, {
+      type: "todo:deleted",
+      setId: existing.set_id,
+      id: todoId,
+    }),
+  );
 
   return c.json({ ok: true });
+};
+
+export const batchTodos = async (c: Ctx): Promise<Response> => {
+  const teamId = c.req.param("teamId")!;
+  const session = c.get("session");
+  const role = getTeamRole(session, teamId);
+  if (!role) return c.json({ error: "Not a member of this team" }, 403);
+
+  const body = await c.req.json<BatchBody>().catch(() => null);
+  if (!body) return c.json({ error: "invalid_json" }, 400);
+  const ids = parseIds(body?.ids);
+  if (ids.length === 0) return c.json({ error: "ids_required" }, 400);
+  if (ids.length > MAX_BATCH) return c.json({ error: "batch_too_large" }, 400);
+
+  const action = body.action;
+  if (
+    action !== "complete" &&
+    action !== "uncomplete" &&
+    action !== "delete" &&
+    action !== "move"
+  ) {
+    return c.json({ error: "unknown_action" }, 400);
+  }
+
+  const failed: { id: string; code: string }[] = [];
+
+  if (action === "move") {
+    const targetSetId = body.targetSetId;
+    if (!targetSetId) return c.json({ error: "target_set_required" }, 400);
+    const insertAt = body.insertAt === "top" ? "top" : "bottom";
+
+    // Resolve the source sets first: each broadcast carries only the ids that
+    // actually left that set, and `top` lands the ids in the order given.
+    const sources = new Map<string, string>();
+    const movable: string[] = [];
+    for (const id of ids) {
+      const row = await c.env.DB.prepare(
+        "SELECT set_id FROM todos WHERE id = ? AND team_id = ?",
+      )
+        .bind(id, teamId)
+        .first<{ set_id: string }>();
+      if (!row) {
+        failed.push({ id, code: "not_found" });
+        continue;
+      }
+      sources.set(id, row.set_id);
+      movable.push(id);
+    }
+
+    const idsBySource = new Map<string, string[]>();
+    let moved = 0;
+    for (const id of [...movable].reverse()) {
+      const result = await moveTodoCore(
+        c.env,
+        teamId,
+        session,
+        role,
+        id,
+        targetSetId,
+        insertAt,
+      );
+      if (!("ok" in result)) {
+        failed.push({ id, code: result.code });
+        continue;
+      }
+      moved += 1;
+      const from = sources.get(id)!;
+      if (from === targetSetId) continue;
+      const list = idsBySource.get(from);
+      if (list) list.push(id);
+      else idsBySource.set(from, [id]);
+    }
+
+    for (const [setId, movedIds] of idsBySource) {
+      c.executionCtx.waitUntil(
+        broadcast(c.env, teamId, {
+          type: "todo:batch",
+          setId,
+          action: "move",
+          ids: movedIds,
+          toSetId: targetSetId,
+        }),
+      );
+    }
+    const landed = movable.filter(
+      (id) =>
+        sources.get(id) !== targetSetId &&
+        !failed.some((entry) => entry.id === id),
+    );
+    if (landed.length > 0) {
+      c.executionCtx.waitUntil(
+        broadcast(c.env, teamId, {
+          type: "todo:batch",
+          setId: targetSetId,
+          action: "move",
+          ids: landed,
+        }),
+      );
+    }
+    return c.json({ updated: moved, failed });
+  }
+
+  const setId = body.setId;
+  if (!setId) return c.json({ error: "set_required" }, 400);
+
+  const rows = await c.env.DB.prepare(
+    `SELECT id, user_id, set_id FROM todos WHERE team_id = ? AND set_id = ? AND id IN (${placeholders(
+      ids.length,
+    )})`,
+  )
+    .bind(teamId, setId, ...ids)
+    .all<{ id: string; user_id: string; set_id: string }>();
+
+  const byId = new Map(rows.results.map((row) => [row.id, row]));
+  for (const id of ids) {
+    if (!byId.has(id)) failed.push({ id, code: "not_found" });
+  }
+
+  const ownIds: string[] = [];
+  const otherIds: string[] = [];
+  for (const [id, row] of byId) {
+    if (row.user_id === session.userId) ownIds.push(id);
+    else otherIds.push(id);
+  }
+
+  const statements: D1PreparedStatement[] = [];
+
+  if (action === "complete" || action === "uncomplete") {
+    const completed = action === "complete" ? 1 : 0;
+    for (const id of ownIds) {
+      statements.push(
+        c.env.DB.prepare(
+          "UPDATE todos SET completed = ?, updated_at = datetime('now') WHERE id = ? AND team_id = ?",
+        ).bind(completed, id, teamId),
+      );
+    }
+    if (otherIds.length > 0) {
+      const allowed = await hasPermission(
+        c.env.DB,
+        teamId,
+        role,
+        "complete_any_todo",
+        setId,
+      );
+      if (!allowed) {
+        for (const id of otherIds) failed.push({ id, code: "no_permission" });
+      } else {
+        for (const id of otherIds) {
+          statements.push(
+            c.env.DB.prepare(
+              "UPDATE todos SET completed = ?, updated_at = datetime('now') WHERE id = ? AND team_id = ?",
+            ).bind(completed, id, teamId),
+          );
+        }
+      }
+    }
+  } else {
+    for (const id of ownIds) {
+      const allowed = await hasPermission(
+        c.env.DB,
+        teamId,
+        role,
+        "delete_own_todos",
+        setId,
+      );
+      if (!allowed) {
+        failed.push({ id, code: "no_permission" });
+        continue;
+      }
+      statements.push(
+        c.env.DB.prepare("DELETE FROM todos WHERE id = ? AND team_id = ?").bind(
+          id,
+          teamId,
+        ),
+      );
+    }
+    if (otherIds.length > 0) {
+      const allowed = await hasPermission(
+        c.env.DB,
+        teamId,
+        role,
+        "delete_any_todo",
+        setId,
+      );
+      if (!allowed) {
+        for (const id of otherIds) failed.push({ id, code: "no_permission" });
+      } else {
+        for (const id of otherIds) {
+          statements.push(
+            c.env.DB.prepare(
+              "DELETE FROM todos WHERE id = ? AND team_id = ?",
+            ).bind(id, teamId),
+          );
+        }
+      }
+    }
+  }
+
+  if (statements.length > 0) await c.env.DB.batch(statements);
+
+  c.executionCtx.waitUntil(
+    broadcast(c.env, teamId, {
+      type: "todo:batch",
+      setId,
+      action,
+      ids,
+    }),
+  );
+
+  return c.json({ updated: statements.length, failed });
 };
