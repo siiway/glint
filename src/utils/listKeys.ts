@@ -1,11 +1,16 @@
+import {
+  DEFAULT_KEYS,
+  shortcutIds,
+  type KeyBindings,
+} from "../../shared/shortcuts";
+
 export type KeyState = {
-  pending: "delete" | "goto" | null;
+  pending: "goto" | null;
   at: number;
 };
 
 export const EMPTY_KEY_STATE: KeyState = { pending: null, at: 0 };
 
-/** A `dd` or `gg` sequence has to arrive within this window. */
 export const SEQUENCE_WINDOW_MS = 700;
 
 export type KeyAction =
@@ -14,6 +19,7 @@ export type KeyAction =
   | { type: "expand" }
   | { type: "collapse" }
   | { type: "edit" }
+  | { type: "create" }
   | { type: "addAfter" }
   | { type: "addChild" }
   | { type: "assign" }
@@ -32,6 +38,7 @@ export type KeyResult = {
 };
 
 export type KeyContext = {
+  bindings?: KeyBindings;
   key: string;
   shiftKey?: boolean;
   rows: string[];
@@ -69,57 +76,42 @@ export function resolveListKey(ctx: KeyContext): KeyResult {
     ctx.state.pending !== null && ctx.now - ctx.state.at > SEQUENCE_WINDOW_MS;
   const state = stale ? EMPTY_KEY_STATE : ctx.state;
 
-  if (state.pending === "delete") {
-    if (ctx.key === "d") {
-      return hasFocus
-        ? act({ type: "delete" })
-        : { handled: true, state: EMPTY_KEY_STATE };
-    }
-    if (ctx.key === "Escape") return { handled: true, state: EMPTY_KEY_STATE };
+  const bindings = ctx.bindings ?? DEFAULT_KEYS;
+  if (bindings.first === "gg" && ctx.key === "g") {
+    return state.pending === "goto" ? focusAt(ctx, 0) : pending(ctx, "goto");
   }
-
-  if (state.pending === "goto") {
-    if (ctx.key === "g") return focusAt(ctx, 0);
-    if (ctx.key === "Escape") return { handled: true, state: EMPTY_KEY_STATE };
-  }
-
-  switch (ctx.key) {
+  const key = shortcutIds.find((id) => bindings[id] === ctx.key) ?? ctx.key;
+  switch (key) {
     case "ArrowDown":
-    case "k":
+    case "next":
       return focusAt(ctx, hasFocus ? index + 1 : 0);
     case "ArrowUp":
-    case "j":
+    case "prev":
       return focusAt(ctx, hasFocus ? index - 1 : ctx.rows.length - 1);
-    case "G":
+    case "first":
+      return focusAt(ctx, 0);
+    case "last":
       return focusAt(ctx, ctx.rows.length - 1);
-    case "g":
-      return pending(ctx, "goto");
-    case "x":
-      return hasFocus ? act({ type: "toggle" }) : { handled: false, state };
-    case "Enter":
-      return hasFocus ? act({ type: "addChild" }) : { handled: false, state };
-    case "e":
-      return hasFocus ? act({ type: "edit" }) : { handled: false, state };
-    case "o":
-      return hasFocus ? act({ type: "addAfter" }) : { handled: false, state };
-    case "a":
-      return hasFocus ? act({ type: "assign" }) : { handled: false, state };
-    case "c":
-      return hasFocus ? act({ type: "comment" }) : { handled: false, state };
-    case "m":
-      return hasFocus ? act({ type: "move" }) : { handled: false, state };
-    case "d":
-      return hasFocus ? pending(ctx, "delete") : { handled: false, state };
+    case "create":
+    case "nextSet":
+    case "prevSet":
+      return act({ type: key });
+    case "toggle":
+    case "addChild":
+    case "edit":
+    case "addAfter":
+    case "assign":
+    case "comment":
+    case "move":
+    case "delete":
+    case "select":
+      return hasFocus
+        ? act({ type: key })
+        : { handled: false, state: EMPTY_KEY_STATE };
     case "ArrowRight":
       return hasFocus ? act({ type: "expand" }) : { handled: false, state };
     case "ArrowLeft":
       return hasFocus ? act({ type: "collapse" }) : { handled: false, state };
-    case "l":
-      return act({ type: "nextSet" });
-    case "h":
-      return act({ type: "prevSet" });
-    case " ":
-      return hasFocus ? act({ type: "select" }) : { handled: false, state };
     case "Escape":
       return act({ type: "escape" });
     default:

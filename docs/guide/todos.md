@@ -6,7 +6,7 @@ Todos are the core unit of content in Glint. Each todo belongs to a set, can hav
 
 ## Creating Todos
 
-Type in the input field at the top of the todo list and press **Enter** or click **Add**. New todos are appended at the end of the list with the next available `sortOrder`.
+Type in the input field at the top of the todo list and press **Enter** or click **Add**. New todos are appended at the end of the list with the next available `sortOrder`. Press `n` to focus this input; after creating at the top, focus stays in the input so you can keep typing (`focus_after_create`, on by default — turn it off to return to the list on the new todo). `focus_on_open` (off by default) focuses the input whenever you switch lists.
 
 To create a sub-todo, see [Sub-Todos](#sub-todos) below.
 
@@ -39,7 +39,7 @@ Click the checkbox to toggle completion. Completed todos display with a striketh
 - You can always toggle your **own** todos.
 - Toggling **others'** todos requires the `complete_any_todo` permission.
 
-If the set has **Split Completed Todos** enabled, completed todos move to a collapsible "Completed" section at the bottom of the list.
+If the set has **Split Completed Todos** enabled, completed todos move to a collapsible "Completed" section at the bottom of the list. Both the Incomplete and Completed sections stay visible even when their count is 0. The **Collapse completed** preference (off by default) starts these sections collapsed.
 
 ---
 
@@ -145,13 +145,14 @@ Multi-select allows bulk actions across many todos at once.
 
 **Entering selection mode:**
 
-- Use the selection bar above the list, or press `Space` on a focused todo.
+- Click the multi-select button at the top right of the list, `Ctrl`/`Cmd`+click a todo, `Shift+click` for a range, or press `Space` on a focused todo.
 
 **Selecting items:**
 
-- Click any todo to toggle it selected / deselected.
+- In selection mode, click any todo to toggle it selected / deselected.
 - **Shift+click** to range-select all todos between the last-clicked and current.
 - Click **Select All** in the selection bar to select every visible todo.
+- Press `Escape` to leave selection mode.
 
 **Bulk actions (via the selection bar):**
 
@@ -174,28 +175,35 @@ Inside the inline title editor the browser's own menu is left alone.
 
 ## Keyboard Shortcuts
 
-The list is keyboard-first. Press `?` anywhere outside a text field for the same
-sheet, and turn the single-key bindings off in **Settings → Preferences**.
+The list is keyboard-first. Press `?` anywhere outside a text field for the
+shortcut sheet, where clicking a keycap records a different single key for a
+list action (conflicts are flagged; **Save** keeps the custom list, **Reset**
+restores defaults) and the search prefixes (`@`, `#`, `!`) can be changed — one
+distinct ASCII punctuation character each — and turn the single-key bindings
+off in **Settings → Preferences**.
 
-| Key             | Action                               |
-| --------------- | ------------------------------------ |
-| `j` / `↑`       | Previous todo                        |
-| `k` / `↓`       | Next todo                            |
-| `g` `g` / `G`   | Focus the first / last todo          |
-| `←` / `→`       | Collapse / expand a sub-todo list    |
-| `x`             | Toggle completion                    |
-| `e`             | Rename the focused todo              |
-| `o`             | Add a todo below the focused one     |
-| `Enter`         | Add a sub-todo under the focused one |
-| `a`             | Assign the focused todo              |
-| `c`             | Open its comments                    |
-| `m`             | Move it to another list              |
-| `d` `d`         | Delete it (asks first)               |
-| `Space`         | Select or deselect it                |
-| `h` / `l`       | Previous / next list                 |
-| `Ctrl+K` / `⌘K` | Search lists and actions             |
-| `?`             | Open this shortcut sheet             |
-| `Esc`           | Clear the selection and the focus    |
+The arrow keys, `Ctrl+K`, `/`, `?`, `Esc` and `Shift+F10` are fixed and cannot be remapped.
+
+| Key                   | Action                               |
+| --------------------- | ------------------------------------ |
+| `j` / `↑`             | Previous todo                        |
+| `k` / `↓`             | Next todo                            |
+| `g` `g` / `G`         | Focus the first / last todo          |
+| `←` / `→`             | Collapse / expand a sub-todo list    |
+| `x`                   | Toggle completion                    |
+| `e`                   | Rename the focused todo              |
+| `n`                   | Focus the top quick-add input        |
+| `o`                   | Add a todo below the focused one     |
+| `Enter`               | Add a sub-todo under the focused one |
+| `a`                   | Assign the focused todo              |
+| `c`                   | Open its comments                    |
+| `m`                   | Move it to another list              |
+| `d`                   | Delete it (asks first)               |
+| `Space`               | Select or deselect it                |
+| `h` / `l`             | Previous / next list                 |
+| `Ctrl+K` / `⌘K` / `/` | Search lists and actions             |
+| `?`                   | Open this shortcut sheet             |
+| `Esc`                 | Clear the selection and the focus    |
 
 Clicking a row focuses it, so the keys act on what you can see. `Shift+click`
 range-selects. In a text field, `Enter` submits and `Esc` cancels, and the
@@ -204,9 +212,14 @@ list keys stay out of the way.
 **Quick add** understands `@username`: typing `@ada` offers the team's members
 and picking one assigns the new todo as it is created.
 
-**Search** (`Ctrl+K`) filters list names in this workspace only. The same
-palette also lists a few actions — switch workspace, open settings, and open
-the shortcut sheet — in their own group. It does not search todos.
+**Search** (`Ctrl+K`, `⌘K` or `/`, outside a text field) opens the palette:
+workspaces, lists in the current workspace and actions are grouped separately,
+and the current workspace and current list are hidden. Actions include
+**Assign to me**, toggle light/dark theme, **Settings** and **Keyboard
+shortcuts**. Matching is case-insensitive and supports Chinese and English text.
+Prefixes narrow the results: `@` workspaces, `#` lists, `!` actions; change them
+in the `?` shortcut sheet or with the `search_prefixes` account setting (`{}`
+restores defaults). Use `↑` `↓` and `Enter`.
 
 ---
 

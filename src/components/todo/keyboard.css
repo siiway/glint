@@ -1,0 +1,339 @@
+.fui-DialogSurface.glint-keyboard-surface {
+  width: min(760px, calc(100vw - 24px));
+  max-width: 760px;
+}
+
+.glint-keyboard-body {
+  min-height: 0;
+}
+
+.glint-keyboard-content {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+.glint-keyboard-intro {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--colorNeutralForeground2);
+}
+
+.glint-keyboard-alert {
+  margin-bottom: 10px;
+}
+
+.glint-keyboard-status {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--colorBrandStroke1);
+  border-radius: 6px;
+  background: var(--colorNeutralBackground1Selected);
+  color: var(--colorBrandForeground1);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.glint-keyboard-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "move act"
+    "lists act"
+    "fixed fixed";
+  gap: 12px;
+  align-items: start;
+}
+
+.glint-keyboard-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 12px 6px;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: 8px;
+  background: var(--colorNeutralBackground2);
+}
+
+.glint-keyboard-group-move {
+  grid-area: move;
+}
+
+.glint-keyboard-group-act {
+  grid-area: act;
+}
+
+.glint-keyboard-group-lists {
+  grid-area: lists;
+}
+
+.glint-keyboard-fixed {
+  grid-area: fixed;
+}
+
+.glint-keyboard-group-title {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-keyboard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 38px;
+  padding: 5px 0;
+}
+
+.glint-keyboard-row + .glint-keyboard-row {
+  border-top: 1px solid var(--colorNeutralStroke2);
+}
+
+.glint-keyboard-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.glint-keyboard-row-label {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--colorNeutralForeground1);
+  overflow-wrap: anywhere;
+}
+
+.glint-keyboard-row.is-recording .glint-keyboard-row-label {
+  color: var(--colorBrandForeground1);
+}
+
+.glint-keyboard-row-error {
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--colorPaletteRedForeground1);
+}
+
+.glint-keyboard-row-controls {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.glint-keyboard-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  max-width: 168px;
+  height: 28px;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 1px solid var(--colorNeutralStroke1);
+  border-radius: 6px;
+  background: var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground1);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.glint-keyboard-key:hover {
+  background: var(--colorNeutralBackground1Hover);
+}
+
+.glint-keyboard-key:focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2);
+  outline-offset: 1px;
+}
+
+.glint-keyboard-key.is-recording {
+  min-width: 104px;
+  border-color: var(--colorBrandStroke1);
+  background: var(--colorNeutralBackground1Selected);
+  color: var(--colorBrandForeground1);
+  box-shadow: 0 0 0 1px var(--colorBrandStroke1);
+}
+
+.glint-keyboard-key.is-recording:hover {
+  background: var(--colorNeutralBackground1Selected);
+}
+
+.glint-keyboard-key.has-error {
+  border-color: var(--colorPaletteRedForeground1);
+}
+
+.glint-keyboard-key:disabled {
+  color: var(--colorNeutralForegroundDisabled);
+  cursor: default;
+}
+
+.glint-keyboard-reset {
+  flex-shrink: 0;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-keyboard-combos {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.glint-keyboard-combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.glint-keyboard-or {
+  font-size: 11px;
+  color: var(--colorNeutralForeground4);
+}
+
+.glint-keyboard-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-bottom-color: var(--colorNeutralStroke1);
+  border-radius: 4px;
+  background: var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground2);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.glint-keyboard-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--colorNeutralForeground4);
+}
+
+.fui-DialogActions.glint-keyboard-actions {
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  width: 100%;
+  padding-top: 2px;
+}
+
+.glint-keyboard-actions-start,
+.glint-keyboard-actions-end {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.glint-keyboard-actions-end {
+  margin-left: auto;
+}
+
+.glint-keyboard-dirty {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--colorNeutralForeground3);
+}
+
+.glint-keyboard-dirty::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--colorBrandBackground);
+}
+
+@media (max-width: 640px) {
+  .fui-DialogSurface.glint-keyboard-surface {
+    width: calc(100vw - 16px);
+    padding: 16px;
+  }
+
+  .glint-keyboard-sections {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "move"
+      "act"
+      "lists"
+      "fixed";
+  }
+
+  .fui-DialogActions.glint-keyboard-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .glint-keyboard-actions-start,
+  .glint-keyboard-actions-end {
+    width: 100%;
+  }
+
+  .glint-keyboard-actions-end {
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 480px) {
+  .glint-keyboard-actions-end > .fui-Button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .glint-keyboard-row-label {
+    font-size: 12px;
+  }
+}
+.glint-prefix-group {
+  margin-bottom: 12px;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+.glint-prefix-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.glint-prefix-fields label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.glint-prefix-fields .fui-Input {
+  width: 44px;
+  min-width: 0;
+}
+.glint-prefix-fields input {
+  text-align: center;
+}

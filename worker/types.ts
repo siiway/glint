@@ -93,6 +93,11 @@ export type UserSettings = {
   personal_avatar_icon?: boolean;
   /** Whether the list's single-key bindings are on. Absent means on. */
   keyboard_nav?: boolean;
+  search_prefixes?: Partial<import("../shared/searchPrefixes").SearchPrefixes>;
+  shortcuts?: Partial<import("../shared/shortcuts").KeyBindings>;
+  collapse_completed?: boolean;
+  focus_after_create?: boolean;
+  focus_on_open?: boolean;
   /** Whether to play a sound when a todo is marked complete. */
   complete_sound_enabled?: boolean;
   /** URL of the sound file to play on completion when complete_sound_enabled. */

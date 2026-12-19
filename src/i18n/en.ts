@@ -309,6 +309,12 @@ export default {
   setSplitCompletedHint:
     "When enabled, completed root todos are shown in their own section.",
   completedSection: "Completed ({count})",
+  incompleteSection: "Incomplete ({count})",
+  selectionMode: "Multi-select mode",
+  collapseCompletedDefault: "Collapse completed todos by default",
+  focusAfterCreate:
+    "Keep typing after quick add (turn off to focus the new todo)",
+  focusOnOpen: "Focus quick add when opening a list",
 
   // Global timezone
   settingsDefaultTimezone: "Default Timezone",
@@ -450,7 +456,7 @@ export default {
   // Keyboard navigation
   keyboardNav: "Keyboard shortcuts",
   keyboardNavHint:
-    "Use j or ↑ to move up, k or ↓ to move down. Press ? for help.",
+    "Press ? outside a text field to view or change list shortcuts.",
   keyboardSectionMove: "Move",
   keyboardSectionAct: "Act",
   keyboardSectionLists: "Lists",
@@ -461,6 +467,7 @@ export default {
   keyboardCollapse: "Collapse or expand",
   keyboardComplete: "Toggle complete",
   keyboardEdit: "Rename todo",
+  keyboardCreate: "New todo",
   keyboardAddAfter: "New todo below",
   keyboardAddChild: "New sub-todo",
   keyboardAssign: "Assign…",
@@ -470,24 +477,48 @@ export default {
   keyboardNextSet: "Next list",
   keyboardPrevSet: "Previous list",
   keyboardSelect: "Select or deselect",
-  keyboardSearch: "Search lists and actions",
+  keyboardSearch: "Search lists, workspaces and actions",
   keyboardHelp: "Show this help",
   keyboardHelpHint: "Press ? anywhere outside a text field.",
-  keyboardClose: "Close",
+  keyboardDialogHint:
+    "Click a key to record a new single-key shortcut. Fixed keys always work.",
+  keyboardSectionFixed: "Always available",
+  keyboardFixedArrowsMove: "Move between todos",
+  keyboardFixedEsc: "Close or clear selection",
+  keyboardFixedMenu: "Open row menu",
+  keyboardRecording: "Press a key…",
+  keyboardRecordingHint: "Press Esc to cancel, Tab to leave.",
+  keyboardEditKey: "Change shortcut for {action}",
+  keyboardResetKey: "Reset {action} to default",
+  keyboardResetAll: "Reset all to defaults",
+  keyboardSave: "Save",
+  keyboardSaving: "Saving…",
+  keyboardCancel: "Cancel",
+  keyboardDirty: "Unsaved changes",
+  keyboardSaved: "Keyboard shortcuts saved",
+  keyboardConflict: "Already used by “{action}”.",
+  keyboardKeyNotAllowed:
+    "That key isn't available. Use a single letter, number, symbol, Space or Enter.",
+  keyboardModifierBlocked:
+    "Modifier combinations aren't supported. Press a single key.",
+  keyboardOr: "or",
 
   // Command palette
-  cmdPlaceholder: "Search lists or actions…",
+  cmdPlaceholder: "Search lists, workspaces or actions…",
+  cmdGroupSpaces: "Workspaces",
+  cmdToggleTheme: "Toggle theme",
+  cmdPrefixes: "Search prefixes",
+  cmdPrefixHint: "Start a Ctrl+K search with a prefix to limit its scope.",
+  cmdPrefixError: "Use a different ASCII punctuation mark for each scope.",
   cmdGroupSets: "Lists",
   cmdGroupActions: "Actions",
   cmdNoResults: "Nothing matches “{query}”.",
-  cmdStartHint: "No lists yet",
   cmdCollapseAll: "Collapse all",
   duplicateSibling: "A todo with this title already exists at this level.",
   duplicateSetName:
     "A list with this name already exists in this workspace. Choose another name.",
   teamSpaces: "Team",
   cmdExpandAll: "Expand all",
-  cmdCurrentSet: "current list",
 
   // Batch and feedback
   batchUpdated: "{count} updated",

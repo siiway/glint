@@ -1,12 +1,16 @@
 import { useState } from "react";
 import {
   FolderRegular,
+  PersonRegular,
+  WeatherMoonRegular,
+  WeatherSunnyRegular,
   KeyboardRegular,
   SettingsRegular,
 } from "@fluentui/react-icons";
 import {
   CommandPalette as ListSearch,
   type CommandItem,
+  useUiThemeMode,
 } from "@siiway/ui-react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Avatar } from "@fluentui/react-components";
@@ -14,10 +18,12 @@ import { useSets } from "../../hooks/useSets";
 import { useSpaces } from "../../hooks/useSpaces";
 import { useI18n } from "../../i18n";
 import { useShell } from "./Shell";
+import en from "../../i18n/en";
+import zh from "../../i18n/zh";
+import { useUserSettings } from "../../hooks/useUserSettings";
+import { parseSearch, prefixesFor } from "../../../shared/searchPrefixes";
 
-type PaletteKind = "set" | "space" | "settings" | "help";
-
-type PaletteItem = CommandItem<{ kind: PaletteKind }>;
+type PaletteItem = CommandItem<() => void>;
 
 function matches(text: string, needle: string) {
   return text.normalize("NFKC").toLowerCase().includes(needle);
@@ -37,29 +43,25 @@ export function CommandPalette({
   const { openHelp } = useShell();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  const needle = query.trim().normalize("NFKC").toLowerCase();
+  const { settings } = useUserSettings();
+  const theme = useUiThemeMode();
+  const dark = theme?.scheme === "dark";
+  const prefixes = prefixesFor(settings.search_prefixes);
+  const { needle, scope } = parseSearch(query, prefixes);
+  const base = `/space/${encodeURIComponent(spaceId)}`;
 
   const sets: PaletteItem[] = (data?.sets ?? [])
-    .filter((set) => matches(set.name, needle))
+    .filter((set) => set.id !== setId && matches(set.name, needle))
     .map((set) => ({
       id: `set:${set.id}`,
       title: set.name,
       icon: <FolderRegular />,
-      subtitle: set.id === setId ? t.cmdCurrentSet : undefined,
-      data: { kind: "set" },
+      data: () => navigate(`${base}/set/${encodeURIComponent(set.id)}`),
     }));
 
-  const actions: PaletteItem[] = [];
-  const push = (item: PaletteItem) => {
-    const title = typeof item.title === "string" ? item.title : "";
-    const subtitle = typeof item.subtitle === "string" ? item.subtitle : "";
-    if (!needle || matches(title, needle) || matches(subtitle, needle)) {
-      actions.push(item);
-    }
-  };
-  for (const space of spaces) {
-    if (space.id === spaceId) continue;
-    push({
+  const workspaces: PaletteItem[] = spaces
+    .filter((space) => space.id !== spaceId && matches(space.name, needle))
+    .map((space) => ({
       id: `space:${space.id}`,
       title: space.name,
       icon: (
@@ -67,31 +69,62 @@ export function CommandPalette({
           name={space.name}
           image={space.avatarUrl ? { src: space.avatarUrl } : undefined}
           size={24}
-          shape="square"
+          shape="circular"
         />
       ),
-      subtitle: t.selectSpaceTitle,
-      data: { kind: "space" },
-    });
-  }
-  push({
-    id: "action:settings",
-    title: t.sidebarSettings,
-    icon: <SettingsRegular />,
-    data: { kind: "settings" },
-  });
-  push({
-    id: "action:help",
-    title: t.keyboardNav,
-    icon: <KeyboardRegular />,
-    data: { kind: "help" },
-  });
+      data: () => navigate(`/space/${encodeURIComponent(space.id)}`),
+    }));
+  const commands = [
+    {
+      key: "assignedToMe",
+      icon: <PersonRegular />,
+      run: () => navigate(`${base}/assigned`),
+      aliases: "assigned to me",
+    },
+    {
+      key: "sidebarSettings",
+      icon: <SettingsRegular />,
+      run: () => navigate(`${base}/settings/preferences`),
+      aliases: "preferences 偏好",
+    },
+    {
+      key: "keyboardNav",
+      icon: <KeyboardRegular />,
+      run: openHelp,
+      aliases: "help 帮助",
+    },
+    {
+      key: "cmdToggleTheme",
+      icon: dark ? <WeatherSunnyRegular /> : <WeatherMoonRegular />,
+      run: () => theme?.setMode(dark ? "light" : "dark"),
+      aliases: "theme switch theme 主题切换 light dark 亮色 暗色 浅色 深色",
+    },
+  ] as const;
+  const actions: PaletteItem[] = commands
+    .filter(({ key, aliases }) =>
+      [en[key], zh[key], aliases].some((text) => matches(text, needle)),
+    )
+    .map(({ key, icon, run }) => ({
+      id: `action:${key}`,
+      title: t[key],
+      icon,
+      data: run,
+    }));
 
   const groups = [
-    { label: t.cmdGroupSets, items: sets },
-    { label: t.cmdGroupActions, items: actions },
-  ];
-  const hasItems = sets.length > 0 || actions.length > 0;
+    { id: "sets", label: `${t.cmdGroupSets}  ${prefixes.sets}`, items: sets },
+    {
+      id: "spaces",
+      label: `${t.cmdGroupSpaces}  ${prefixes.spaces}`,
+      items: workspaces,
+    },
+    {
+      id: "actions",
+      label: `${t.cmdGroupActions}  ${prefixes.actions}`,
+      items: actions,
+    },
+  ].filter((group) => !scope || scope === group.id);
+  const loading = isLoading && (!scope || scope === "sets");
 
   return (
     <ListSearch
@@ -101,36 +134,11 @@ export function CommandPalette({
       onQueryChange={setQuery}
       placeholder={t.cmdPlaceholder}
       groups={groups}
-      loading={isLoading}
-      empty={
-        isLoading && !hasItems
-          ? t.loading
-          : needle && !hasItems
-            ? tf(t.cmdNoResults, { query: query.trim() })
-            : t.cmdStartHint
-      }
+      loading={loading}
+      empty={loading ? t.loading : tf(t.cmdNoResults, { query: query.trim() })}
       onSelect={(item) => {
-        const kind = item.data?.kind;
         onOpenChange(false);
-        if (kind === "set") {
-          const id = item.id.slice("set:".length);
-          navigate(
-            `/space/${encodeURIComponent(spaceId)}/set/${encodeURIComponent(id)}`,
-          );
-          return;
-        }
-        if (kind === "space") {
-          const id = item.id.slice("space:".length);
-          navigate(`/space/${encodeURIComponent(id)}`);
-          return;
-        }
-        if (kind === "settings") {
-          navigate(
-            `/space/${encodeURIComponent(spaceId)}/settings/preferences`,
-          );
-          return;
-        }
-        if (kind === "help") openHelp();
+        item.data?.();
       }}
     />
   );

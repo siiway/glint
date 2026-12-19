@@ -31,38 +31,38 @@ default, and applies before the first paint, so there is no flash.
 
 ## Search
 
-Click Search or press `Ctrl+K` / `⌘K` to filter lists in this workspace by
-name. The same palette also lists a few actions — switch workspace, open
-settings, and open this shortcut sheet — in their own group. It does not
-search todos. Use `↑` `↓` to select and `Enter` to open.
+Click Search or press `Ctrl+K` / `⌘K`, or `/` outside a text field, to open the palette. It groups workspaces, lists in the current workspace, and actions separately, and hides the current workspace and the current list from the results. Actions include **Assign to me**, toggle light/dark theme, **Settings** and **Keyboard shortcuts**. Matching is case-insensitive and works with Chinese and English text. Use `↑` `↓` to select and `Enter` to open.
+
+Prefix filters narrow the palette: `@` for workspaces, `#` for lists, `!` for actions. Change them in the shortcut sheet (`?`) — each is a single distinct ASCII punctuation character — or with the `search_prefixes` account setting; `{}` restores the defaults `@`, `#`, `!`.
 
 ---
 
 ## Keyboard
 
-| Key             | Action                    |
-| --------------- | ------------------------- |
-| `j` / `↑`       | Previous todo             |
-| `k` / `↓`       | Next todo                 |
-| `g` `g` / `G`   | First / last todo         |
-| `←` / `→`       | Collapse / expand         |
-| `x`             | Toggle completion         |
-| `e`             | Rename                    |
-| `o`             | New todo below            |
-| `Enter`         | New sub-todo              |
-| `a`             | Assign                    |
-| `c`             | Comments                  |
-| `m`             | Move to another list      |
-| `d` `d`         | Delete (confirms first)   |
-| `Space`         | Select                    |
-| `h` / `l`       | Previous / next list      |
-| `Ctrl+K` / `⌘K` | Search lists and actions  |
-| `?`             | Shortcut sheet            |
-| `Esc`           | Clear selection and focus |
+| Key                   | Action                        |
+| --------------------- | ----------------------------- |
+| `j` / `↑`             | Previous todo                 |
+| `k` / `↓`             | Next todo                     |
+| `g` `g` / `G`         | First / last todo             |
+| `←` / `→`             | Collapse / expand             |
+| `x`                   | Toggle completion             |
+| `e`                   | Rename                        |
+| `n`                   | Focus the top quick-add input |
+| `o`                   | New todo below                |
+| `Enter`               | New sub-todo                  |
+| `a`                   | Assign                        |
+| `c`                   | Comments                      |
+| `m`                   | Move to another list          |
+| `d`                   | Delete (confirms first)       |
+| `Space`               | Select                        |
+| `h` / `l`             | Previous / next list          |
+| `Ctrl+K` / `⌘K` / `/` | Search lists and actions      |
+| `?`                   | Shortcut sheet                |
+| `Esc`                 | Clear selection and focus     |
 
-Single-key bindings can be turned off in **Settings → Preferences**; `Ctrl+K`
-and `?` keep working. Inside a text field the list keys never fire, and
-`Enter` submits while `Esc` cancels.
+In the shortcut sheet (`?`), click a keycap to record a different single key for a list action, and change the search prefixes (`@`, `#`, `!`). A conflict with another action or a fixed key is flagged; **Save** keeps the custom list and **Reset** restores defaults.
+
+The arrow keys, `Ctrl+K`, `/`, `?`, `Esc` and `Shift+F10` are fixed and cannot be remapped. Single-key bindings can be turned off in **Settings → Preferences**; the fixed keys keep working. Inside a text field the list keys never fire, and `Enter` submits while `Esc` cancels.
 
 ---
 
@@ -79,9 +79,11 @@ A set's own menu (right-click the set, `Shift+F10`/menu key, or its `...` button
 
 Drag a todo onto a set in the sidebar to move it there. While hovering, two hints appear side by side: drop on the **left half** to insert at the top of that list, or the **right half** to insert at the bottom.
 
-Selecting several todos (`Shift+click`, `Space`, or the selection bar's
-**select all**) shows the bulk bar: complete, reopen, delete. Bulk actions go
-out as one request, so fifty todos cost the same as one.
+Selecting several todos (the multi-select button at the top right of the list,
+`Ctrl`/`Cmd`+click, `Shift+click` for a range, `Space`, or the selection bar's
+**select all**) shows the bulk bar: complete, reopen, delete. In selection
+mode a plain click toggles the row, and `Escape` leaves selection mode. Bulk
+actions go out as one request, so fifty todos cost the same as one.
 
 ---
 
@@ -99,16 +101,18 @@ Personal workspaces omit team IDs, member list creation rules and permission set
 
 When completion sounds are enabled, Glint preloads the audio after the page loads. Completing several todos in one batch plays it once.
 
+**Collapse completed** (off by default) starts the Split Completed Todos sections collapsed. **Focus after create** (on by default) keeps the cursor in the top quick-add input after creating a todo; turn it off to return focus to the new todo in the list. **Focus on open** (off by default) focuses the quick-add input whenever you switch lists. Custom shortcut keys and search prefixes are recorded in the shortcut sheet and saved in your account settings (`shortcuts`, `search_prefixes`; `{}` restores defaults).
+
 Settings has its own section list on the left, each section its own URL:
 
-| Section       | What lives there                                                                                                                                     |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Preferences   | Keyboard bindings on/off, status detail, favicon behaviour, completion sound (default `https://ghsrc.wyf9.top/dl/todo-ding.mp3`), realtime transport |
-| Quick actions | The per-person and per-workspace quick-action rows                                                                                                   |
-| Branding      | Name, logo, accent colour, default list name, team id                                                                                                |
-| Permissions   | The role/permission matrix, global or per list                                                                                                       |
-| Share links   | Every share link in the workspace, with copy and delete                                                                                              |
-| App config    | Prism OAuth, access control, session and cache lifetimes, welcome message                                                                            |
+| Section       | What lives there                                                                                                                                                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Preferences   | Keyboard bindings on/off, custom shortcuts and search prefixes, collapse completed, focus after create, focus on open, status detail, favicon behaviour, completion sound (default `https://ghsrc.wyf9.top/dl/todo-ding.mp3`), realtime transport |
+| Quick actions | The per-person and per-workspace quick-action rows                                                                                                                                                                                                |
+| Branding      | Name, logo, accent colour, default list name, team id                                                                                                                                                                                             |
+| Permissions   | The role/permission matrix, global or per list                                                                                                                                                                                                    |
+| Share links   | Every share link in the workspace, with copy and delete                                                                                                                                                                                           |
+| App config    | Prism OAuth, access control, session and cache lifetimes, welcome message                                                                                                                                                                         |
 
 Anything that edits a draft shows **Discard** and **Save changes** at the card's
 foot, and a small toast at the top of the page confirms the save.

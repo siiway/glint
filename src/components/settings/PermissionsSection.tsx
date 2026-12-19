@@ -188,7 +188,7 @@ export function PermissionsSection({ spaceId }: { spaceId: string }) {
         <div className="glint-section-foot">
           <Button
             appearance="secondary"
-            disabled={!canManage || resetting.isPending}
+            disabled={!canManage || resetting.isPending || saving.isPending}
             onClick={() => {
               void (async () => {
                 const ok = await confirm({
@@ -204,7 +204,7 @@ export function PermissionsSection({ spaceId }: { spaceId: string }) {
           </Button>
           <Button
             appearance="primary"
-            disabled={!canManage || saving.isPending}
+            disabled={!canManage || saving.isPending || resetting.isPending}
             icon={saving.isPending ? <Spinner size="tiny" /> : undefined}
             onClick={() => saving.mutate()}
           >

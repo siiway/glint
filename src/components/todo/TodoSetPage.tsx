@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
@@ -15,6 +16,7 @@ import {
   ChevronDownRegular,
   ChevronRightRegular,
   FolderRegular,
+  SelectAllOnRegular,
 } from "@fluentui/react-icons";
 import { useNavigate, useParams } from "react-router-dom";
 import { PageHeader, useConfirm } from "@siiway/ui-react";
@@ -36,6 +38,7 @@ import {
 } from "../../utils/actionBar";
 import { dropHalf, type DropHalf } from "../../utils/drop";
 import { planPlacement } from "../../../shared/placement";
+import { bindingsFor } from "../../../shared/shortcuts";
 import {
   EMPTY_KEY_STATE,
   isTypingTarget,
@@ -58,6 +61,11 @@ import { AssigneePicker } from "../dialogs/AssigneePicker";
 type DropTarget = { id: string; half: DropHalf };
 
 export function TodoSetPage() {
+  const { spaceId, setId } = useParams();
+  return <TodoList key={JSON.stringify([spaceId, setId])} />;
+}
+
+function TodoList() {
   const { t, tf, tp } = useI18n();
   const { user } = useAuth();
   const notify = useNotify();
@@ -120,6 +128,13 @@ export function TodoSetPage() {
 
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selecting, setSelecting] = useState(false);
+  const selectionMode = selecting || selected.size > 0;
+  const clearSelection = () => {
+    setSelecting(false);
+    setSelected(new Set());
+  };
+  const quickInput = useRef<HTMLInputElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [insertTarget, setInsertTarget] = useState<InsertTarget | null>(null);
@@ -131,7 +146,8 @@ export function TodoSetPage() {
   );
   const [transferOpen, setTransferOpen] = useState(false);
   const [createSetOpen, setCreateSetOpen] = useState(false);
-  const [completedCollapsed, setCompletedCollapsed] = useState(false);
+  const [collapsed, setCompletedCollapsed] = useState<boolean>();
+  const completedCollapsed = collapsed ?? settings.collapse_completed ?? false;
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
 
@@ -285,7 +301,7 @@ export function TodoSetPage() {
         action: done ? "complete" : "uncomplete",
         ids,
       });
-      if (reportBatch(result, t.permissionsViewOnly)) setSelected(new Set());
+      if (reportBatch(result, t.permissionsViewOnly)) clearSelection();
     } catch {
       notify.error(t.saveFailed);
     }
@@ -302,7 +318,7 @@ export function TodoSetPage() {
     if (!ok) return;
     try {
       const result = await mutations.batch({ action: "delete", ids });
-      if (reportBatch(result, t.permissionsViewOnly)) setSelected(new Set());
+      if (reportBatch(result, t.permissionsViewOnly)) clearSelection();
     } catch {
       notify.error(t.deleteFailed);
     }
@@ -363,152 +379,139 @@ export function TodoSetPage() {
 
   const keyboardEnabled = settings.keyboard_nav !== false;
   const keyStateRef = useRef<KeyState>(EMPTY_KEY_STATE);
-  // The window listener reads the current rows, focus and permissions through
-  // this ref, so a keystroke does not tear the listener down and rebuild it.
-  const latest = useRef({
-    rows,
-    todos,
-    focusedId,
-    sets,
-    canToggle,
-    canEdit,
-    canDelete,
+  const bindings = useMemo(
+    () => bindingsFor(settings.shortcuts),
+    [settings.shortcuts],
+  );
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.isComposing) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (
+      isTypingTarget(event.target) ||
+      document.querySelector(
+        '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]',
+      ) ||
+      (event.target instanceof Element &&
+        event.target.closest('button,a,[role="button"],[role="separator"]') &&
+        [
+          "Enter",
+          " ",
+          "ArrowUp",
+          "ArrowDown",
+          "ArrowLeft",
+          "ArrowRight",
+        ].includes(event.key))
+    ) {
+      keyStateRef.current = EMPTY_KEY_STATE;
+      return;
+    }
+
+    if (!keyboardEnabled && event.key !== "Escape") return;
+    const result = resolveListKey({
+      bindings,
+      key: event.key,
+      shiftKey: event.shiftKey,
+      rows,
+      focusedId:
+        event.target instanceof Element &&
+        event.target.closest(
+          "aside, .glint-set, .glint-list-actions, .glint-selection",
+        )
+          ? null
+          : focusedId,
+      state: keyStateRef.current,
+      now: Date.now(),
+    });
+    keyStateRef.current = result.state;
+    if (!result.handled) return;
+    event.preventDefault();
+
+    const action = result.action;
+    if (!action || (event.repeat && action.type !== "focus")) return;
+    const todo = focusedId ? todos.find((item) => item.id === focusedId) : null;
+
+    switch (action.type) {
+      case "focus": {
+        const id = rows[action.index];
+        if (id) {
+          setFocusedId(id);
+          document
+            .querySelector<HTMLElement>(`[data-todo-id="${CSS.escape(id)}"]`)
+            ?.focus();
+        }
+        break;
+      }
+      case "toggle":
+        if (todo && canToggle(todo)) mutations.toggle(todo);
+        break;
+      case "expand":
+        if (todo) {
+          setExpanded((prev) => new Set(prev).add(todo.id));
+        }
+        break;
+      case "collapse":
+        if (todo) {
+          setExpanded((prev) => {
+            if (!prev.has(todo.id)) return prev;
+            const next = new Set(prev);
+            next.delete(todo.id);
+            return next;
+          });
+        }
+        break;
+      case "edit":
+        if (todo && canEdit(todo)) startEdit(todo);
+        break;
+      case "create":
+        setInsertTarget(null);
+        quickInput.current?.focus();
+        break;
+      case "addAfter":
+        if (hasPerm("create_todos")) startInsert(todo, "after");
+        break;
+      case "addChild":
+        if (hasPerm("add_subtodos")) startInsert(todo, "child");
+        break;
+      case "assign":
+        if (todo && hasPerm("assign_todos")) setAssignTodoId(todo.id);
+        break;
+      case "comment":
+        if (todo && hasPerm("comment")) setCommentTodoId(todo.id);
+        break;
+      case "move":
+        if (todo && sets.length > 1 && canEdit(todo) && hasPerm("create_todos"))
+          setMoveTodoId(todo.id);
+        break;
+      case "delete":
+        if (todo && canDelete(todo)) void requestDelete(todo);
+        break;
+      case "select":
+        if (todo) toggleSelected(todo.id, event.shiftKey);
+        break;
+      case "nextSet":
+      case "prevSet": {
+        const index = sets.findIndex((set) => set.id === setId);
+        const next =
+          action.type === "nextSet"
+            ? (sets[index + 1] ?? sets[0])
+            : (sets[index - 1] ?? sets[sets.length - 1]);
+        if (next)
+          navigate(
+            `/space/${encodeURIComponent(spaceId)}/set/${encodeURIComponent(next.id)}`,
+          );
+        break;
+      }
+      case "escape":
+        clearSelection();
+        setFocusedId(null);
+        break;
+    }
   });
   useEffect(() => {
-    latest.current = {
-      rows,
-      todos,
-      focusedId,
-      sets,
-      canToggle,
-      canEdit,
-      canDelete,
-    };
-  }, [rows, todos, focusedId, sets, canToggle, canEdit, canDelete]);
-
-  useEffect(() => {
-    const consumePending = () => {
-      const state = keyStateRef.current;
-      if (state.pending === null) return false;
-      keyStateRef.current = EMPTY_KEY_STATE;
-      return true;
-    };
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing) return;
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (
-        isTypingTarget(event.target) ||
-        document.querySelector(
-          '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]',
-        ) ||
-        (event.target instanceof Element &&
-          event.target.closest('aside, [role="separator"], button, a'))
-      ) {
-        consumePending();
-        return;
-      }
-
-      if (!keyboardEnabled) return;
-      const current = latest.current;
-      const result = resolveListKey({
-        key: event.key,
-        shiftKey: event.shiftKey,
-        rows: current.rows,
-        focusedId: current.focusedId,
-        state: keyStateRef.current,
-        now: Date.now(),
-      });
-      keyStateRef.current = result.state;
-      if (!result.handled) return;
-      event.preventDefault();
-
-      const action = result.action;
-      if (!action) return;
-      const todo = current.focusedId
-        ? current.todos.find((item) => item.id === current.focusedId)
-        : null;
-
-      switch (action.type) {
-        case "focus": {
-          const id = current.rows[action.index];
-          if (id) {
-            setFocusedId(id);
-            document
-              .querySelector<HTMLElement>(`[data-todo-id="${CSS.escape(id)}"]`)
-              ?.focus();
-          }
-          break;
-        }
-        case "toggle":
-          if (todo && current.canToggle(todo)) mutations.toggle(todo);
-          break;
-        case "expand":
-          if (todo) {
-            setExpanded((prev) => new Set(prev).add(todo.id));
-          }
-          break;
-        case "collapse":
-          if (todo) {
-            setExpanded((prev) => {
-              if (!prev.has(todo.id)) return prev;
-              const next = new Set(prev);
-              next.delete(todo.id);
-              return next;
-            });
-          }
-          break;
-        case "edit":
-          if (todo && current.canEdit(todo)) startEdit(todo);
-          break;
-        case "addAfter":
-          startInsert(todo, "after");
-          break;
-        case "addChild":
-          startInsert(todo, "child");
-          break;
-        case "assign":
-          if (todo) setAssignTodoId(todo.id);
-          break;
-        case "comment":
-          if (todo) setCommentTodoId(todo.id);
-          break;
-        case "move":
-          if (todo && current.sets.length > 1) setMoveTodoId(todo.id);
-          break;
-        case "delete":
-          if (todo && current.canDelete(todo)) void requestDelete(todo);
-          break;
-        case "select":
-          if (todo) toggleSelected(todo.id, event.shiftKey);
-          break;
-        case "nextSet":
-        case "prevSet": {
-          const index = current.sets.findIndex((set) => set.id === setId);
-          const next =
-            action.type === "nextSet"
-              ? (current.sets[index + 1] ?? current.sets[0])
-              : (current.sets[index - 1] ??
-                current.sets[current.sets.length - 1]);
-          if (next)
-            navigate(
-              `/space/${encodeURIComponent(spaceId)}/set/${encodeURIComponent(next.id)}`,
-            );
-          break;
-        }
-        case "escape":
-          setSelected(new Set());
-          setFocusedId(null);
-          break;
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-    // The handler reads the live values from `latest`; only the switch and the
-    // navigation identity need to rebuild it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keyboardEnabled, setId, spaceId, navigate]);
+    const handle = (event: KeyboardEvent) => onKeyDown(event);
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  }, []);
 
   const onAction = (key: string, todo: Todo) => {
     switch (key) {
@@ -571,6 +574,7 @@ export function TodoSetPage() {
             depth={depth}
             focused={focusedId === todo.id}
             selected={selected.has(todo.id)}
+            selectionMode={selectionMode}
             hasChildren={children.length > 0}
             expanded={isExpanded}
             editing={editingId === todo.id}
@@ -590,11 +594,11 @@ export function TodoSetPage() {
             isAssignedToMe={
               !!user && todo.assignees.some((a) => a.userId === user.id)
             }
-            draggable={hasPerm("reorder_todos")}
+            draggable={!selectionMode && hasPerm("reorder_todos")}
             dragging={draggingId === todo.id}
             dropHalf={dropTarget?.id === todo.id ? dropTarget.half : null}
             onFocus={() => setFocusedId(todo.id)}
-            onToggleSelected={() => toggleSelected(todo.id, true)}
+            onToggleSelected={(range) => toggleSelected(todo.id, range)}
             onToggleExpand={() => toggleExpand(todo.id)}
             onToggleComplete={() => {
               if (canToggle(todo)) mutations.toggle(todo);
@@ -760,6 +764,16 @@ export function TodoSetPage() {
           <div className="glint-row glint-list-actions">
             {isFetching && <Spinner size="extra-tiny" />}
             <Button
+              appearance={selectionMode ? "primary" : "subtle"}
+              icon={<SelectAllOnRegular />}
+              aria-label={t.selectionMode}
+              title={t.selectionMode}
+              aria-pressed={selectionMode}
+              onClick={() =>
+                selectionMode ? clearSelection() : setSelecting(true)
+              }
+            />
+            <Button
               appearance="subtle"
               icon={<ArrowSyncRegular />}
               aria-label={t.refreshList}
@@ -796,63 +810,81 @@ export function TodoSetPage() {
       {selected.size > 0 && (
         <SelectionBar
           count={selected.size}
-          canComplete={hasPerm("complete_any_todo")}
-          canDelete={hasPerm("delete_any_todo")}
-          onSelectAll={() =>
-            setSelected(new Set(rootTodos.map((todo) => todo.id)))
-          }
+          canComplete={todos.every(
+            (todo) => !selected.has(todo.id) || canToggle(todo),
+          )}
+          canDelete={todos.every(
+            (todo) => !selected.has(todo.id) || canDelete(todo),
+          )}
+          onSelectAll={() => setSelected(new Set(rows))}
           onMarkCompleted={() => void batchComplete(true)}
           onMarkIncomplete={() => void batchComplete(false)}
           onDelete={() => void batchDelete()}
-          onClear={() => setSelected(new Set())}
+          onClear={clearSelection}
         />
       )}
 
-      <QuickAdd
-        target={
-          insertTarget ?? {
+      {hasPerm("create_todos") && (
+        <QuickAdd
+          fieldRef={quickInput}
+          autoFocus={settings.focus_on_open}
+          target={{
             parentId: null,
             referenceId: null,
             position: "after",
-          }
-        }
-        inline={false}
-        onCancel={() => setInsertTarget(null)}
-        onCreated={() => setInsertTarget(null)}
-      />
+          }}
+          inline={false}
+          onCancel={() => setInsertTarget(null)}
+          onCreated={(todo) => {
+            setInsertTarget(null);
+            if (settings.focus_after_create !== false)
+              quickInput.current?.focus();
+            else
+              requestAnimationFrame(() =>
+                menuList.current
+                  ?.querySelector<HTMLElement>(
+                    `[data-todo-id="${CSS.escape(todo.id)}"]`,
+                  )
+                  ?.focus(),
+              );
+          }}
+        />
+      )}
 
       {isLoading ? (
         <div className="glint-center">
           <Spinner size="medium" label={t.todoLoadingTodos} />
         </div>
-      ) : rootTodos.length === 0 ? (
+      ) : rootTodos.length === 0 && !splitCompleted ? (
         <div className="glint-empty">
           <CheckmarkCircleRegular className="glint-empty-icon" />
           <h2 className="glint-empty-title">{t.todoEmpty}</h2>
         </div>
       ) : splitCompleted ? (
         <div className="glint-todos-block">
+          <div className="glint-section-head">
+            {tf(t.incompleteSection, { count: incomplete.length })}
+          </div>
           <div role="list" className="glint-todos">
             {renderRows(incomplete, 0)}
           </div>
-          {completed.length > 0 && (
-            <div className="glint-section-head">
-              <Button
-                appearance="transparent"
-                size="small"
-                icon={
-                  completedCollapsed ? (
-                    <ChevronRightRegular />
-                  ) : (
-                    <ChevronDownRegular />
-                  )
-                }
-                onClick={() => setCompletedCollapsed((prev) => !prev)}
-              >
-                {tf(t.completedSection, { count: completed.length })}
-              </Button>
-            </div>
-          )}
+          <div className="glint-section-head">
+            <Button
+              appearance="transparent"
+              size="small"
+              icon={
+                completedCollapsed ? (
+                  <ChevronRightRegular />
+                ) : (
+                  <ChevronDownRegular />
+                )
+              }
+              aria-expanded={!completedCollapsed}
+              onClick={() => setCompletedCollapsed(!completedCollapsed)}
+            >
+              {tf(t.completedSection, { count: completed.length })}
+            </Button>
+          </div>
           {!completedCollapsed && (
             <div role="list" className="glint-todos">
               {renderRows(completed, 0)}

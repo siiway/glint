@@ -21,23 +21,33 @@ Fetch the current user's preferences.
     "detailed_status": false,
     "personal_avatar_icon": true,
     "complete_sound_enabled": false,
-    "complete_sound_url": ""
+    "complete_sound_url": "",
+    "collapse_completed": false,
+    "focus_after_create": true,
+    "focus_on_open": false,
+    "shortcuts": {},
+    "search_prefixes": { "spaces": "@", "sets": "#", "actions": "!" }
   }
 }
 ```
 
 If the user has never saved any preferences, an empty object (`{}`) is returned and the client applies its built-in defaults.
 
-| Field                    | Type                      | Description                                                                                                              |
-| ------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `action_bar`             | `string[] \| null`        | Custom order of quick-action buttons on each todo. `null` means use workspace or site default.                           |
-| `realtime_transport`     | `"ws" \| "sse" \| "auto"` | Preferred sync transport for realtime updates. `"auto"` attempts WebSocket, falls back to SSE. Default: `"auto"`.        |
-| `workspace_favicon`      | boolean                   | When `true`, the browser favicon follows the currently selected workspace's icon.                                        |
-| `detailed_status`        | boolean                   | When `true`, completed/remaining counts are shown in the page header.                                                    |
-| `personal_avatar_icon`   | boolean                   | When `true`, the user's personal avatar is used as the personal workspace icon/favicon.                                  |
-| `complete_sound_enabled` | boolean                   | When `true`, a sound plays when a todo is marked complete.                                                               |
-| `complete_sound_url`     | string                    | URL of the sound file to play on completion.                                                                             |
-| `keyboard_nav`           | boolean                   | When `false`, the list's single-key bindings (`j`, `x`, `e`, …) are off; `Ctrl+K` and `?` keep working. Default: `true`. |
+| Field                    | Type                      | Description                                                                                                                                                                                                                              |
+| ------------------------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `action_bar`             | `string[] \| null`        | Custom order of quick-action buttons on each todo. `null` means use workspace or site default.                                                                                                                                           |
+| `realtime_transport`     | `"ws" \| "sse" \| "auto"` | Preferred sync transport for realtime updates. `"auto"` attempts WebSocket, falls back to SSE. Default: `"auto"`.                                                                                                                        |
+| `workspace_favicon`      | boolean                   | When `true`, the browser favicon follows the currently selected workspace's icon.                                                                                                                                                        |
+| `detailed_status`        | boolean                   | When `true`, completed/remaining counts are shown in the page header.                                                                                                                                                                    |
+| `personal_avatar_icon`   | boolean                   | When `true`, the user's personal avatar is used as the personal workspace icon/favicon.                                                                                                                                                  |
+| `complete_sound_enabled` | boolean                   | When `true`, a sound plays when a todo is marked complete.                                                                                                                                                                               |
+| `complete_sound_url`     | string                    | URL of the sound file to play on completion.                                                                                                                                                                                             |
+| `keyboard_nav`           | boolean                   | When `false`, the list's single-key bindings (`j`, `x`, `e`, …) are off; `Ctrl+K` and `?` keep working. Default: `true`.                                                                                                                 |
+| `collapse_completed`     | boolean                   | When `true`, the Split Completed Todos sections start collapsed. Default: `false`.                                                                                                                                                       |
+| `focus_after_create`     | boolean                   | When `true`, focus stays in the top quick-add input after creating a todo so you can keep typing; when `false`, focus returns to the new todo in the list. Default: `true`.                                                              |
+| `focus_on_open`          | boolean                   | When `true`, switching lists automatically focuses the top quick-add input. Default: `false`.                                                                                                                                            |
+| `shortcuts`              | object                    | Partial overrides for list shortcut keys. Key names: `prev`, `next`, `first`, `last`, `toggle`, `edit`, `create`, `addAfter`, `addChild`, `assign`, `comment`, `move`, `delete`, `select`, `prevSet`, `nextSet`. `{}` restores defaults. |
+| `search_prefixes`        | object                    | Prefix characters for the search palette: `{ spaces, sets, actions }`, each a single distinct ASCII punctuation character. Defaults: `@`, `#`, `!`. `{}` restores defaults.                                                              |
 
 **Error responses:**
 
@@ -61,7 +71,12 @@ Update one or more user preference fields. Only the provided fields are updated;
   "realtime_transport": "sse",
   "detailed_status": true,
   "complete_sound_enabled": true,
-  "complete_sound_url": "https://example.com/ding.mp3"
+  "complete_sound_url": "https://example.com/ding.mp3",
+  "collapse_completed": true,
+  "focus_after_create": false,
+  "focus_on_open": true,
+  "shortcuts": { "toggle": "t", "delete": "y" },
+  "search_prefixes": { "spaces": "%", "sets": "#", "actions": "!" }
 }
 ```
 
@@ -69,15 +84,20 @@ Only recognized keys are persisted; unknown keys in the body are ignored.
 
 **Field constraints:**
 
-| Field                    | Constraint                                                                                                                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `action_bar`             | Array of valid action keys: `add_before`, `add_after`, `add_subtodo`, `edit`, `complete`, `assign_self`, `assign`, `comment`, `move`, `delete`. Pass `null` to reset to workspace/site default. |
-| `realtime_transport`     | One of: `"ws"`, `"sse"`, `"auto"`.                                                                                                                                                              |
-| `workspace_favicon`      | Boolean.                                                                                                                                                                                        |
-| `detailed_status`        | Boolean.                                                                                                                                                                                        |
-| `personal_avatar_icon`   | Boolean.                                                                                                                                                                                        |
-| `complete_sound_enabled` | Boolean.                                                                                                                                                                                        |
-| `complete_sound_url`     | A URL string pointing to a playable audio file.                                                                                                                                                 |
+| Field                    | Constraint                                                                                                                                                                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `action_bar`             | Array of valid action keys: `add_before`, `add_after`, `add_subtodo`, `edit`, `complete`, `assign_self`, `assign`, `comment`, `move`, `delete`. Pass `null` to reset to workspace/site default.                                              |
+| `realtime_transport`     | One of: `"ws"`, `"sse"`, `"auto"`.                                                                                                                                                                                                           |
+| `workspace_favicon`      | Boolean.                                                                                                                                                                                                                                     |
+| `detailed_status`        | Boolean.                                                                                                                                                                                                                                     |
+| `personal_avatar_icon`   | Boolean.                                                                                                                                                                                                                                     |
+| `complete_sound_enabled` | Boolean.                                                                                                                                                                                                                                     |
+| `complete_sound_url`     | A URL string pointing to a playable audio file.                                                                                                                                                                                              |
+| `collapse_completed`     | Boolean.                                                                                                                                                                                                                                     |
+| `focus_after_create`     | Boolean.                                                                                                                                                                                                                                     |
+| `focus_on_open`          | Boolean.                                                                                                                                                                                                                                     |
+| `shortcuts`              | Partial object of shortcut overrides; each key is one of `prev`, `next`, `first`, `last`, `toggle`, `edit`, `create`, `addAfter`, `addChild`, `assign`, `comment`, `move`, `delete`, `select`, `prevSet`, `nextSet`. `{}` restores defaults. |
+| `search_prefixes`        | Object with `spaces`, `sets` and `actions`; each value is a single distinct ASCII punctuation character (defaults `@`, `#`, `!`). `{}` restores defaults.                                                                                    |
 
 **Response:**
 

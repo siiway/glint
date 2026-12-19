@@ -47,6 +47,7 @@ export type TodoRowProps = {
   depth: number;
   focused: boolean;
   selected: boolean;
+  selectionMode: boolean;
   hasChildren: boolean;
   expanded: boolean;
   editing: boolean;
@@ -58,7 +59,7 @@ export type TodoRowProps = {
   dragging: boolean;
   dropHalf: "above" | "below" | "inside" | null;
   onFocus: () => void;
-  onToggleSelected: () => void;
+  onToggleSelected: (range: boolean) => void;
   onToggleExpand: () => void;
   onToggleComplete: () => void;
   onStartEdit: () => void;
@@ -166,6 +167,12 @@ export function TodoRow(props: TodoRowProps) {
   ) => {
     if (available && menu.invoke(event, todo.id)) props.onFocus();
   };
+  const trailingPad = props.editing
+    ? 0
+    : (props.actions.filter((key) => allowed(key)).length +
+        (available ? 1 : 0)) *
+        24 +
+      (available || props.actions.some((key) => allowed(key)) ? 6 : 0);
   return (
     <>
       <div
@@ -179,16 +186,25 @@ export function TodoRow(props: TodoRowProps) {
         aria-label={todo.title}
         data-todo-id={todo.id}
         data-focused={props.focused ? "true" : undefined}
+        onFocus={(event) => {
+          if (event.target === event.currentTarget) props.onFocus();
+        }}
         onMouseDown={(event) => {
           if (!fromControl(event)) props.onFocus();
         }}
         onClick={(event) => {
           if (fromControl(event)) return;
-          if (event.shiftKey) props.onToggleSelected();
+          if (
+            props.selectionMode ||
+            event.shiftKey ||
+            event.ctrlKey ||
+            event.metaKey
+          )
+            props.onToggleSelected(event.shiftKey);
         }}
         onDoubleClick={(event) => {
           if (fromControl(event)) return;
-          if (permissions.canEdit) props.onStartEdit();
+          if (!props.selectionMode && permissions.canEdit) props.onStartEdit();
         }}
         onContextMenu={invoke}
         onKeyDown={invoke}
@@ -227,16 +243,19 @@ export function TodoRow(props: TodoRowProps) {
           )}
 
           <Checkbox
-            checked={todo.completed}
-            disabled={!permissions.canToggle}
+            checked={props.selectionMode ? props.selected : todo.completed}
+            disabled={!props.selectionMode && !permissions.canToggle}
             aria-label={
-              todo.completed
-                ? `${t.actionMarkIncomplete}: ${todo.title}`
-                : `${t.actionMarkComplete}: ${todo.title}`
+              props.selectionMode
+                ? `${t.keyboardSelect}: ${todo.title}`
+                : todo.completed
+                  ? `${t.actionMarkIncomplete}: ${todo.title}`
+                  : `${t.actionMarkComplete}: ${todo.title}`
             }
             onChange={(event) => {
               event.stopPropagation();
-              props.onToggleComplete();
+              if (props.selectionMode) props.onToggleSelected(false);
+              else props.onToggleComplete();
             }}
             onClick={(event) => event.stopPropagation()}
           />
@@ -265,7 +284,15 @@ export function TodoRow(props: TodoRowProps) {
           )}
         </div>
 
-        <div className="glint-todo-trailing">
+        <div
+          className="glint-todo-trailing"
+          style={
+            {
+              "--glint-todo-pad": `${trailingPad}px`,
+              "--glint-todo-touch-pad": available ? "30px" : "0px",
+            } as React.CSSProperties
+          }
+        >
           <div className="glint-todo-meta">
             {!props.editing && todo.assignees.length > 0 && (
               <button

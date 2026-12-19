@@ -1,14 +1,7 @@
 import { useMemo, useState } from "react";
-import {
-  Button,
-  Field,
-  Input,
-  Spinner,
-  Switch,
-} from "@fluentui/react-components";
+import { Button, Field, Input, Switch } from "@fluentui/react-components";
 import {
   PageHeader,
-  SaveFooter,
   SettingsCard,
   SettingsPage,
   SettingsRow,
@@ -21,6 +14,7 @@ import {
 import { useNotify } from "../../lib/toast";
 import { useDraft } from "../../hooks/useDraft";
 import type { UserSettings } from "../../types";
+import { SettingsSaveFooter } from "./SettingsSaveFooter";
 
 export function PreferencesSection() {
   const { t } = useI18n();
@@ -29,6 +23,9 @@ export function PreferencesSection() {
   const initial = useMemo(
     () => ({
       ...settings,
+      collapse_completed: settings.collapse_completed ?? false,
+      focus_after_create: settings.focus_after_create ?? true,
+      focus_on_open: settings.focus_on_open ?? false,
       complete_sound_url:
         settings.complete_sound_url?.trim() || DEFAULT_COMPLETE_SOUND_URL,
     }),
@@ -55,6 +52,9 @@ export function PreferencesSection() {
         detailed_status: draft.detailed_status ?? false,
         personal_avatar_icon: draft.personal_avatar_icon ?? false,
         keyboard_nav: draft.keyboard_nav !== false,
+        collapse_completed: draft.collapse_completed ?? false,
+        focus_after_create: draft.focus_after_create !== false,
+        focus_on_open: draft.focus_on_open ?? false,
         realtime_transport: draft.realtime_transport ?? "auto",
       });
       notify.success(t.settingsSaveSuccess);
@@ -82,6 +82,27 @@ export function PreferencesSection() {
       </SettingsCard>
 
       <SettingsCard title={t.globalPrefsTitle}>
+        <SettingsRow label={t.collapseCompletedDefault}>
+          <Switch
+            aria-label={t.collapseCompletedDefault}
+            checked={draft.collapse_completed ?? false}
+            onChange={(_, value) => set({ collapse_completed: value.checked })}
+          />
+        </SettingsRow>
+        <SettingsRow label={t.focusAfterCreate}>
+          <Switch
+            aria-label={t.focusAfterCreate}
+            checked={draft.focus_after_create !== false}
+            onChange={(_, value) => set({ focus_after_create: value.checked })}
+          />
+        </SettingsRow>
+        <SettingsRow label={t.focusOnOpen}>
+          <Switch
+            aria-label={t.focusOnOpen}
+            checked={draft.focus_on_open ?? false}
+            onChange={(_, value) => set({ focus_on_open: value.checked })}
+          />
+        </SettingsRow>
         <SettingsRow
           label={t.userPrefsDetailedStatus}
           description={t.userPrefsDetailedStatusHint}
@@ -184,15 +205,12 @@ export function PreferencesSection() {
         </div>
       </SettingsCard>
 
-      <div className="glint-section-foot">
-        {busy && <Spinner size="tiny" />}
-        <SaveFooter
-          dirty={dirty}
-          saving={busy}
-          onDiscard={reset}
-          onSave={() => void save()}
-        />
-      </div>
+      <SettingsSaveFooter
+        dirty={dirty}
+        saving={busy}
+        onDiscard={reset}
+        onSave={() => void save()}
+      />
     </SettingsPage>
   );
 }

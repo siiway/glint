@@ -12,7 +12,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   PageHeader,
   PasswordInput,
-  SaveFooter,
   SettingsCard,
   SettingsPage,
   SettingsSubhead,
@@ -24,6 +23,7 @@ import { useNotify } from "../../lib/toast";
 import { useDraft } from "../../hooks/useDraft";
 
 import type { AppConfig } from "../../types";
+import { SettingsSaveFooter } from "./SettingsSaveFooter";
 
 export function AppConfigSection() {
   const { t, tf } = useI18n();
@@ -268,7 +268,7 @@ export function AppConfigSection() {
         title={t.appConfigActionBarDefaults}
         description={t.appConfigActionBarDefaultsHint}
       >
-        <SaveFooter
+        <SettingsSaveFooter
           dirty={dirty}
           saving={save.isPending}
           onDiscard={reset}

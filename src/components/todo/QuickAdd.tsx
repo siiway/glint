@@ -1,4 +1,10 @@
-import { useCallback, useRef, useState } from "react";
+import {
+  useCallback,
+  useRef,
+  useState,
+  useEffect,
+  type RefObject,
+} from "react";
 import {
   Button,
   Input,
@@ -27,12 +33,16 @@ export type InsertTarget = {
 };
 
 export function QuickAdd({
+  fieldRef,
+  autoFocus,
   target,
   inline,
   depth = 0,
   onCancel,
   onCreated,
 }: {
+  fieldRef?: RefObject<HTMLInputElement | null>;
+  autoFocus?: boolean;
   target: InsertTarget;
   inline: boolean;
   depth?: number;
@@ -45,7 +55,16 @@ export function QuickAdd({
     setId: string;
   }>();
   const queryClient = useQueryClient();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const localRef = useRef<HTMLInputElement>(null);
+  const inputRef = fieldRef ?? localRef;
+  useEffect(() => {
+    if (
+      autoFocus &&
+      (document.activeElement === document.body ||
+        document.activeElement?.matches(".glint-set"))
+    )
+      inputRef.current?.focus();
+  }, [autoFocus, inputRef]);
   const [value, setValue] = useState("");
   const [caret, setCaret] = useState(0);
   const [dismissed, setDismissed] = useState(false);
@@ -102,7 +121,6 @@ export function QuickAdd({
         queryKey: queryKeys.sets(spaceId),
       });
       onCreated(todo);
-      inputRef.current?.focus();
     },
   });
 
@@ -167,7 +185,10 @@ export function QuickAdd({
             if (event.key === "Escape") {
               event.preventDefault();
               if (inline) onCancel();
-              else setValue("");
+              else {
+                setValue("");
+                inputRef.current?.blur();
+              }
             }
           }}
         />

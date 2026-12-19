@@ -189,7 +189,7 @@ export function Shell({ children }: { children: ReactNode }) {
           name={space.name}
           image={space.avatarUrl ? { src: space.avatarUrl } : undefined}
           size={24}
-          shape="square"
+          shape="circular"
         />
         {space.name}
       </span>
@@ -219,7 +219,7 @@ export function Shell({ children }: { children: ReactNode }) {
                     : undefined
                 }
                 size={28}
-                shape="square"
+                shape="circular"
               />
               <span className="glint-brand-text">
                 <span className="glint-brand-name">

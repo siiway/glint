@@ -375,30 +375,44 @@ body {
 }
 
 .glint-set-trailing {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  padding-right: 0;
+  transition: padding-right 0.15s ease;
+}
+
+.glint-set:hover .glint-set-trailing,
+.glint-set.is-menu-open .glint-set-trailing,
+.glint-set:has(:focus-visible) .glint-set-trailing {
+  padding-right: 30px;
 }
 
 .glint-set-controls {
-  display: grid;
-  grid-template-columns: 0fr;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
   flex-shrink: 0;
-  transition: grid-template-columns 0.15s ease;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .glint-set:hover .glint-set-controls,
 .glint-set.is-menu-open .glint-set-controls,
 .glint-set:has(:focus-visible) .glint-set-controls {
-  grid-template-columns: 1fr;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .glint-set-controls-inner {
   display: flex;
   align-items: center;
   min-width: 0;
-  overflow: hidden;
   justify-content: flex-end;
 }
 
@@ -407,8 +421,12 @@ body {
 }
 
 @media (hover: none), (max-width: 600px) {
+  .glint-set-trailing {
+    padding-right: 30px;
+  }
   .glint-set-controls {
-    grid-template-columns: 1fr;
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 
@@ -555,11 +573,26 @@ body {
 }
 
 .glint-todo-trailing {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
   margin-left: auto;
+  padding-right: 0;
+  transition: padding-right 0.15s ease;
+}
+
+.glint-todo:focus-visible .glint-todo-trailing,
+.glint-todo.is-menu-open .glint-todo-trailing,
+.glint-todo:has(:focus-visible) .glint-todo-trailing {
+  padding-right: var(--glint-todo-pad, 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glint-todo:hover .glint-todo-trailing {
+    padding-right: var(--glint-todo-pad, 0);
+  }
 }
 
 .glint-todo-meta {
@@ -570,21 +603,28 @@ body {
 }
 
 .glint-todo-controls {
-  display: grid;
-  grid-template-columns: 0fr;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
   flex-shrink: 0;
-  transition: grid-template-columns 0.15s ease;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .glint-todo.is-menu-open .glint-todo-controls,
 .glint-todo:focus-visible .glint-todo-controls,
 .glint-todo:has(:focus-visible) .glint-todo-controls {
-  grid-template-columns: 1fr;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .glint-todo:hover .glint-todo-controls {
-    grid-template-columns: 1fr;
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 
@@ -593,7 +633,6 @@ body {
   align-items: center;
   gap: 0;
   min-width: 0;
-  overflow: hidden;
   justify-content: flex-end;
   white-space: nowrap;
 }
@@ -603,19 +642,10 @@ body {
   align-items: center;
   gap: 0;
   flex-shrink: 0;
-  visibility: hidden;
-}
-
-.glint-todo:hover .glint-todo-actions,
-.glint-todo:focus-visible .glint-todo-actions,
-.glint-todo.is-menu-open .glint-todo-actions,
-.glint-todo:focus-within .glint-todo-actions {
-  visibility: visible;
 }
 
 .glint-todo-more {
   flex-shrink: 0;
-  opacity: 1;
 }
 
 @media (hover: none), (max-width: 600px) {
@@ -623,7 +653,15 @@ body {
     display: none;
   }
   .glint-todo-controls {
-    grid-template-columns: 1fr;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .glint-todo-trailing,
+  .glint-todo:hover .glint-todo-trailing,
+  .glint-todo:focus-visible .glint-todo-trailing,
+  .glint-todo.is-menu-open .glint-todo-trailing,
+  .glint-todo:has(:focus-visible) .glint-todo-trailing {
+    padding-right: var(--glint-todo-touch-pad, 0);
   }
 }
 
@@ -731,8 +769,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glint-todo-controls,
-  .glint-set-controls {
+  .glint-todo-trailing,
+  .glint-set-trailing {
     transition: none;
   }
 }
@@ -948,7 +986,6 @@ body {
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 24px;
-  border-top: 1px solid var(--colorNeutralStroke2);
 }
 
 .glint-checklist {

@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import type { Bindings, Variables, UserSettings } from "../types";
 import { requireAuth } from "../auth";
+import { validShortcuts } from "../../shared/shortcuts";
+import { validPrefixes } from "../../shared/searchPrefixes";
 
 const userSettings = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
@@ -16,6 +18,20 @@ userSettings.get("/api/user/settings", requireAuth, async (c) => {
 userSettings.put("/api/user/settings", requireAuth, async (c) => {
   const session = c.get("session");
   const body = await c.req.json<Partial<UserSettings>>();
+  const flags = [
+    "collapse_completed",
+    "focus_after_create",
+    "focus_on_open",
+  ] as const;
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body) ||
+    ("shortcuts" in body && !validShortcuts(body.shortcuts)) ||
+    ("search_prefixes" in body && !validPrefixes(body.search_prefixes)) ||
+    flags.some((key) => key in body && typeof body[key] !== "boolean")
+  )
+    return c.json({ error: "invalid_settings" }, 400);
 
   const existing =
     (await c.env.KV.get<UserSettings>(KV_KEY(session.userId), "json")) ?? {};
@@ -29,6 +45,9 @@ userSettings.put("/api/user/settings", requireAuth, async (c) => {
     "complete_sound_enabled",
     "complete_sound_url",
     "keyboard_nav",
+    "shortcuts",
+    "search_prefixes",
+    ...flags,
   ];
   const patch: UserSettings = { ...existing };
   for (const key of allowed) {

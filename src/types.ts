@@ -165,6 +165,11 @@ export type UserSettings = {
   complete_sound_enabled?: boolean;
   complete_sound_url?: string;
   keyboard_nav?: boolean;
+  search_prefixes?: Partial<import("../shared/searchPrefixes").SearchPrefixes>;
+  shortcuts?: Partial<import("../shared/shortcuts").KeyBindings>;
+  collapse_completed?: boolean;
+  focus_after_create?: boolean;
+  focus_on_open?: boolean;
 };
 
 export type AssignedGroup = {

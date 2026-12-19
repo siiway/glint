@@ -105,7 +105,7 @@ export function SettingsRoute() {
         ) : active === "appconfig" && canManageAppConfig ? (
           <AppConfigSection />
         ) : active === "actionbar" ? (
-          <ActionBarSection spaceId={spaceId} />
+          <ActionBarSection key={spaceId} spaceId={spaceId} />
         ) : (
           <PreferencesSection />
         )}

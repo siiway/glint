@@ -9,7 +9,6 @@ import {
 import { useI18n } from "../../i18n";
 import { useUserSettings } from "../../hooks/useUserSettings";
 import { useNotify } from "../../lib/toast";
-import { useDraft } from "../../hooks/useDraft";
 import {
   ALL_ACTION_KEYS,
   BUILTIN_SITE_DEFAULT,
@@ -42,33 +41,77 @@ export function ActionBarSection({ spaceId }: { spaceId: string }) {
 
   const siteDefault = BUILTIN_SITE_DEFAULT;
   const fromServer = (settings.action_bar as ActionKey[] | null) ?? null;
-  // `loadWorkspaceActionBar` reads storage and returns a fresh array, so the
-  // fallback is resolved once per workspace, not on every render.
-  const userSource = useMemo(
-    () => fromServer ?? loadWorkspaceActionBar(spaceId) ?? siteDefault,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [fromServer, spaceId],
-  );
-  const { draft: userKeys, setDraft: setUserKeys } =
-    useDraft<ActionKey[]>(userSource);
-  const [wsKeys, setWsKeys] = useState<ActionKey[]>(
-    () => loadWorkspaceActionBar(spaceId) ?? siteDefault,
-  );
-  const [busy, setBusy] = useState(false);
+  const [ws, setWs] = useState<{
+    saved: ActionKey[] | null;
+    keys: ActionKey[];
+  }>(() => {
+    const saved = loadWorkspaceActionBar(spaceId);
+    return { saved, keys: saved ?? BUILTIN_SITE_DEFAULT };
+  });
+  const [savingUser, setSavingUser] = useState(false);
+  const [resettingUser, setResettingUser] = useState(false);
+
+  const wsSaved = ws.saved;
+  const userDefault = wsSaved ?? siteDefault;
+  const userSource = fromServer ?? userDefault;
+  const [userDraft, setUserKeys] = useState<ActionKey[] | null>(null);
+  const userKeys = userDraft ?? userSource;
+  const wsKeys = ws.keys;
+  const sameKeys = (left: ActionKey[], right: ActionKey[]) =>
+    left.length === right.length && left.every((key) => right.includes(key));
+  const userDirty = !sameKeys(userKeys, userSource);
+  const userIsDefault = sameKeys(userKeys, userDefault);
+  const wsIsDefault = sameKeys(wsKeys, siteDefault);
+  const wsDirty = !sameKeys(wsKeys, wsSaved ?? siteDefault);
 
   const toggle = (list: ActionKey[], key: ActionKey) =>
-    list.includes(key) ? list.filter((item) => item !== key) : [...list, key];
+    list.includes(key)
+      ? list.filter((item) => item !== key)
+      : ALL_ACTION_KEYS.filter((item) => item === key || list.includes(item));
 
   const saveUser = async () => {
-    setBusy(true);
+    setSavingUser(true);
     try {
-      await update({ action_bar: userKeys ?? [] });
+      await update({ action_bar: userIsDefault ? null : userKeys });
+      setUserKeys(null);
       notify.success(t.settingsSaveSuccess);
     } catch {
       notify.error(t.saveFailed);
     } finally {
-      setBusy(false);
+      setSavingUser(false);
     }
+  };
+
+  const resetUser = async () => {
+    if (!fromServer) {
+      setUserKeys(null);
+      return;
+    }
+    setResettingUser(true);
+    try {
+      await update({ action_bar: null });
+      setUserKeys(null);
+    } catch {
+      notify.error(t.saveFailed);
+    } finally {
+      setResettingUser(false);
+    }
+  };
+
+  const resetWorkspace = () => {
+    clearWorkspaceActionBar(spaceId);
+    setWs({ saved: null, keys: siteDefault });
+  };
+
+  const saveWorkspace = () => {
+    if (sameKeys(wsKeys, siteDefault)) {
+      clearWorkspaceActionBar(spaceId);
+      setWs({ saved: null, keys: siteDefault });
+    } else {
+      saveWorkspaceActionBar(spaceId, wsKeys);
+      setWs({ saved: wsKeys, keys: wsKeys });
+    }
+    notify.success(t.settingsSaveSuccess);
   };
 
   return (
@@ -81,26 +124,27 @@ export function ActionBarSection({ spaceId }: { spaceId: string }) {
             <Checkbox
               key={key}
               label={labels[key]}
-              checked={userKeys?.includes(key) ?? false}
-              onChange={() => setUserKeys(toggle(userKeys ?? [], key))}
+              checked={userKeys.includes(key)}
+              disabled={savingUser || resettingUser}
+              onChange={() => {
+                const next = toggle(userKeys, key);
+                setUserKeys(sameKeys(next, userSource) ? null : next);
+              }}
             />
           ))}
         </div>
         <div className="glint-section-foot">
           <Button
             appearance="secondary"
-            onClick={() => {
-              void update({ action_bar: null })
-                .then(() => undefined)
-                .catch(() => notify.error(t.saveFailed));
-            }}
+            disabled={userIsDefault || savingUser || resettingUser}
+            onClick={() => void resetUser()}
           >
             {t.actionBarResetUser}
           </Button>
           <Button
             appearance="primary"
-            disabled={busy}
-            icon={busy ? <Spinner size="tiny" /> : undefined}
+            disabled={!userDirty || savingUser || resettingUser}
+            icon={savingUser ? <Spinner size="tiny" /> : undefined}
             onClick={() => void saveUser()}
           >
             {t.actionBarSaveUser}
@@ -115,26 +159,24 @@ export function ActionBarSection({ spaceId }: { spaceId: string }) {
               key={key}
               label={labels[key]}
               checked={wsKeys.includes(key)}
-              onChange={() => setWsKeys((prev) => toggle(prev, key))}
+              onChange={() =>
+                setWs((prev) => ({ ...prev, keys: toggle(prev.keys, key) }))
+              }
             />
           ))}
         </div>
         <div className="glint-section-foot">
           <Button
             appearance="secondary"
-            onClick={() => {
-              clearWorkspaceActionBar(spaceId);
-              setWsKeys(siteDefault);
-            }}
+            disabled={wsIsDefault}
+            onClick={resetWorkspace}
           >
             {t.actionBarResetUser}
           </Button>
           <Button
             appearance="primary"
-            onClick={() => {
-              saveWorkspaceActionBar(spaceId, wsKeys);
-              notify.success(t.settingsSaveSuccess);
-            }}
+            disabled={!wsDirty}
+            onClick={saveWorkspace}
           >
             {t.actionBarSaveWorkspace}
           </Button>

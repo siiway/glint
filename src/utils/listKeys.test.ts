@@ -98,25 +98,8 @@ describe("resolveListKey", () => {
     expect(press("e", { focusedId: "a" }).action).toEqual({ type: "edit" });
   });
 
-  it("dd deletes, d then another key does not", () => {
-    const first = press("d", { focusedId: "b" });
-    expect(first.state.pending).toBe("delete");
-    const second = resolveListKey({
-      key: "d",
-      rows,
-      focusedId: "b",
-      state: first.state,
-      now: first.state.at + 100,
-    });
-    expect(second.action).toEqual({ type: "delete" });
-    const other = resolveListKey({
-      key: "k",
-      rows,
-      focusedId: "b",
-      state: first.state,
-      now: first.state.at + 100,
-    });
-    expect(other.action).toEqual({ type: "focus", index: 2 });
+  it("requests confirmation on one d", () => {
+    expect(press("d", { focusedId: "b" }).action).toEqual({ type: "delete" });
   });
 
   it("single keys map to their intents", () => {

@@ -63,15 +63,13 @@ check(
   `${orderBefore[0]} → ${orderAfter[0]}`,
 );
 
-// dd deletes the focused row, and focus lands on a surviving row.
 await rows.first().click();
-await page.keyboard.press("d");
 await page.keyboard.press("d");
 await page.waitForTimeout(500);
 // The library's confirm dialog renders Cancel then the confirm label; Fluent v9
 // has no `--primary` class to hook, so pick it by position.
 const confirmButton = page.locator("[role='dialog'] button").last();
-check("dd asks before deleting", await confirmButton.isVisible());
+check("d asks before deleting", await confirmButton.isVisible());
 await confirmButton.click();
 await page.waitForTimeout(1200);
 const focusedAfter = await page.locator(".glint-todo.is-focused").count();

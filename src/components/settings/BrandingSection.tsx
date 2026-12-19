@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ColorPickerInput,
   PageHeader,
-  SaveFooter,
   SettingsCard,
   SettingsPage,
 } from "@siiway/ui-react";
@@ -15,6 +14,7 @@ import { useDraft } from "../../hooks/useDraft";
 import { isPersonalSpace } from "../../hooks/useSpaces";
 import { TimezoneSelector } from "../dialogs/TimezoneSelector";
 import type { TeamSettings } from "../../types";
+import { SettingsSaveFooter } from "./SettingsSaveFooter";
 
 export function BrandingSection({ spaceId }: { spaceId: string }) {
   const { t } = useI18n();
@@ -132,7 +132,7 @@ export function BrandingSection({ spaceId }: { spaceId: string }) {
           )}
         </div>
 
-        <SaveFooter
+        <SettingsSaveFooter
           dirty={dirty}
           saving={save.isPending}
           onDiscard={reset}
