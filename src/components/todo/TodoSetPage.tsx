@@ -147,6 +147,7 @@ function TodoList() {
   const [transferOpen, setTransferOpen] = useState(false);
   const [createSetOpen, setCreateSetOpen] = useState(false);
   const [collapsed, setCompletedCollapsed] = useState<boolean>();
+  const [incompleteCollapsed, setIncompleteCollapsed] = useState(false);
   const completedCollapsed = collapsed ?? settings.collapse_completed ?? false;
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
@@ -174,12 +175,13 @@ function TodoList() {
     };
     const roots = tree.get(null) ?? [];
     if (splitCompleted) {
-      roots.filter((item) => !item.completed).forEach(walk);
+      if (!incompleteCollapsed)
+        roots.filter((item) => !item.completed).forEach(walk);
       if (!completedCollapsed)
         roots.filter((item) => item.completed).forEach(walk);
     } else roots.forEach(walk);
     return list;
-  }, [tree, expanded, splitCompleted, completedCollapsed]);
+  }, [tree, expanded, splitCompleted, incompleteCollapsed, completedCollapsed]);
 
   const [focusedId, setFocusedId] = useFocusedRow(rows);
   useEffect(() => {
@@ -554,14 +556,16 @@ function TodoList() {
     }
   };
 
-  const canExpand = tree.size > 1 || (splitCompleted && completed.length > 0);
+  const canExpand = tree.size > 1 || splitCompleted;
   const expandAll = () => {
     setExpanded(new Set([...tree.keys()].filter((id) => id !== null)));
     setCompletedCollapsed(false);
+    setIncompleteCollapsed(false);
   };
   const collapseAll = () => {
     setExpanded(new Set());
     setCompletedCollapsed(true);
+    setIncompleteCollapsed(true);
   };
   const renderRows = (list: Todo[], depth: number): React.ReactNode =>
     list.map((todo) => {
@@ -687,6 +691,32 @@ function TodoList() {
         </div>
       );
     });
+
+  const renderSection = (
+    label: string,
+    items: Todo[],
+    isCollapsed: boolean,
+    onToggle: () => void,
+  ) => (
+    <>
+      <div className="glint-section-head">
+        <Button
+          appearance="transparent"
+          size="small"
+          icon={isCollapsed ? <ChevronRightRegular /> : <ChevronDownRegular />}
+          aria-expanded={!isCollapsed}
+          onClick={onToggle}
+        >
+          {tf(label, { count: items.length })}
+        </Button>
+      </div>
+      {!isCollapsed && (
+        <div role="list" className="glint-todos">
+          {renderRows(items, 0)}
+        </div>
+      )}
+    </>
+  );
 
   if (setsLoading) {
     return (
@@ -837,6 +867,7 @@ function TodoList() {
           onCancel={() => setInsertTarget(null)}
           onCreated={(todo) => {
             setInsertTarget(null);
+            if (splitCompleted) setIncompleteCollapsed(false);
             if (settings.focus_after_create !== false)
               quickInput.current?.focus();
             else
@@ -862,33 +893,17 @@ function TodoList() {
         </div>
       ) : splitCompleted ? (
         <div className="glint-todos-block">
-          <div className="glint-section-head">
-            {tf(t.incompleteSection, { count: incomplete.length })}
-          </div>
-          <div role="list" className="glint-todos">
-            {renderRows(incomplete, 0)}
-          </div>
-          <div className="glint-section-head">
-            <Button
-              appearance="transparent"
-              size="small"
-              icon={
-                completedCollapsed ? (
-                  <ChevronRightRegular />
-                ) : (
-                  <ChevronDownRegular />
-                )
-              }
-              aria-expanded={!completedCollapsed}
-              onClick={() => setCompletedCollapsed(!completedCollapsed)}
-            >
-              {tf(t.completedSection, { count: completed.length })}
-            </Button>
-          </div>
-          {!completedCollapsed && (
-            <div role="list" className="glint-todos">
-              {renderRows(completed, 0)}
-            </div>
+          {renderSection(
+            t.incompleteSection,
+            incomplete,
+            incompleteCollapsed,
+            () => setIncompleteCollapsed(!incompleteCollapsed),
+          )}
+          {renderSection(
+            t.completedSection,
+            completed,
+            completedCollapsed,
+            () => setCompletedCollapsed(!completedCollapsed),
           )}
         </div>
       ) : (

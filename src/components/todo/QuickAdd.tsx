@@ -16,6 +16,8 @@ import { useI18n } from "../../i18n";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 import { api } from "../../lib/client";
+import { ApiError } from "../../lib/http";
+import { useNotify } from "../../lib/toast";
 import { queryKeys } from "../../lib/queryKeys";
 import { useTeamMembers } from "../dialogs/AssigneePicker";
 import {
@@ -50,6 +52,7 @@ export function QuickAdd({
   onCreated: (todo: Todo) => void;
 }) {
   const { t } = useI18n();
+  const notify = useNotify();
   const { spaceId = "", setId = "" } = useParams<{
     spaceId: string;
     setId: string;
@@ -102,6 +105,13 @@ export function QuickAdd({
       }
       return created.todo;
     },
+    onError: (error) => {
+      const duplicate =
+        error instanceof ApiError &&
+        (error.code === "duplicate_title" ||
+          error.code === "Todo item title already exists among sibling todos");
+      notify.error(duplicate ? t.duplicateSibling : t.saveFailed);
+    },
     onSuccess: (todo) => {
       setValue("");
       setCaret(0);
@@ -126,7 +136,7 @@ export function QuickAdd({
 
   const submit = useCallback(() => {
     const parsed = parseQuickAdd(value);
-    if (!parsed.title) return;
+    if (!parsed.title || create.isPending) return;
     create.mutate(value);
   }, [value, create]);
 

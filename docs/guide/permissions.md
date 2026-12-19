@@ -31,36 +31,36 @@ The first matching rule wins. Per-set overrides give you surgical control: tight
 
 ## Resolution Order
 
-| Priority | Source | Scope |
-| -------- | ------ | ----- |
-| 1 (highest) | Hardcoded | Owner / Co-owner: always allowed |
-| 2 | Per-set override (D1) | Only for the specific set being accessed |
-| 3 | Global override (D1) | All sets, unless overridden at per-set level |
-| 4 (lowest) | Built-in defaults | Fallback if no overrides are stored |
+| Priority    | Source                | Scope                                        |
+| ----------- | --------------------- | -------------------------------------------- |
+| 1 (highest) | Hardcoded             | Owner / Co-owner: always allowed             |
+| 2           | Per-set override (D1) | Only for the specific set being accessed     |
+| 3           | Global override (D1)  | All sets, unless overridden at per-set level |
+| 4 (lowest)  | Built-in defaults     | Fallback if no overrides are stored          |
 
 ---
 
 ## Permission Keys
 
-| Key | Default: Admin | Default: Member | Description |
-| --- | :---: | :---: | --- |
-| `manage_settings` | No | No | Edit site name, logo, branding, and app config |
-| `manage_permissions` | No | No | Edit permission rules (owner-only to grant) |
-| `manage_sets` | Yes | No | Create, rename, delete, and reorder todo sets |
-| `manage_set_links` | Yes | No | Create and manage public share links for sets |
-| `create_todos` | Yes | Yes | Create new todos |
-| `edit_own_todos` | Yes | Yes | Edit todos the user created |
-| `edit_any_todo` | Yes | No | Edit todos created by others |
-| `delete_own_todos` | Yes | Yes | Delete todos the user created |
-| `delete_any_todo` | Yes | No | Delete todos created by others |
-| `complete_any_todo` | Yes | No | Toggle completion on others' todos |
-| `add_subtodos` | Yes | Yes | Create nested sub-todos |
-| `assign_todos` | Yes | Yes | Assign or unassign a todo to/from team members (or yourself) |
-| `reorder_todos` | Yes | No | Drag to reorder todos |
-| `comment` | Yes | Yes | Add comments to todos |
-| `delete_own_comments` | Yes | Yes | Delete comments the user posted |
-| `delete_any_comment` | Yes | No | Delete comments posted by others |
-| `view_todos` | Yes | Yes | View todos in a set |
+| Key                   | Default: Admin | Default: Member | Description                                                  |
+| --------------------- | :------------: | :-------------: | ------------------------------------------------------------ |
+| `manage_settings`     |       No       |       No        | Edit site name, logo, branding, and app config               |
+| `manage_permissions`  |       No       |       No        | Edit permission rules (owner-only to grant)                  |
+| `manage_sets`         |      Yes       |       No        | Create, rename, delete, and reorder todo sets                |
+| `manage_set_links`    |      Yes       |       No        | Create and manage public share links for sets                |
+| `create_todos`        |      Yes       |       Yes       | Create new todos                                             |
+| `edit_own_todos`      |      Yes       |       Yes       | Edit todos the user created                                  |
+| `edit_any_todo`       |      Yes       |       No        | Edit todos created by others                                 |
+| `delete_own_todos`    |      Yes       |       Yes       | Delete todos the user created                                |
+| `delete_any_todo`     |      Yes       |       No        | Delete todos created by others                               |
+| `complete_any_todo`   |      Yes       |       No        | Toggle completion on others' todos                           |
+| `add_subtodos`        |      Yes       |       Yes       | Create nested sub-todos                                      |
+| `assign_todos`        |      Yes       |       Yes       | Assign or unassign a todo to/from team members (or yourself) |
+| `reorder_todos`       |      Yes       |       No        | Drag to reorder todos                                        |
+| `comment`             |      Yes       |       Yes       | Add comments to todos                                        |
+| `delete_own_comments` |      Yes       |       Yes       | Delete comments the user posted                              |
+| `delete_any_comment`  |      Yes       |       No        | Delete comments posted by others                             |
+| `view_todos`          |      Yes       |       Yes       | View todos in a set                                          |
 
 ---
 
@@ -70,10 +70,10 @@ The first matching rule wins. Per-set overrides give you surgical control: tight
 2. Select a **scope** from the dropdown:
    - **Global** — changes apply to all sets (unless a set has its own override)
    - **Specific set** — changes apply only to that set
-3. Toggle switches for each permission per role (Admin / Member).
-4. Click **Save Permissions**.
+3. Toggle switches for each permission per role (Admin / Member). Each permission's description is always shown.
+4. Click **Save Permissions** (disabled while there are no changes).
 
-Use **Reset to Defaults** to remove all custom overrides for the selected scope, reverting to built-in defaults (or, for per-set, back to global).
+Use **Reset to Defaults** (disabled when the scope is already at its defaults) to remove all custom overrides for the selected scope, reverting to built-in defaults (or, for per-set, back to global).
 
 ---
 
@@ -83,10 +83,10 @@ Use **Reset to Defaults** to remove all custom overrides for the selected scope,
 
 You have a set called "HR Only" that members should not see, but globally `view_todos` is allowed for members:
 
-| Scope | Role | `view_todos` |
-| ----- | ---- | :---: |
-| Global | Member | ✓ |
-| "HR Only" set | Member | ✗ |
+| Scope         | Role   | `view_todos` |
+| ------------- | ------ | :----------: |
+| Global        | Member |      ✓       |
+| "HR Only" set | Member |      ✗       |
 
 Members can see all other sets but will receive an "Unauthorized" message when navigating to "HR Only", and will be redirected to the home page.
 
@@ -94,10 +94,10 @@ Members can see all other sets but will receive an "Unauthorized" message when n
 
 You want members to be able to reorder todos in a specific "Backlog" set, but not elsewhere:
 
-| Scope | Role | `reorder_todos` |
-| ----- | ---- | :---: |
-| Global | Member | ✗ |
-| "Backlog" set | Member | ✓ |
+| Scope         | Role   | `reorder_todos` |
+| ------------- | ------ | :-------------: |
+| Global        | Member |        ✗        |
+| "Backlog" set | Member |        ✓        |
 
 Members can drag-reorder in "Backlog" but nowhere else.
 

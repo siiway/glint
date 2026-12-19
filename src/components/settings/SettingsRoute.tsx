@@ -99,7 +99,7 @@ export function SettingsRoute() {
         {active === "branding" && canManage ? (
           <BrandingSection spaceId={spaceId} />
         ) : active === "permissions" && canManagePermissions ? (
-          <PermissionsSection spaceId={spaceId} />
+          <PermissionsSection key={spaceId} spaceId={spaceId} />
         ) : active === "sharelinks" ? (
           <ShareLinksSection spaceId={spaceId} />
         ) : active === "appconfig" && canManageAppConfig ? (

@@ -10,6 +10,8 @@ Type in the input field at the top of the todo list and press **Enter** or click
 
 To create a sub-todo, see [Sub-Todos](#sub-todos) below.
 
+A todo cannot share its title with a sibling at the same level: Glint shows a duplicate-title warning and keeps what you typed in the input so you can change it.
+
 ---
 
 ## Sub-Todos
@@ -39,7 +41,7 @@ Click the checkbox to toggle completion. Completed todos display with a striketh
 - You can always toggle your **own** todos.
 - Toggling **others'** todos requires the `complete_any_todo` permission.
 
-If the set has **Split Completed Todos** enabled, completed todos move to a collapsible "Completed" section at the bottom of the list. Both the Incomplete and Completed sections stay visible even when their count is 0. The **Collapse completed** preference (off by default) starts these sections collapsed.
+If the set has **Split Completed Todos** enabled, completed todos move to a collapsible "Completed" section at the bottom of the list, and the Incomplete and Completed sections can each be collapsed independently. Both stay visible even when their count is 0. The **Collapse completed** preference (off by default) starts the completed section collapsed.
 
 ---
 

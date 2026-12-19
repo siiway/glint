@@ -1048,8 +1048,9 @@ body {
   color: var(--colorNeutralForeground1);
 }
 
-.glint-perm code {
-  font-size: 11px;
+.glint-perm .glint-muted {
+  font-size: 12px;
+  white-space: normal;
 }
 
 .glint-failures {
