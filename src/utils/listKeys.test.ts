@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_KEY_STATE,
   SEQUENCE_WINDOW_MS,
+  isHelpShortcut,
   isTypingTarget,
   rangeIds,
   resolveListKey,
@@ -131,7 +132,6 @@ describe("resolveListKey", () => {
   it("set and global navigation keys work without focus", () => {
     expect(press("h").action).toEqual({ type: "prevSet" });
     expect(press("l").action).toEqual({ type: "nextSet" });
-    expect(press("?").action).toEqual({ type: "help" });
     expect(press("Escape").action).toEqual({ type: "escape" });
   });
 
@@ -153,6 +153,71 @@ describe("isTypingTarget", () => {
     expect(isTypingTarget(editable)).toBe(true);
     expect(isTypingTarget(document.createElement("div"))).toBe(false);
     expect(isTypingTarget(null)).toBe(false);
+  });
+});
+
+describe("isHelpShortcut", () => {
+  it.each(["?", "？"])("accepts %s with or without Shift", (key) => {
+    expect(isHelpShortcut(new KeyboardEvent("keydown", { key }))).toBe(true);
+    expect(
+      isHelpShortcut(new KeyboardEvent("keydown", { key, shiftKey: true })),
+    ).toBe(true);
+  });
+
+  it.each(["/", "h", "F1", "Escape"])("ignores %s", (key) => {
+    expect(isHelpShortcut(new KeyboardEvent("keydown", { key }))).toBe(false);
+  });
+
+  it.each([
+    { ctrlKey: true },
+    { metaKey: true },
+    { altKey: true },
+    { isComposing: true },
+    { repeat: true },
+  ])("ignores modified, composing or repeated keys: %j", (options) => {
+    const event = new KeyboardEvent("keydown", { key: "?", ...options });
+    expect(isHelpShortcut(event)).toBe(false);
+  });
+
+  it("ignores an already prevented key", () => {
+    const event = new KeyboardEvent("keydown", {
+      key: "?",
+      cancelable: true,
+    });
+    event.preventDefault();
+    expect(isHelpShortcut(event)).toBe(false);
+  });
+
+  it.each(["input", "textarea", "select"])(
+    "leaves question marks in %s fields untouched",
+    (tag) => {
+      const target = document.createElement(tag);
+      const event = new KeyboardEvent("keydown", { key: "?" });
+      target.dispatchEvent(event);
+      expect(isHelpShortcut(event)).toBe(false);
+      expect(event.defaultPrevented).toBe(false);
+    },
+  );
+
+  it("leaves nested contenteditable targets untouched", () => {
+    const editable = document.createElement("div");
+    editable.setAttribute("contenteditable", "true");
+    const child = document.createElement("span");
+    editable.append(child);
+    const event = new KeyboardEvent("keydown", { key: "？" });
+    child.dispatchEvent(event);
+    expect(isHelpShortcut(event)).toBe(false);
+  });
+
+  it("accepts question marks on non-editable controls without consuming them", () => {
+    const button = document.createElement("button");
+    const event = new KeyboardEvent("keydown", {
+      key: "?",
+      cancelable: true,
+    });
+    button.dispatchEvent(event);
+    expect(isHelpShortcut(event)).toBe(true);
+    expect(event.defaultPrevented).toBe(false);
   });
 });
 

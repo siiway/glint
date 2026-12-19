@@ -40,25 +40,25 @@ search todos. Use `↑` `↓` to select and `Enter` to open.
 
 ## Keyboard
 
-| Key           | Action                    |
-| ------------- | ------------------------- |
-| `j` / `↑`     | Previous todo             |
-| `k` / `↓`     | Next todo                 |
-| `g` `g` / `G` | First / last todo         |
-| `←` / `→`     | Collapse / expand         |
-| `x`           | Toggle completion         |
-| `e`           | Rename                    |
-| `o`           | New todo below            |
-| `Enter`       | New sub-todo              |
-| `a`           | Assign                    |
-| `c`           | Comments                  |
-| `m`           | Move to another list      |
-| `d` `d`       | Delete (confirms first)   |
-| `Space`       | Select                    |
-| `h` / `l`     | Previous / next list      |
-| `Ctrl+K` / `⌘K` | Search lists and actions |
-| `?`           | Shortcut sheet            |
-| `Esc`         | Clear selection and focus |
+| Key             | Action                    |
+| --------------- | ------------------------- |
+| `j` / `↑`       | Previous todo             |
+| `k` / `↓`       | Next todo                 |
+| `g` `g` / `G`   | First / last todo         |
+| `←` / `→`       | Collapse / expand         |
+| `x`             | Toggle completion         |
+| `e`             | Rename                    |
+| `o`             | New todo below            |
+| `Enter`         | New sub-todo              |
+| `a`             | Assign                    |
+| `c`             | Comments                  |
+| `m`             | Move to another list      |
+| `d` `d`         | Delete (confirms first)   |
+| `Space`         | Select                    |
+| `h` / `l`       | Previous / next list      |
+| `Ctrl+K` / `⌘K` | Search lists and actions  |
+| `?`             | Shortcut sheet            |
+| `Esc`           | Clear selection and focus |
 
 Single-key bindings can be turned off in **Settings → Preferences**; `Ctrl+K`
 and `?` keep working. Inside a text field the list keys never fire, and
@@ -68,7 +68,7 @@ and `?` keep working. Inside a text field the list keys never fire, and
 
 ## Lists
 
-Hover a todo for its quick actions, or focus it and press the equivalent key.
+List counts, assignees and comment counts sit at the right edge. Hover over the row to slide them left and reveal its actions. On touchscreens, tap the three dots to open the menu.
 The set of quick actions is yours: **Settings → Quick actions** chooses which
 ones show, per person and per workspace, with the site's defaults as the last
 fallback.
@@ -94,6 +94,10 @@ live sync off entirely and use the refresh button.
 ---
 
 ## Settings
+
+Personal workspaces omit team IDs, member list creation rules and permission settings. The workspace switcher uses your profile picture for your personal workspace and each team's avatar for its workspace.
+
+When completion sounds are enabled, Glint preloads the audio after the page loads. Completing several todos in one batch plays it once.
 
 Settings has its own section list on the left, each section its own URL:
 

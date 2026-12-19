@@ -252,6 +252,7 @@ export function SetTree({
               className={[
                 "glint-set",
                 active && "is-active",
+                open && "is-menu-open",
                 dragIndex === index && "is-dragging",
                 hint && "is-drop-target",
               ]
@@ -362,26 +363,32 @@ export function SetTree({
                 <span className="glint-set-name">{set.name}</span>
               )}
 
-              {pending > 0 && renamingId !== set.id && (
-                <span className="glint-set-count">{pending}</span>
-              )}
+              <div className="glint-set-trailing">
+                {pending > 0 && renamingId !== set.id && (
+                  <span className="glint-set-count">{pending}</span>
+                )}
 
-              <Button
-                appearance="transparent"
-                size="small"
-                className="glint-set-more"
-                icon={<MoreHorizontalRegular />}
-                aria-label={set.name}
-                aria-haspopup="menu"
-                aria-expanded={open}
-                aria-controls={open ? menuId : undefined}
-                disabled={renamingId === set.id}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  const origin = event.currentTarget;
-                  setMenuAnchor({ row: set, origin, target: origin });
-                }}
-              />
+                <div className="glint-set-controls">
+                  <div className="glint-set-controls-inner">
+                    <Button
+                      appearance="transparent"
+                      size="small"
+                      className="glint-set-more"
+                      icon={<MoreHorizontalRegular />}
+                      aria-label={set.name}
+                      aria-haspopup="menu"
+                      aria-expanded={open}
+                      aria-controls={open ? menuId : undefined}
+                      disabled={renamingId === set.id}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        const origin = event.currentTarget;
+                        setMenuAnchor({ row: set, origin, target: origin });
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
 
               {hint && (
                 <span className="glint-set-drop" aria-hidden>

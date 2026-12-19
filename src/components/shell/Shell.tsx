@@ -4,7 +4,6 @@ import {
   useEffect,
   useMemo,
   useState,
-  type ReactElement,
   type ReactNode,
 } from "react";
 import {
@@ -19,8 +18,6 @@ import {
   ChevronUpDownRegular,
   KeyboardRegular,
   NavigationRegular,
-  PeopleTeamRegular,
-  PersonRegular,
   SearchRegular,
   SettingsRegular,
   SignOutRegular,
@@ -46,6 +43,8 @@ import { queryKeys } from "../../lib/queryKeys";
 import { setAccentColor } from "../../lib/accent";
 import { useI18n, type Locale } from "../../i18n";
 import { useSpaces } from "../../hooks/useSpaces";
+import { useCompletionSound } from "../../hooks/useCompletionSound";
+import { isHelpShortcut } from "../../utils/listKeys";
 import { useSets } from "../../hooks/useSets";
 import { KeyboardHelp } from "../todo/KeyboardHelp";
 import { SetTree } from "./SetTree";
@@ -73,8 +72,7 @@ type ShellValue = {
   openDrawer: () => void;
   openPalette: () => void;
   openSet: (setId: string) => void;
-  /** The shortcut sheet lives in the sidebar, so a page's `?` key can ask the
-   *  shell to open it rather than mounting a second copy. */
+  playCompletionSound: () => void;
   openHelp: () => void;
 };
 
@@ -131,6 +129,22 @@ export function Shell({ children }: { children: ReactNode }) {
   const [width, setWidth] = useState(readWidth);
   const [paletteOpen, setPaletteOpen] = useState(false);
   useSearchShortcut(setPaletteOpen, { slash: true });
+  const playCompletionSound = useCompletionSound();
+  useEffect(() => {
+    function showHelp(event: KeyboardEvent) {
+      if (
+        !isHelpShortcut(event) ||
+        document.querySelector(
+          '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]',
+        )
+      )
+        return;
+      event.preventDefault();
+      setHelpOpen(true);
+    }
+    window.addEventListener("keydown", showHelp);
+    return () => window.removeEventListener("keydown", showHelp);
+  }, []);
 
   const currentSpace = spaces.find((space) => space.id === spaceId) ?? null;
   const siteName = teamSettings?.settings.site_name?.trim() || "Glint";
@@ -161,7 +175,7 @@ export function Shell({ children }: { children: ReactNode }) {
       : currentSpace.role
     : "";
 
-  const spaceButton = (space: (typeof spaces)[number], icon: ReactElement) => (
+  const spaceButton = (space: (typeof spaces)[number]) => (
     <MenuPanelButton
       key={space.id}
       icon={space.id === spaceId ? <CheckmarkRegular /> : undefined}
@@ -171,7 +185,12 @@ export function Shell({ children }: { children: ReactNode }) {
       }}
     >
       <span className="glint-row">
-        {icon}
+        <Avatar
+          name={space.name}
+          image={space.avatarUrl ? { src: space.avatarUrl } : undefined}
+          size={24}
+          shape="square"
+        />
         {space.name}
       </span>
     </MenuPanelButton>
@@ -220,16 +239,14 @@ export function Shell({ children }: { children: ReactNode }) {
             {personal.length > 0 && (
               <>
                 <p className="glint-menu-label">{t.selectSpacePersonal}</p>
-                {personal.map((space) => spaceButton(space, <PersonRegular />))}
+                {personal.map(spaceButton)}
               </>
             )}
             {teams.length > 0 && (
               <>
                 <MenuPanelDivider />
                 <p className="glint-menu-label">{t.teamSpaces}</p>
-                {teams.map((space) =>
-                  spaceButton(space, <PeopleTeamRegular />),
-                )}
+                {teams.map(spaceButton)}
               </>
             )}
           </MenuPanel>
@@ -333,8 +350,6 @@ export function Shell({ children }: { children: ReactNode }) {
           </MenuPanel>
         </Popover>
       </div>
-
-      <KeyboardHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
   );
 
@@ -369,6 +384,7 @@ export function Shell({ children }: { children: ReactNode }) {
     },
     openSet,
     openHelp: () => setHelpOpen(true),
+    playCompletionSound,
   };
 
   return (
@@ -401,6 +417,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         {paletteOpen && <CommandPalette open onOpenChange={setPaletteOpen} />}
       </AppShell>
+      <KeyboardHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
     </ShellContext>
   );
 }

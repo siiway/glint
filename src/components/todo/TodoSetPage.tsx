@@ -77,7 +77,8 @@ export function TodoSetPage() {
     setId,
   );
   const { data: permissionsData } = usePermissions(spaceId, setId);
-  const mutations = useTodoMutations(spaceId, setId, user);
+  const { playCompletionSound } = useShell();
+  const mutations = useTodoMutations(spaceId, setId, user, playCompletionSound);
 
   const sets = useMemo(() => setsData?.sets ?? [], [setsData]);
   const currentSet = sets.find((set) => set.id === setId) ?? null;
@@ -125,7 +126,6 @@ export function TodoSetPage() {
   const [commentTodoId, setCommentTodoId] = useState<string | null>(null);
   const [moveTodoId, setMoveTodoId] = useState<string | null>(null);
   const [assignTodoId, setAssignTodoId] = useState<string | null>(null);
-  const { openHelp } = useShell();
   const [transferMode, setTransferMode] = useState<"import" | "export">(
     "import",
   );
@@ -409,12 +409,6 @@ export function TodoSetPage() {
         return;
       }
 
-      if (event.key === "?") {
-        consumePending();
-        event.preventDefault();
-        openHelp();
-        return;
-      }
       if (!keyboardEnabled) return;
       const current = latest.current;
       const result = resolveListKey({
@@ -502,9 +496,6 @@ export function TodoSetPage() {
             );
           break;
         }
-        case "help":
-          openHelp();
-          break;
         case "escape":
           setSelected(new Set());
           setFocusedId(null);

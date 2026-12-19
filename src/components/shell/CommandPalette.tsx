@@ -2,8 +2,6 @@ import { useState } from "react";
 import {
   FolderRegular,
   KeyboardRegular,
-  PeopleTeamRegular,
-  PersonRegular,
   SettingsRegular,
 } from "@fluentui/react-icons";
 import {
@@ -11,6 +9,7 @@ import {
   type CommandItem,
 } from "@siiway/ui-react";
 import { useParams, useNavigate } from "react-router-dom";
+import { Avatar } from "@fluentui/react-components";
 import { useSets } from "../../hooks/useSets";
 import { useSpaces } from "../../hooks/useSpaces";
 import { useI18n } from "../../i18n";
@@ -63,8 +62,14 @@ export function CommandPalette({
     push({
       id: `space:${space.id}`,
       title: space.name,
-      icon:
-        space.kind === "personal" ? <PersonRegular /> : <PeopleTeamRegular />,
+      icon: (
+        <Avatar
+          name={space.name}
+          image={space.avatarUrl ? { src: space.avatarUrl } : undefined}
+          size={24}
+          shape="square"
+        />
+      ),
       subtitle: t.selectSpaceTitle,
       data: { kind: "space" },
     });

@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "../../i18n";
 import { api } from "../../lib/client";
 import { queryKeys } from "../../lib/queryKeys";
+import { isPersonalSpace } from "../../hooks/useSpaces";
 
 import { PreferencesSection } from "./PreferencesSection";
 import { ActionBarSection } from "./ActionBarSection";
@@ -28,16 +29,17 @@ export function SettingsRoute() {
     section: string;
   }>();
 
+  const isPersonal = isPersonalSpace(spaceId);
   const { data: permissions } = useQuery({
     queryKey: queryKeys.permissions(spaceId),
     queryFn: () => api.permissions(spaceId),
-    enabled: !!spaceId,
+    enabled: !!spaceId && !isPersonal,
     staleTime: 60_000,
   });
 
-  const isPersonal = spaceId.startsWith("personal:");
   const role = permissions?.role ?? "member";
   const canManage = isPersonal || role === "owner" || role === "co-owner";
+  const canManagePermissions = !isPersonal && canManage;
   const canManageAppConfig = !isPersonal && role === "owner";
 
   const active = (section ?? "preferences") as SettingsSectionId;
@@ -66,6 +68,8 @@ export function SettingsRoute() {
         to: `/space/${encodeURIComponent(spaceId)}/settings/branding`,
         end: true,
       });
+    }
+    if (canManagePermissions) {
       items.push({
         label: t.settingsNavPermissions,
         to: `/space/${encodeURIComponent(spaceId)}/settings/permissions`,
@@ -80,7 +84,7 @@ export function SettingsRoute() {
       });
     }
     return [{ items }];
-  }, [spaceId, t, canManage, canManageAppConfig]);
+  }, [spaceId, t, canManage, canManagePermissions, canManageAppConfig]);
 
   return (
     <div className="glint-settings">
@@ -94,7 +98,7 @@ export function SettingsRoute() {
       <div className="glint-settings-body">
         {active === "branding" && canManage ? (
           <BrandingSection spaceId={spaceId} />
-        ) : active === "permissions" && canManage ? (
+        ) : active === "permissions" && canManagePermissions ? (
           <PermissionsSection spaceId={spaceId} />
         ) : active === "sharelinks" ? (
           <ShareLinksSection spaceId={spaceId} />

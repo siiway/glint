@@ -23,7 +23,6 @@ export type KeyAction =
   | { type: "select" }
   | { type: "nextSet" }
   | { type: "prevSet" }
-  | { type: "help" }
   | { type: "escape" };
 
 export type KeyResult = {
@@ -123,8 +122,6 @@ export function resolveListKey(ctx: KeyContext): KeyResult {
       return hasFocus ? act({ type: "select" }) : { handled: false, state };
     case "Escape":
       return act({ type: "escape" });
-    case "?":
-      return act({ type: "help" });
     default:
       return { handled: false, state: EMPTY_KEY_STATE };
   }
@@ -137,6 +134,19 @@ export function isTypingTarget(target: EventTarget | null): boolean {
   const tag = target.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
   return !!target.closest("[contenteditable='true']");
+}
+
+export function isHelpShortcut(event: KeyboardEvent) {
+  return (
+    (event.key === "?" || event.key === "？") &&
+    !event.defaultPrevented &&
+    !event.isComposing &&
+    !event.repeat &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    !isTypingTarget(event.target)
+  );
 }
 
 /** The id the arrow keys land on for a Shift+click range. */

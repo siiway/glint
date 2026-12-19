@@ -16,8 +16,10 @@ import { useAuth } from "../../lib/auth";
 
 import { useNotify } from "../../lib/toast";
 import { usePermissions } from "../../hooks/usePermissions";
+import { useShell } from "../shell/Shell";
 
 export function AssignedPage() {
+  const { playCompletionSound } = useShell();
   const { t, tf } = useI18n();
   const notify = useNotify();
   const navigate = useNavigate();
@@ -55,6 +57,7 @@ export function AssignedPage() {
   const total = groups.reduce((sum, group) => sum + group.todos.length, 0);
 
   const complete = useMutation({
+    onSuccess: playCompletionSound,
     mutationFn: (body: { todoId: string; setId: string }) =>
       api.patchTodo(spaceId, body.todoId, { completed: true }),
     onMutate: async ({ todoId, setId }) => {

@@ -66,7 +66,8 @@ export function useTodos(
 export function useTodoMutations(
   teamId: string,
   setId: string,
-  user?: User | null,
+  user: User | null | undefined,
+  playCompletionSound: () => void,
 ) {
   const queryClient = useQueryClient();
   const key = useMemo(() => queryKeys.todos(teamId, setId), [teamId, setId]);
@@ -120,6 +121,9 @@ export function useTodoMutations(
         ),
       }));
       return { previous };
+    },
+    onSuccess: (_, todo) => {
+      if (!todo.completed) playCompletionSound();
     },
     onError: (_error, _todo, context) => restore(context?.previous),
     onSettled: () => void invalidate(),
@@ -280,7 +284,10 @@ export function useTodoMutations(
       const previous = await snapshot();
       const ids = new Set(body.ids);
       const leaving = new Set<string>();
-      if (body.action === "delete" || body.targetSetId !== setId) {
+      if (
+        body.action === "delete" ||
+        (body.action === "move" && body.targetSetId !== setId)
+      ) {
         for (const id of body.ids) {
           for (const child of subtreeIds(previous?.todos ?? [], id)) {
             leaving.add(child);
@@ -306,6 +313,17 @@ export function useTodoMutations(
         return list;
       });
       return { previous };
+    },
+    onSuccess: ({ updated, failed }, body, context) => {
+      if (body.action !== "complete" || !updated) return;
+      const ids = new Set(body.ids);
+      for (const { id } of failed) ids.delete(id);
+      if (
+        context?.previous?.todos.some(
+          (todo) => ids.has(todo.id) && !todo.completed,
+        )
+      )
+        playCompletionSound();
     },
     onError: (_error, _body, context) => restore(context?.previous),
     onSettled: () => void invalidate(),

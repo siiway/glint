@@ -12,6 +12,7 @@ import { api } from "../../lib/client";
 import { queryKeys } from "../../lib/queryKeys";
 import { useNotify } from "../../lib/toast";
 import { useDraft } from "../../hooks/useDraft";
+import { isPersonalSpace } from "../../hooks/useSpaces";
 import { TimezoneSelector } from "../dialogs/TimezoneSelector";
 import type { TeamSettings } from "../../types";
 
@@ -19,6 +20,7 @@ export function BrandingSection({ spaceId }: { spaceId: string }) {
   const { t } = useI18n();
   const notify = useNotify();
   const queryClient = useQueryClient();
+  const isPersonal = isPersonalSpace(spaceId);
   const { data, isLoading } = useQuery({
     queryKey: queryKeys.teamSettings(spaceId),
     queryFn: () => api.teamSettings(spaceId),
@@ -109,18 +111,25 @@ export function BrandingSection({ spaceId }: { spaceId: string }) {
             />
           </Field>
 
-          <Field label={t.settingsTeamId}>
-            <Input value={spaceId} readOnly />
-          </Field>
+          {!isPersonal && (
+            <>
+              <Field label={t.settingsTeamId}>
+                <Input value={spaceId} readOnly />
+              </Field>
 
-          <Switch
-            label={t.allowMemberCreateSets}
-            checked={draft.allow_member_create_sets}
-            onChange={(_, value) =>
-              setDraft({ ...draft, allow_member_create_sets: value.checked })
-            }
-          />
-          <p className="glint-hint">{t.allowMemberCreateSetsHint}</p>
+              <Switch
+                label={t.allowMemberCreateSets}
+                checked={draft.allow_member_create_sets}
+                onChange={(_, value) =>
+                  setDraft({
+                    ...draft,
+                    allow_member_create_sets: value.checked,
+                  })
+                }
+              />
+              <p className="glint-hint">{t.allowMemberCreateSetsHint}</p>
+            </>
+          )}
         </div>
 
         <SaveFooter
@@ -128,7 +137,9 @@ export function BrandingSection({ spaceId }: { spaceId: string }) {
           saving={save.isPending}
           onDiscard={reset}
           onSave={() => {
-            if (draft) void save.mutateAsync(draft);
+            const patch: Partial<TeamSettings> = { ...draft };
+            if (isPersonal) delete patch.allow_member_create_sets;
+            save.mutate(patch);
           }}
         />
       </SettingsCard>

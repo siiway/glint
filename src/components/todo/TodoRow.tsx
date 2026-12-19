@@ -1,4 +1,4 @@
-import { useCallback, useState, type MouseEvent } from "react";
+import { useCallback, type MouseEvent } from "react";
 import {
   Avatar,
   Button,
@@ -87,11 +87,9 @@ function fromControl(event: MouseEvent): boolean {
 
 export function TodoRow(props: TodoRowProps) {
   const { t } = useI18n();
-  const [hovered, setHovered] = useState(false);
 
   const { todo, permissions, menu } = props;
   const anchor = menu.active?.row === todo.id ? menu.active : null;
-  const showActions = (hovered || props.focused) && !props.editing;
 
   const className = [
     "glint-todo",
@@ -100,6 +98,7 @@ export function TodoRow(props: TodoRowProps) {
     todo.completed && "is-completed",
     props.dragging && "is-dragging",
     props.dropHalf && `is-drop-${props.dropHalf}`,
+    anchor && "is-menu-open",
   ]
     .filter(Boolean)
     .join(" ");
@@ -180,8 +179,6 @@ export function TodoRow(props: TodoRowProps) {
         aria-label={todo.title}
         data-todo-id={todo.id}
         data-focused={props.focused ? "true" : undefined}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
         onMouseDown={(event) => {
           if (!fromControl(event)) props.onFocus();
         }}
@@ -266,90 +263,102 @@ export function TodoRow(props: TodoRowProps) {
           ) : (
             <span className="glint-todo-title">{todo.title}</span>
           )}
-
-          {!props.editing && todo.assignees.length > 0 && (
-            <button
-              type="button"
-              className="glint-assignees"
-              data-no-focus
-              aria-label={t.actionAssign}
-              onClick={(event) => {
-                event.stopPropagation();
-                props.onOpenAssignees();
-              }}
-            >
-              {todo.assignees.slice(0, 3).map((assignee) => (
-                <Avatar
-                  key={assignee.userId}
-                  size={20}
-                  className="glint-assignee"
-                  name={assignee.name || assignee.username || undefined}
-                  image={
-                    assignee.avatarUrl ? { src: assignee.avatarUrl } : undefined
-                  }
-                />
-              ))}
-              {todo.assignees.length > 3 && (
-                <span className="glint-assignee-more">
-                  +{todo.assignees.length - 3}
-                </span>
-              )}
-            </button>
-          )}
-
-          {!props.editing && todo.commentCount > 0 && (
-            <button
-              type="button"
-              className="glint-comment-count"
-              data-no-focus
-              aria-label={`${t.actionComments} (${todo.commentCount})`}
-              onClick={(event) => {
-                event.stopPropagation();
-                props.onOpenComments();
-              }}
-            >
-              <CommentRegular />
-              {todo.commentCount}
-            </button>
-          )}
         </div>
 
-        <div
-          className="glint-todo-actions"
-          data-visible={showActions ? "true" : "false"}
-        >
-          {props.actions.map((key) =>
-            allowed(key) ? (
-              <Tooltip key={key} content={labelOf(key)} relationship="label">
+        <div className="glint-todo-trailing">
+          <div className="glint-todo-meta">
+            {!props.editing && todo.assignees.length > 0 && (
+              <button
+                type="button"
+                className="glint-assignees"
+                data-no-focus
+                aria-label={t.actionAssign}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  props.onOpenAssignees();
+                }}
+              >
+                {todo.assignees.slice(0, 3).map((assignee) => (
+                  <Avatar
+                    key={assignee.userId}
+                    size={20}
+                    className="glint-assignee"
+                    name={assignee.name || assignee.username || undefined}
+                    image={
+                      assignee.avatarUrl
+                        ? { src: assignee.avatarUrl }
+                        : undefined
+                    }
+                  />
+                ))}
+                {todo.assignees.length > 3 && (
+                  <span className="glint-assignee-more">
+                    +{todo.assignees.length - 3}
+                  </span>
+                )}
+              </button>
+            )}
+
+            {!props.editing && todo.commentCount > 0 && (
+              <button
+                type="button"
+                className="glint-comment-count"
+                data-no-focus
+                aria-label={`${t.actionComments} (${todo.commentCount})`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  props.onOpenComments();
+                }}
+              >
+                <CommentRegular />
+                {todo.commentCount}
+              </button>
+            )}
+          </div>
+
+          <div className="glint-todo-controls">
+            <div className="glint-todo-controls-inner">
+              <div className="glint-todo-actions">
+                {!props.editing &&
+                  props.actions.map((key) =>
+                    allowed(key) ? (
+                      <Tooltip
+                        key={key}
+                        content={labelOf(key)}
+                        relationship="label"
+                      >
+                        <Button
+                          appearance="transparent"
+                          size="small"
+                          className="glint-icon-button"
+                          icon={iconOf(key)}
+                          data-no-focus
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            props.onAction(key, todo);
+                          }}
+                        />
+                      </Tooltip>
+                    ) : null,
+                  )}
+              </div>
+
+              {available && (
                 <Button
                   appearance="transparent"
                   size="small"
-                  className="glint-icon-button"
-                  icon={iconOf(key)}
-                  data-no-focus
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    props.onAction(key, todo);
-                  }}
+                  className="glint-icon-button glint-todo-more"
+                  icon={<MoreHorizontalRegular />}
+                  aria-label={`${t.actionBarTitle}: ${todo.title}`}
+                  aria-haspopup="menu"
+                  aria-expanded={!!anchor}
+                  aria-controls={anchor ? menu.menuId : undefined}
+                  onClick={invoke}
                 />
-              </Tooltip>
-            ) : null,
-          )}
+              )}
+            </div>
+          </div>
         </div>
-
-        {available && (
-          <Button
-            appearance="transparent"
-            size="small"
-            className="glint-icon-button glint-todo-more"
-            icon={<MoreHorizontalRegular />}
-            aria-label={`${t.actionBarTitle}: ${todo.title}`}
-            aria-haspopup="menu"
-            aria-expanded={!!anchor}
-            aria-controls={anchor ? menu.menuId : undefined}
-            onClick={invoke}
-          />
-        )}
       </div>
       {available && anchor && (
         <Menu

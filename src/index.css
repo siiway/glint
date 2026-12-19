@@ -374,15 +374,42 @@ body {
   text-align: center;
 }
 
-.glint-set-more {
+.glint-set-trailing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   flex-shrink: 0;
-  opacity: 0;
 }
 
-.glint-set:hover .glint-set-more,
-.glint-set.is-active .glint-set-more,
-.glint-set-more:focus-visible {
-  opacity: 1;
+.glint-set-controls {
+  display: grid;
+  grid-template-columns: 0fr;
+  flex-shrink: 0;
+  transition: grid-template-columns 0.15s ease;
+}
+
+.glint-set:hover .glint-set-controls,
+.glint-set.is-menu-open .glint-set-controls,
+.glint-set:has(:focus-visible) .glint-set-controls {
+  grid-template-columns: 1fr;
+}
+
+.glint-set-controls-inner {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  justify-content: flex-end;
+}
+
+.glint-set-more {
+  flex-shrink: 0;
+}
+
+@media (hover: none), (max-width: 600px) {
+  .glint-set-controls {
+    grid-template-columns: 1fr;
+  }
 }
 
 .glint-set-drop {
@@ -527,35 +554,77 @@ body {
   flex: 1;
 }
 
+.glint-todo-trailing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.glint-todo-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.glint-todo-controls {
+  display: grid;
+  grid-template-columns: 0fr;
+  flex-shrink: 0;
+  transition: grid-template-columns 0.15s ease;
+}
+
+.glint-todo.is-menu-open .glint-todo-controls,
+.glint-todo:focus-visible .glint-todo-controls,
+.glint-todo:has(:focus-visible) .glint-todo-controls {
+  grid-template-columns: 1fr;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glint-todo:hover .glint-todo-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+.glint-todo-controls-inner {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  overflow: hidden;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
 .glint-todo-actions {
   display: flex;
   align-items: center;
   gap: 0;
   flex-shrink: 0;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.1s;
+  visibility: hidden;
 }
 
-.glint-todo-actions[data-visible="true"] {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.glint-todo-actions:focus-within {
-  opacity: 1;
-  pointer-events: auto;
+.glint-todo:hover .glint-todo-actions,
+.glint-todo:focus-visible .glint-todo-actions,
+.glint-todo.is-menu-open .glint-todo-actions,
+.glint-todo:focus-within .glint-todo-actions {
+  visibility: visible;
 }
 
 .glint-todo-more {
   flex-shrink: 0;
-  opacity: 0;
+  opacity: 1;
 }
 
-.glint-todo:hover .glint-todo-more,
-.glint-todo.is-focused .glint-todo-more,
-.glint-todo-more:focus-visible {
-  opacity: 1;
+@media (hover: none), (max-width: 600px) {
+  .glint-todo-actions {
+    display: none;
+  }
+  .glint-todo-controls {
+    grid-template-columns: 1fr;
+  }
 }
 
 .glint-icon-button {
@@ -661,12 +730,10 @@ body {
   min-width: 0;
 }
 
-@media (hover: none), (max-width: 600px) {
-  .glint-todo-actions {
-    display: none;
-  }
-  .glint-todo-more {
-    opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  .glint-todo-controls,
+  .glint-set-controls {
+    transition: none;
   }
 }
 
