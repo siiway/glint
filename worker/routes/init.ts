@@ -1,15 +1,14 @@
 import { Hono } from "hono";
-import { getSessionCookie } from "../sessionCookie";
 import { PrismError } from "@siiway/prism";
-import type { Bindings, Variables, AppConfig, SessionData } from "../types";
+import type { Bindings, Variables, AppConfig } from "../types";
 import {
   getAppConfig,
   setAppConfig,
-  getTeamSettings,
+  getBranding,
   parseAllowedTeamIds,
-  resolveOwnerTeamIds,
+  canManageAppConfig,
 } from "../config";
-import { devSession, getPrism, getTeamRole } from "../auth";
+import { devSession, getPrism, requireAuth } from "../auth";
 import { CROSS_APP_SCOPES } from "../crossAppScopes";
 
 const init = new Hono<{ Bindings: Bindings; Variables: Variables }>();
@@ -22,65 +21,41 @@ init.get("/api/init/status", async (c) => {
 
 init.get("/api/init/branding", async (c) => {
   const config = await getAppConfig(c.env.KV, c.env);
-  const allowedTeamIds = parseAllowedTeamIds(config.allowed_team_id);
-  if (allowedTeamIds.length > 0) {
-    const settings = await getTeamSettings(c.env.KV, allowedTeamIds[0]);
-    return c.json({
-      site_name: settings.site_name,
-      site_logo_url: settings.site_logo_url,
-    });
-  }
-  return c.json({ site_name: "Glint", site_logo_url: "" });
+  return c.json(await getBranding(c.env.KV, config));
 });
 
-init.get("/api/init/config", async (c) => {
-  const configured = await c.env.KV.get("init:configured");
-  if (configured === "true") {
-    const sessionId = getSessionCookie(c);
-    if (!sessionId) return c.json({ error: "Unauthorized" }, 401);
-    const cached = await c.env.KV.get(`session:${sessionId}`, "json");
-    if (!cached) return c.json({ error: "Unauthorized" }, 401);
-    const session = cached as SessionData;
-    const config = await getAppConfig(c.env.KV, c.env);
-    const ownerTeamIds = resolveOwnerTeamIds(config);
-    if (ownerTeamIds.length > 0) {
-      const isOwnerInOwnerTeam = ownerTeamIds.some(
-        (teamId) => getTeamRole(session, teamId) === "owner",
-      );
-      if (!isOwnerInOwnerTeam)
-        return c.json({ error: "Only team owner can view app config" }, 403);
-    }
-  }
+init.get("/api/init/config", requireAuth, async (c) => {
   const config = await getAppConfig(c.env.KV, c.env);
+  if (!canManageAppConfig(config, c.get("session")))
+    return c.json({ error: "app_config_denied" }, 403);
   const safeConfig = {
     ...config,
+    ...(await getBranding(c.env.KV, config)),
     prism_client_secret: config.prism_client_secret ? "**redacted**" : "",
   };
   return c.json({ config: safeConfig });
 });
 
-init.put("/api/init/config", async (c) => {
-  const configured = await c.env.KV.get("init:configured");
-
-  if (configured === "true") {
-    const sessionId = getSessionCookie(c);
-    if (!sessionId) return c.json({ error: "Unauthorized" }, 401);
-    const cached = await c.env.KV.get(`session:${sessionId}`, "json");
-    if (!cached) return c.json({ error: "Unauthorized" }, 401);
-    const session = cached as SessionData;
-    const config = await getAppConfig(c.env.KV, c.env);
-    const ownerTeamIds = resolveOwnerTeamIds(config);
-    if (ownerTeamIds.length > 0) {
-      const isOwnerInOwnerTeam = ownerTeamIds.some(
-        (teamId) => getTeamRole(session, teamId) === "owner",
-      );
-      if (!isOwnerInOwnerTeam)
-        return c.json({ error: "Only team owner can change app config" }, 403);
-    }
-  }
+init.put("/api/init/config", requireAuth, async (c) => {
+  const config = await getAppConfig(c.env.KV, c.env);
+  if (!canManageAppConfig(config, c.get("session")))
+    return c.json({ error: "app_config_denied" }, 403);
 
   const body = await c.req.json<Partial<AppConfig>>();
+  if (
+    !body ||
+    typeof body !== "object" ||
+    ("owner_team_id" in body &&
+      (typeof body.owner_team_id !== "string" ||
+        !parseAllowedTeamIds(body.owner_team_id).length)) ||
+    ["site_name", "site_logo_url", "allowed_team_id"].some(
+      (key) => key in body && typeof body[key as keyof AppConfig] !== "string",
+    )
+  )
+    return c.json({ error: "invalid_config" }, 400);
   const allowed: (keyof AppConfig)[] = [
+    "site_name",
+    "site_logo_url",
     "prism_base_url",
     "prism_client_id",
     "prism_client_secret",
@@ -95,7 +70,7 @@ init.put("/api/init/config", async (c) => {
     "action_bar_defaults",
     "user_profile_cache_ttl",
   ];
-  const patch: Partial<AppConfig> = {};
+  const patch: Partial<AppConfig> = await getBranding(c.env.KV, config);
   for (const key of allowed) {
     if (key in body) {
       if (key === "prism_client_secret" && body[key] === "**redacted**")
@@ -107,6 +82,7 @@ init.put("/api/init/config", async (c) => {
   const updated = await setAppConfig(c.env.KV, patch);
   const safeUpdated = {
     ...updated,
+    ...(await getBranding(c.env.KV, updated)),
     prism_client_secret: updated.prism_client_secret ? "**redacted**" : "",
   };
   return c.json({ config: safeUpdated });
@@ -119,9 +95,16 @@ init.post("/api/init/setup", async (c) => {
   const body = await c.req
     .json<{ config?: Partial<AppConfig> }>()
     .catch(() => ({ config: undefined }));
-  if (body.config) {
-    await setAppConfig(c.env.KV, body.config);
-  }
+  if (
+    typeof body?.config?.owner_team_id !== "string" ||
+    !parseAllowedTeamIds(body.config.owner_team_id).length
+  )
+    return c.json({ error: "owner_team_required" }, 400);
+  await setAppConfig(c.env.KV, {
+    site_name: "Glint",
+    site_logo_url: "",
+    ...body.config,
+  });
 
   const statements = [
     `CREATE TABLE IF NOT EXISTS todo_sets (
@@ -206,22 +189,10 @@ init.post("/api/init/setup", async (c) => {
  * credentials), so the configured app must have a client secret and
  * `allow_self_register_permissions` enabled in Prism.
  */
-init.post("/api/init/register-permissions", async (c) => {
-  const sessionId = getSessionCookie(c);
-  if (!sessionId) return c.json({ error: "Unauthorized" }, 401);
-  const cached = await c.env.KV.get(`session:${sessionId}`, "json");
-  if (!cached) return c.json({ error: "Unauthorized" }, 401);
-  const session = cached as SessionData;
-
+init.post("/api/init/register-permissions", requireAuth, async (c) => {
   const config = await getAppConfig(c.env.KV, c.env);
-  const ownerTeamIds = resolveOwnerTeamIds(config);
-  if (ownerTeamIds.length > 0) {
-    const isOwner = ownerTeamIds.some(
-      (teamId) => getTeamRole(session, teamId) === "owner",
-    );
-    if (!isOwner)
-      return c.json({ error: "Only team owner can register permissions" }, 403);
-  }
+  if (!canManageAppConfig(config, c.get("session")))
+    return c.json({ error: "app_config_denied" }, 403);
 
   if (!config.prism_client_secret) {
     return c.json(
@@ -246,7 +217,7 @@ init.post("/api/init/register-permissions", async (c) => {
   for (const def of CROSS_APP_SCOPES) {
     try {
       await prism.appScopePermissions.upsertDefinition(
-        session.accessToken,
+        c.get("session").accessToken,
         config.prism_client_id,
         def,
       );

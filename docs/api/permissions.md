@@ -10,25 +10,25 @@ All endpoints require authentication and team membership.
 
 The full list of permission keys:
 
-| Key | Admin default | Member default |
-| --- | :---: | :---: |
-| `manage_settings` | `false` | `false` |
-| `manage_permissions` | `false` | `false` |
-| `manage_sets` | `true` | `false` |
-| `manage_set_links` | `true` | `false` |
-| `create_todos` | `true` | `true` |
-| `edit_own_todos` | `true` | `true` |
-| `edit_any_todo` | `true` | `false` |
-| `delete_own_todos` | `true` | `true` |
-| `delete_any_todo` | `true` | `false` |
-| `complete_any_todo` | `true` | `false` |
-| `add_subtodos` | `true` | `true` |
-| `assign_todos` | `true` | `true` |
-| `reorder_todos` | `true` | `false` |
-| `comment` | `true` | `true` |
-| `delete_own_comments` | `true` | `true` |
-| `delete_any_comment` | `true` | `false` |
-| `view_todos` | `true` | `true` |
+| Key                   | Admin default | Member default |
+| --------------------- | :-----------: | :------------: |
+| `manage_settings`     |    `false`    |    `false`     |
+| `manage_permissions`  |    `false`    |    `false`     |
+| `manage_sets`         |    `true`     |    `false`     |
+| `manage_set_links`    |    `true`     |    `false`     |
+| `create_todos`        |    `true`     |     `true`     |
+| `edit_own_todos`      |    `true`     |     `true`     |
+| `edit_any_todo`       |    `true`     |    `false`     |
+| `delete_own_todos`    |    `true`     |     `true`     |
+| `delete_any_todo`     |    `true`     |    `false`     |
+| `complete_any_todo`   |    `true`     |    `false`     |
+| `add_subtodos`        |    `true`     |     `true`     |
+| `assign_todos`        |    `true`     |     `true`     |
+| `reorder_todos`       |    `true`     |    `false`     |
+| `comment`             |    `true`     |     `true`     |
+| `delete_own_comments` |    `true`     |     `true`     |
+| `delete_any_comment`  |    `true`     |    `false`     |
+| `view_todos`          |    `true`     |     `true`     |
 
 ::: tip
 The **co-owner** role shares the same defaults as admin but, like the owner, always resolves every permission to `true` and cannot be restricted by any override.
@@ -66,12 +66,22 @@ Fetch the full permission matrix: built-in defaults, global overrides, and all p
     "view_todos"
   ],
   "defaults": {
-    "admin": { "manage_settings": false, "create_todos": true, "view_todos": true, "..." : "..." },
-    "member": { "manage_settings": false, "create_todos": true, "view_todos": true, "..." : "..." }
+    "admin": {
+      "manage_settings": false,
+      "create_todos": true,
+      "view_todos": true,
+      "...": "..."
+    },
+    "member": {
+      "manage_settings": false,
+      "create_todos": true,
+      "view_todos": true,
+      "...": "..."
+    }
   },
   "global": {
-    "admin": { "manage_settings": false, "create_todos": true, "..." : "..." },
-    "member": { "manage_settings": false, "create_todos": false, "..." : "..." }
+    "admin": { "manage_settings": false, "create_todos": true, "...": "..." },
+    "member": { "manage_settings": false, "create_todos": false, "...": "..." }
   },
   "sets": {
     "set-uuid-1": {
@@ -79,23 +89,25 @@ Fetch the full permission matrix: built-in defaults, global overrides, and all p
       "member": { "view_todos": false }
     }
   },
-  "role": "owner"
+  "role": "owner",
+  "canManageAppConfig": true
 }
 ```
 
-| Field | Description |
-| --- | --- |
-| `keys` | Ordered list of all valid permission key names. |
-| `defaults` | The hardcoded built-in defaults for admin and member roles. |
-| `global` | The stored global overrides (from D1). Only keys with explicit overrides are present here. |
-| `sets` | A map of `setId` → per-role overrides for that set. Only sets with at least one override are included. |
-| `role` | The current user's role: `"owner"`, `"co_owner"`, `"admin"`, or `"member"`. |
+| Field                | Description                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------ |
+| `keys`               | Ordered list of all valid permission key names.                                                        |
+| `defaults`           | The hardcoded built-in defaults for admin and member roles.                                            |
+| `global`             | The stored global overrides (from D1). Only keys with explicit overrides are present here.             |
+| `sets`               | A map of `setId` → per-role overrides for that set. Only sets with at least one override are included. |
+| `role`               | The current user's role: `"owner"`, `"co_owner"`, `"admin"`, or `"member"`.                            |
+| `canManageAppConfig` | Boolean: whether the current user may manage global app config (owner of a team in `owner_team_id`).   |
 
 **Error responses:**
 
-| Status | `error` | Cause |
-| --- | --- | --- |
-| `403` | `"Forbidden"` | Lacks `manage_permissions` and is not owner/co-owner. |
+| Status | `error`       | Cause                                                 |
+| ------ | ------------- | ----------------------------------------------------- |
+| `403`  | `"Forbidden"` | Lacks `manage_permissions` and is not owner/co-owner. |
 
 ---
 
@@ -107,9 +119,9 @@ Fetch the **resolved** effective permissions for the currently authenticated use
 
 **Query parameters:**
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `setId` | string (optional) | A set UUID. When provided, per-set overrides for that set are applied before returning the result. |
+| Parameter | Type              | Description                                                                                        |
+| --------- | ----------------- | -------------------------------------------------------------------------------------------------- |
+| `setId`   | string (optional) | A set UUID. When provided, per-set overrides for that set are applied before returning the result. |
 
 **Response:**
 
@@ -166,13 +178,13 @@ Batch update permissions for a specific scope. You can update multiple role/perm
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `scope` | string | `"global"` for team-wide, or `"set:{setId}"` for a specific set. |
-| `permissions` | array | Each item specifies a `role`, a `permission` key, and the `allowed` boolean value. |
-| `permissions[].role` | string | `"admin"` or `"member"`. |
-| `permissions[].permission` | string | Any valid permission key from the list above. |
-| `permissions[].allowed` | boolean | `true` to grant, `false` to deny. |
+| Field                      | Type    | Description                                                                        |
+| -------------------------- | ------- | ---------------------------------------------------------------------------------- |
+| `scope`                    | string  | `"global"` for team-wide, or `"set:{setId}"` for a specific set.                   |
+| `permissions`              | array   | Each item specifies a `role`, a `permission` key, and the `allowed` boolean value. |
+| `permissions[].role`       | string  | `"admin"` or `"member"`.                                                           |
+| `permissions[].permission` | string  | Any valid permission key from the list above.                                      |
+| `permissions[].allowed`    | boolean | `true` to grant, `false` to deny.                                                  |
 
 **Response:**
 
@@ -186,11 +198,11 @@ Only the **owner** (not co-owners or admins) can grant `manage_permissions` to a
 
 **Error responses:**
 
-| Status | `error` | Cause |
-| --- | --- | --- |
-| `400` | `"Invalid scope"` | `scope` is not `"global"` or a valid `"set:{setId}"` string. |
-| `400` | `"Invalid permission key"` | A permission key in the list is not recognized. |
-| `403` | `"Forbidden"` | Not authorized, or attempting to grant `manage_permissions` as a non-owner. |
+| Status | `error`                    | Cause                                                                       |
+| ------ | -------------------------- | --------------------------------------------------------------------------- |
+| `400`  | `"Invalid scope"`          | `scope` is not `"global"` or a valid `"set:{setId}"` string.                |
+| `400`  | `"Invalid permission key"` | A permission key in the list is not recognized.                             |
+| `403`  | `"Forbidden"`              | Not authorized, or attempting to grant `manage_permissions` as a non-owner. |
 
 ---
 
@@ -202,9 +214,9 @@ Reset all permission overrides for a scope back to defaults. This removes the st
 
 **Query parameters:**
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `scope` | string | `"global"` or `"set:{setId}"`. Defaults to `"global"` if omitted. |
+| Parameter | Type   | Description                                                       |
+| --------- | ------ | ----------------------------------------------------------------- |
+| `scope`   | string | `"global"` or `"set:{setId}"`. Defaults to `"global"` if omitted. |
 
 **Response:**
 
@@ -214,6 +226,6 @@ Reset all permission overrides for a scope back to defaults. This removes the st
 
 **Error responses:**
 
-| Status | `error` | Cause |
-| --- | --- | --- |
-| `403` | `"Forbidden"` | Lacks `manage_permissions` and is not owner/co-owner. |
+| Status | `error`       | Cause                                                 |
+| ------ | ------------- | ----------------------------------------------------- |
+| `403`  | `"Forbidden"` | Lacks `manage_permissions` and is not owner/co-owner. |

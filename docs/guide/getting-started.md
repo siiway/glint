@@ -52,9 +52,9 @@ The output includes a `database_id`. Copy it into `wrangler.jsonc`:
     {
       "binding": "DB",
       "database_name": "glint-db",
-      "database_id": "YOUR_DATABASE_ID_HERE"
-    }
-  ]
+      "database_id": "YOUR_DATABASE_ID_HERE",
+    },
+  ],
 }
 ```
 
@@ -71,9 +71,9 @@ Copy the `id` into `wrangler.jsonc`:
   "kv_namespaces": [
     {
       "binding": "KV",
-      "id": "YOUR_KV_NAMESPACE_ID_HERE"
-    }
-  ]
+      "id": "YOUR_KV_NAMESPACE_ID_HERE",
+    },
+  ],
 }
 ```
 
@@ -105,21 +105,21 @@ Migrations are applied in order and are idempotent — running them again is saf
 
 In your Prism instance, create a new OAuth application with the following settings:
 
-| Field            | Value                                                              |
-| ---------------- | ------------------------------------------------------------------ |
-| Redirect URI     | `http://localhost:5173/callback` (dev) or `https://your.domain/callback` (prod) |
-| Allowed Scopes   | `openid profile email teams:read site:user:read offline_access`    |
-| Optional Scopes  | `site:user:read offline_access`                                    |
-| Client type      | Public (PKCE) **or** Confidential (client secret)                  |
+| Field           | Value                                                                           |
+| --------------- | ------------------------------------------------------------------------------- |
+| Redirect URI    | `http://localhost:5173/callback` (dev) or `https://your.domain/callback` (prod) |
+| Allowed Scopes  | `openid profile email teams:read site:user:read offline_access`                 |
+| Optional Scopes | `site:user:read offline_access`                                                 |
+| Client type     | Public (PKCE) **or** Confidential (client secret)                               |
 
 Note down the **Client ID**. If using a confidential client, also note the **Client Secret**. You will enter these in the initialization wizard on first visit.
 
 #### PKCE vs Confidential Client
 
-| Mode          | How it works                                                         | When to use                          |
-| ------------- | -------------------------------------------------------------------- | ------------------------------------ |
-| PKCE          | Frontend generates a random verifier; server verifies via challenge  | Public deployments, SPAs             |
-| Confidential  | Server sends `client_secret` during code exchange; never in browser  | Private deployments, added security  |
+| Mode         | How it works                                                        | When to use                         |
+| ------------ | ------------------------------------------------------------------- | ----------------------------------- |
+| PKCE         | Frontend generates a random verifier; server verifies via challenge | Public deployments, SPAs            |
+| Confidential | Server sends `client_secret` during code exchange; never in browser | Private deployments, added security |
 
 ---
 
@@ -136,7 +136,7 @@ This runs both the Vite dev server (frontend, port 5173) and the Wrangler local 
 On first visit to `http://localhost:5173`, Glint shows the **initialization wizard**:
 
 1. **Configure Prism** — Enter the base URL, Client ID, redirect URI, and optionally the client secret.
-2. **Access control** — Optionally enter an allowed team ID to restrict which Prism team members can sign in.
+2. **Access control** — Enter the required owner team ID (owners of this team, or several separated by commas, semicolons, or spaces, can manage the app config), and optionally an allowed team ID to restrict which Prism team members can sign in.
 3. **Initialize** — Creates all database tables and saves configuration to KV.
 
 Configuration is stored entirely in KV — no environment variables or files need to be edited after setup.
@@ -170,8 +170,8 @@ You can restrict access to a specific Prism team by setting the `ALLOWED_TEAM_ID
 ```jsonc
 {
   "vars": {
-    "ALLOWED_TEAM_ID": "your-prism-team-id"
-  }
+    "ALLOWED_TEAM_ID": "your-prism-team-id",
+  },
 }
 ```
 

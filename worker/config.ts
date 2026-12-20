@@ -1,4 +1,4 @@
-import type { AppConfig, TeamSettings } from "./types";
+import type { AppConfig, TeamSettings, SessionData } from "./types";
 import { DEFAULT_APP_CONFIG, DEFAULT_SETTINGS } from "./types";
 
 export function parseAllowedTeamIds(raw: string): string[] {
@@ -8,16 +8,35 @@ export function parseAllowedTeamIds(raw: string): string[] {
     .filter(Boolean);
 }
 
-/**
- * Resolve which team(s) gate access to app-config administration (viewing /
- * changing app config, registering permissions). Prefers the dedicated
- * `owner_team_id`; falls back to `allowed_team_id` for backward compatibility
- * when it is not set.
- */
-export function resolveOwnerTeamIds(config: AppConfig): string[] {
-  const owners = parseAllowedTeamIds(config.owner_team_id);
-  if (owners.length > 0) return owners;
-  return parseAllowedTeamIds(config.allowed_team_id);
+export function canManageAppConfig(
+  config: AppConfig,
+  session: Pick<SessionData, "teams">,
+  spaceId?: string,
+) {
+  const owners = parseAllowedTeamIds(config.owner_team_id || "");
+  return session.teams.some(
+    (team) =>
+      team.role === "owner" &&
+      (spaceId === undefined || team.id === spaceId) &&
+      owners.includes(team.id),
+  );
+}
+
+export async function getBranding(kv: KVNamespace, config: AppConfig) {
+  const previous = parseAllowedTeamIds(config.allowed_team_id)[0];
+  const legacy =
+    previous &&
+    (config.site_name === undefined || config.site_logo_url === undefined)
+      ? await kv.get<Pick<AppConfig, "site_name" | "site_logo_url">>(
+          `team_settings:${previous}`,
+          "json",
+        )
+      : null;
+  return {
+    site_name: (config.site_name ?? legacy?.site_name)?.trim() || "Glint",
+    site_logo_url:
+      (config.site_logo_url ?? legacy?.site_logo_url)?.trim() || "",
+  };
 }
 
 export async function getAppConfig(
@@ -50,10 +69,18 @@ export async function getTeamSettings(
   kv: KVNamespace,
   teamId: string,
 ): Promise<TeamSettings> {
-  const raw = await kv.get(`team_settings:${teamId}`, "json");
+  return workspaceSettings(
+    await kv.get<Partial<TeamSettings>>(`team_settings:${teamId}`, "json"),
+  );
+}
+
+function workspaceSettings(raw: Partial<TeamSettings> | null): TeamSettings {
+  const settings = { ...DEFAULT_SETTINGS, ...raw };
   return {
-    ...DEFAULT_SETTINGS,
-    ...((raw as Partial<TeamSettings> | null) ?? {}),
+    accent_color: settings.accent_color,
+    default_set_name: settings.default_set_name,
+    allow_member_create_sets: settings.allow_member_create_sets,
+    default_timezone: settings.default_timezone,
   };
 }
 
@@ -62,10 +89,11 @@ export async function setTeamSettings(
   teamId: string,
   settings: Partial<TeamSettings>,
 ): Promise<TeamSettings> {
-  const current = await getTeamSettings(kv, teamId);
-  const updated = { ...current, ...settings };
-  await kv.put(`team_settings:${teamId}`, JSON.stringify(updated));
-  return updated;
+  const key = `team_settings:${teamId}`;
+  const raw = await kv.get<Partial<TeamSettings>>(key, "json");
+  const updated = { ...raw, ...settings };
+  await kv.put(key, JSON.stringify(updated));
+  return workspaceSettings(updated);
 }
 
 export async function ensureDefaultSet(

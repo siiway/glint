@@ -42,25 +42,25 @@ flowchart TD
 
 ## 权限键说明
 
-| 键                    | 管理员默认 | 成员默认 | 说明                                           |
-| --------------------- | :--------: | :------: | ---------------------------------------------- |
-| `manage_settings`     |     否     |    否    | 编辑站点名称、Logo、品牌设置和应用配置         |
-| `manage_permissions`  |     否     |    否    | 编辑权限规则（仅所有者可授予）                 |
-| `manage_sets`         |     是     |    否    | 创建、重命名、删除和重新排序待办分组           |
-| `manage_set_links`    |     是     |    否    | 为分组创建和管理公开分享链接                   |
-| `create_todos`        |     是     |    是    | 创建新的待办事项                               |
-| `edit_own_todos`      |     是     |    是    | 编辑本人创建的待办事项                         |
-| `edit_any_todo`       |     是     |    否    | 编辑他人创建的待办事项                         |
-| `delete_own_todos`    |     是     |    是    | 删除本人创建的待办事项                         |
-| `delete_any_todo`     |     是     |    否    | 删除他人创建的待办事项                         |
-| `complete_any_todo`   |     是     |    否    | 切换他人待办事项的完成状态                     |
-| `add_subtodos`        |     是     |    是    | 创建嵌套的子待办事项                           |
-| `assign_todos`        |     是     |    是    | 将待办事项分配给团队成员（或自己），或取消分配 |
-| `reorder_todos`       |     是     |    否    | 拖拽重新排序待办事项                           |
-| `comment`             |     是     |    是    | 对待办事项添加评论                             |
-| `delete_own_comments` |     是     |    是    | 删除本人发布的评论                             |
-| `delete_any_comment`  |     是     |    否    | 删除他人发布的评论                             |
-| `view_todos`          |     是     |    是    | 查看分组中的待办事项                           |
+| 键                    | 管理员默认 | 成员默认 | 说明                                                 |
+| --------------------- | :--------: | :------: | ---------------------------------------------------- |
+| `manage_settings`     |     否     |    否    | 编辑工作区设置（强调色、默认值等），不含全局应用配置 |
+| `manage_permissions`  |     否     |    否    | 编辑权限规则（仅所有者可授予）                       |
+| `manage_sets`         |     是     |    否    | 创建、重命名、删除和重新排序待办分组                 |
+| `manage_set_links`    |     是     |    否    | 为分组创建和管理公开分享链接                         |
+| `create_todos`        |     是     |    是    | 创建新的待办事项                                     |
+| `edit_own_todos`      |     是     |    是    | 编辑本人创建的待办事项                               |
+| `edit_any_todo`       |     是     |    否    | 编辑他人创建的待办事项                               |
+| `delete_own_todos`    |     是     |    是    | 删除本人创建的待办事项                               |
+| `delete_any_todo`     |     是     |    否    | 删除他人创建的待办事项                               |
+| `complete_any_todo`   |     是     |    否    | 切换他人待办事项的完成状态                           |
+| `add_subtodos`        |     是     |    是    | 创建嵌套的子待办事项                                 |
+| `assign_todos`        |     是     |    是    | 将待办事项分配给团队成员（或自己），或取消分配       |
+| `reorder_todos`       |     是     |    否    | 拖拽重新排序待办事项                                 |
+| `comment`             |     是     |    是    | 对待办事项添加评论                                   |
+| `delete_own_comments` |     是     |    是    | 删除本人发布的评论                                   |
+| `delete_any_comment`  |     是     |    否    | 删除他人发布的评论                                   |
+| `view_todos`          |     是     |    是    | 查看分组中的待办事项                                 |
 
 ---
 
@@ -115,6 +115,10 @@ flowchart TD
 
 ::: info
 所有者和联合所有者的权限不会受任何权限规则影响。即使全局将管理员的 `manage_settings` 设为 `false`，所有者也不受此限制。
+:::
+
+::: tip
+全局应用配置（全站名称/Logo、OAuth、访问控制、会话、欢迎消息）不受 `manage_settings` 控制；只有 `owner_team_id` 中团队的 owner 才能管理。`GET /api/teams/:teamId/permissions` 通过 `canManageAppConfig` 返回该能力。
 :::
 
 ---

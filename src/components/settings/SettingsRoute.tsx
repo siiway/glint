@@ -38,9 +38,12 @@ export function SettingsRoute() {
   });
 
   const role = permissions?.role ?? "member";
-  const canManage = isPersonal || role === "owner" || role === "co-owner";
-  const canManagePermissions = !isPersonal && canManage;
-  const canManageAppConfig = !isPersonal && role === "owner";
+  const owner = role === "owner" || role === "co-owner";
+  const canManage =
+    isPersonal || owner || !!permissions?.global?.[role]?.manage_settings;
+  const canManagePermissions = !isPersonal && owner;
+  const canManageAppConfig =
+    !isPersonal && permissions?.canManageAppConfig === true;
 
   const active = (section ?? "preferences") as SettingsSectionId;
 
@@ -97,7 +100,7 @@ export function SettingsRoute() {
       </aside>
       <div className="glint-settings-body">
         {active === "branding" && canManage ? (
-          <BrandingSection spaceId={spaceId} />
+          <BrandingSection key={spaceId} spaceId={spaceId} />
         ) : active === "permissions" && canManagePermissions ? (
           <PermissionsSection key={spaceId} spaceId={spaceId} />
         ) : active === "sharelinks" ? (

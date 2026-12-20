@@ -8,6 +8,7 @@ import type { Context } from "hono";
 import type { Bindings, Variables } from "../types";
 import { PERMISSION_KEYS, DEFAULT_PERMISSIONS } from "../types";
 import { getTeamRole } from "../auth";
+import { canManageAppConfig, getAppConfig } from "../config";
 import { getPermissions, hasPermission } from "../permissions";
 
 type Ctx = Context<{ Bindings: Bindings; Variables: Variables }>;
@@ -61,6 +62,9 @@ export const getPermissionsAll = async (c: Ctx): Promise<Response> => {
   }
 
   return c.json({
+    canManageAppConfig:
+      role === "owner" &&
+      canManageAppConfig(await getAppConfig(c.env.KV, c.env), session, teamId),
     keys: PERMISSION_KEYS,
     defaults: DEFAULT_PERMISSIONS,
     global: globalPerms,

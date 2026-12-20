@@ -64,21 +64,21 @@ Log in to Prism, open Glint's app settings, go to **Permissions**, and add scope
 
 ### Available Scopes
 
-| Scope key          | Suggested title              | What it allows                                                   |
-| ------------------ | ---------------------------- | ---------------------------------------------------------------- |
-| `read_todos`       | Read todos & comments        | List sets, view todos, read comments, export set content         |
-| `create_todos`     | Create todos                 | Create todos and sub-todos; import into existing sets            |
-| `edit_todos`       | Edit todo titles             | Rename todos (own and others', per role)                         |
-| `complete_todos`   | Toggle completion            | Mark todos complete/incomplete (own and others', per role)       |
-| `delete_todos`     | Delete todos                 | Delete todos (own and others', per role)                         |
-| `reorder_todos`    | Reorder todos                | Change todo sort order (drag-and-drop equivalent)                |
-| `assign_todos`     | Assign todos                 | Assign or unassign a todo to/from team members (or yourself)     |
-| `manage_sets`      | Manage sets                  | Create, rename, delete, reorder, and configure sets (auto-renew, timezone, split-completed). Also covers bulk import-as-new-set and replace-mode imports. |
-| `comment`          | Post comments                | Add comments to todos                                            |
-| `delete_comments`  | Delete comments              | Delete comments (own and others', per role)                      |
-| `read_settings`    | Read workspace settings      | Read team settings (name, timezone, etc.)                        |
-| `manage_settings`  | Manage workspace settings    | Update team settings                                             |
-| `write_todos`      | Create & edit todos (legacy) | Legacy catch-all for create, edit, and complete — use specific scopes for new integrations |
+| Scope key         | Suggested title              | What it allows                                                                                                                                            |
+| ----------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `read_todos`      | Read todos & comments        | List sets, view todos, read comments, export set content                                                                                                  |
+| `create_todos`    | Create todos                 | Create todos and sub-todos; import into existing sets                                                                                                     |
+| `edit_todos`      | Edit todo titles             | Rename todos (own and others', per role)                                                                                                                  |
+| `complete_todos`  | Toggle completion            | Mark todos complete/incomplete (own and others', per role)                                                                                                |
+| `delete_todos`    | Delete todos                 | Delete todos (own and others', per role)                                                                                                                  |
+| `reorder_todos`   | Reorder todos                | Change todo sort order (drag-and-drop equivalent)                                                                                                         |
+| `assign_todos`    | Assign todos                 | Assign or unassign a todo to/from team members (or yourself)                                                                                              |
+| `manage_sets`     | Manage sets                  | Create, rename, delete, reorder, and configure sets (auto-renew, timezone, split-completed). Also covers bulk import-as-new-set and replace-mode imports. |
+| `comment`         | Post comments                | Add comments to todos                                                                                                                                     |
+| `delete_comments` | Delete comments              | Delete comments (own and others', per role)                                                                                                               |
+| `read_settings`   | Read workspace settings      | Read team settings (accent colour, timezone, etc.)                                                                                                        |
+| `manage_settings` | Manage workspace settings    | Update team settings (workspace only, not app config)                                                                                                     |
+| `write_todos`     | Create & edit todos (legacy) | Legacy catch-all for create, edit, and complete — use specific scopes for new integrations                                                                |
 
 **Minimum for a read-only integration:** `read_todos`
 
@@ -149,13 +149,13 @@ Instead of typing each definition by hand, paste the JSON block below into Prism
   },
   {
     "scope": "read_settings",
-    "title": "Read team settings",
-    "description": "Read team branding and preferences."
+    "title": "Read workspace settings",
+    "description": "Read workspace settings and preferences."
   },
   {
     "scope": "manage_settings",
-    "title": "Manage team settings",
-    "description": "Edit team branding and preferences."
+    "title": "Manage workspace settings",
+    "description": "Edit workspace settings and preferences."
   }
 ]
 ```
@@ -239,7 +239,7 @@ const response = await fetch(
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
-  }
+  },
 );
 const { sets } = await response.json();
 ```
@@ -271,11 +271,11 @@ Possessing a Prism scope is a necessary but not sufficient condition for most wr
 
 For example, a user with the `member` role and a `complete_todos` Prism scope will still receive `403` if the team's `complete_any_todo` permission is disabled for members. The two systems work in tandem:
 
-| Check | Where enforced | Failure response |
-| ----- | -------------- | ---------------- |
-| Token is active and scoped | Prism introspection | `401` / `403` |
-| User is a team member | Glint KV / Prism | `403` |
-| User has the Glint permission | Glint D1 (per-set or global) | `403` |
+| Check                         | Where enforced               | Failure response |
+| ----------------------------- | ---------------------------- | ---------------- |
+| Token is active and scoped    | Prism introspection          | `401` / `403`    |
+| User is a team member         | Glint KV / Prism             | `403`            |
+| User has the Glint permission | Glint D1 (per-set or global) | `403`            |
 
 Per-set permission overrides are respected. If a team has restricted `view_todos` for a specific set, cross-app requests to that set will be denied even if the global permission is open.
 
@@ -293,14 +293,14 @@ The user can choose to continue or sign out. This is a security safeguard and sh
 
 ## Error Reference
 
-| Status | Meaning                                                                          |
-| ------ | -------------------------------------------------------------------------------- |
-| `401`  | Missing or malformed `Authorization` header, or token is inactive/expired        |
-| `403`  | Token is missing the required scope                                              |
-| `403`  | User is not a member of the team                                                 |
-| `403`  | Team membership unavailable (no KV cache and no `teams:read` in token scope)     |
-| `403`  | User's Glint role permission is denied for this operation or set                 |
-| `404`  | Resource not found, or does not belong to the requested team                     |
+| Status | Meaning                                                                      |
+| ------ | ---------------------------------------------------------------------------- |
+| `401`  | Missing or malformed `Authorization` header, or token is inactive/expired    |
+| `403`  | Token is missing the required scope                                          |
+| `403`  | User is not a member of the team                                             |
+| `403`  | Team membership unavailable (no KV cache and no `teams:read` in token scope) |
+| `403`  | User's Glint role permission is denied for this operation or set             |
+| `404`  | Resource not found, or does not belong to the requested team                 |
 
 ---
 
@@ -396,10 +396,9 @@ async function postComment(
 }
 
 async function getSettings(token: string, teamId: string) {
-  const res = await fetch(
-    `${GLINT}/api/cross-app/teams/${teamId}/settings`,
-    { headers: { Authorization: `Bearer ${token}` } },
-  );
+  const res = await fetch(`${GLINT}/api/cross-app/teams/${teamId}/settings`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   if (!res.ok) throw new Error((await res.json()).error);
   return (await res.json()).settings;
 }

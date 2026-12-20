@@ -73,12 +73,12 @@ export const CROSS_APP_SCOPES: CrossAppScopeDef[] = [
   {
     scope: "read_settings",
     title: "Read team settings",
-    description: "Read team branding and preferences.",
+    description: "Read workspace settings.",
   },
   {
     scope: "manage_settings",
     title: "Manage team settings",
-    description: "Edit team branding and preferences.",
+    description: "Edit workspace settings.",
   },
   {
     scope: "manage_permissions",

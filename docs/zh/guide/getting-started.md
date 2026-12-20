@@ -52,9 +52,9 @@ wrangler d1 create glint-db
     {
       "binding": "DB",
       "database_name": "glint-db",
-      "database_id": "YOUR_DATABASE_ID_HERE"
-    }
-  ]
+      "database_id": "YOUR_DATABASE_ID_HERE",
+    },
+  ],
 }
 ```
 
@@ -71,9 +71,9 @@ wrangler kv namespace create KV
   "kv_namespaces": [
     {
       "binding": "KV",
-      "id": "YOUR_KV_NAMESPACE_ID_HERE"
-    }
-  ]
+      "id": "YOUR_KV_NAMESPACE_ID_HERE",
+    },
+  ],
 }
 ```
 
@@ -105,21 +105,21 @@ wrangler d1 migrations apply glint-db
 
 在 Prism 实例中创建一个新的 OAuth 应用，并配置以下内容：
 
-| 字段         | 值                                                                    |
-| ------------ | --------------------------------------------------------------------- |
-| 重定向 URI   | `http://localhost:5173/callback`（开发）或 `https://your.domain/callback`（生产） |
-| 允许的权限范围 | `openid profile email teams:read site:user:read offline_access`      |
-| 可选权限范围   | `site:user:read offline_access`                                      |
-| 客户端类型   | 公开（PKCE）**或** 机密（client secret）                              |
+| 字段           | 值                                                                                |
+| -------------- | --------------------------------------------------------------------------------- |
+| 重定向 URI     | `http://localhost:5173/callback`（开发）或 `https://your.domain/callback`（生产） |
+| 允许的权限范围 | `openid profile email teams:read site:user:read offline_access`                   |
+| 可选权限范围   | `site:user:read offline_access`                                                   |
+| 客户端类型     | 公开（PKCE）**或** 机密（client secret）                                          |
 
 记下**客户端 ID**，使用机密客户端时还需记下**客户端密钥**，在初始化向导中填写。
 
 #### PKCE 与机密客户端对比
 
-| 模式     | 工作方式                                                         | 适用场景                    |
-| -------- | ---------------------------------------------------------------- | --------------------------- |
-| PKCE     | 前端生成随机 verifier，服务端通过 challenge 验证                  | 公开部署、单页应用           |
-| 机密客户端 | 服务端在授权码交换时发送 `client_secret`，永不暴露给浏览器       | 私有部署、更高安全性要求     |
+| 模式       | 工作方式                                                   | 适用场景                 |
+| ---------- | ---------------------------------------------------------- | ------------------------ |
+| PKCE       | 前端生成随机 verifier，服务端通过 challenge 验证           | 公开部署、单页应用       |
+| 机密客户端 | 服务端在授权码交换时发送 `client_secret`，永不暴露给浏览器 | 私有部署、更高安全性要求 |
 
 ---
 
@@ -136,7 +136,7 @@ bun run dev
 首次访问 `http://localhost:5173` 时，Glint 会显示**初始化向导**：
 
 1. **配置 Prism** — 输入 Base URL、Client ID、重定向 URI，以及可选的 client secret。
-2. **访问控制** — 可选择输入允许的团队 ID，限制只有特定 Prism 团队的成员才能登录。
+2. **访问控制** — 输入必填的所有者团队 ID（该团队的 owner 可管理应用配置，多个团队可用逗号、分号或空格分隔），也可选择输入允许的团队 ID 以限制哪些 Prism 团队成员可以登录。
 3. **初始化** — 创建所有数据库表并将配置保存到 KV。
 
 配置完全存储在 KV 中——初始化后无需修改任何环境变量或文件。
@@ -170,8 +170,8 @@ bun run deploy
 ```jsonc
 {
   "vars": {
-    "ALLOWED_TEAM_ID": "your-prism-team-id"
-  }
+    "ALLOWED_TEAM_ID": "your-prism-team-id",
+  },
 }
 ```
 

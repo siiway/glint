@@ -10,21 +10,23 @@ After applying local D1 migrations, run `DEV_BYPASS=true bun run dev --host 127.
 
 ## App Config
 
-Configured during the initialization wizard or in **Settings → App Config** (owner only after setup).
+Configured during the initialization wizard or in **Settings → App Config** (owners of the `owner_team_id` team(s) only after setup).
 
-| Key                      | Description                                                                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `prism_base_url`         | Base URL of your Prism instance, e.g. `https://id.example.com`. No trailing slash.                                                                |
-| `prism_client_id`        | OAuth Client ID from your Prism app registration.                                                                                                 |
-| `prism_client_secret`    | OAuth client secret. Only required for confidential clients. Leave empty when using PKCE.                                                         |
-| `prism_redirect_uri`     | The callback URL registered in your Prism app, e.g. `https://glint.example.com/callback`. Must match exactly.                                     |
-| `use_pkce`               | `true` for public (PKCE) clients; `false` for confidential (secret-based) clients.                                                                |
-| `allowed_team_id`        | Restrict sign-in to members of a specific Prism team. Leave empty to allow any authenticated Prism user.                                          |
-| `owner_team_id`          | Restrict who can view/change the app config and register permissions to owners of this Prism team. Leave empty to fall back to `allowed_team_id`. |
-| `session_ttl`            | Session lifetime in seconds. `0` lets Glint derive the lifetime from the Prism access-token expiry.                                               |
-| `welcome_message`        | Message shown once to every user right after they sign in (in a dialog). Leave empty to disable.                                                  |
-| `action_bar_defaults`    | Array of action keys shown in the per-todo quick-action bar for all users by default. See [Action Bar](#action-bar-defaults) below.               |
-| `user_profile_cache_ttl` | How long (in seconds) resolved user names/avatars are cached in KV. `0` disables caching. Default: `86400` (1 day).                               |
+| Key                      | Description                                                                                                                                                                                                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `prism_base_url`         | Base URL of your Prism instance, e.g. `https://id.example.com`. No trailing slash.                                                                                                                                                                         |
+| `prism_client_id`        | OAuth Client ID from your Prism app registration.                                                                                                                                                                                                          |
+| `prism_client_secret`    | OAuth client secret. Only required for confidential clients. Leave empty when using PKCE.                                                                                                                                                                  |
+| `prism_redirect_uri`     | The callback URL registered in your Prism app, e.g. `https://glint.example.com/callback`. Must match exactly.                                                                                                                                              |
+| `use_pkce`               | `true` for public (PKCE) clients; `false` for confidential (secret-based) clients.                                                                                                                                                                         |
+| `site_name`              | Site-wide display name shown in the sidebar header, browser tab title, and login page. Default: `"Glint"`.                                                                                                                                                 |
+| `site_logo_url`          | Site-wide logo URL. Must be publicly accessible.                                                                                                                                                                                                           |
+| `allowed_team_id`        | Login admission only: restrict sign-in to members of the specified Prism team(s). Independent of `owner_team_id`. Leave empty to allow any authenticated Prism user.                                                                                       |
+| `owner_team_id`          | The only source of global administration: owners of these Prism team(s) can view/change the app config and register permissions. Required during initialization; supports multiple team IDs. Empty on an existing instance disables global administration. |
+| `session_ttl`            | Session lifetime in seconds. `0` lets Glint derive the lifetime from the Prism access-token expiry.                                                                                                                                                        |
+| `welcome_message`        | Message shown once to every user right after they sign in (in a dialog). Leave empty to disable.                                                                                                                                                           |
+| `action_bar_defaults`    | Array of action keys shown in the per-todo quick-action bar for all users by default. See [Action Bar](#action-bar-defaults) below.                                                                                                                        |
+| `user_profile_cache_ttl` | How long (in seconds) resolved user names/avatars are cached in KV. `0` disables caching. Default: `86400` (1 day).                                                                                                                                        |
 
 All values are stored under the KV key `config:app` as a JSON object.
 
@@ -46,7 +48,7 @@ Both modes are equally secure when deployed on Cloudflare Workers — the PKCE v
 
 ### `allowed_team_id`
 
-When set, Glint enforces team membership at **login time only**. Users not in the specified team(s) cannot sign in and see a "Not Authorized" page.
+When set, Glint enforces team membership at **login time only**. Users not in the specified team(s) cannot sign in and see a "Not Authorized" page. This is independent of `owner_team_id`, which controls global administration.
 
 ⚠️ **Important:** This is an **authentication boundary**, not a visibility filter. Once a user successfully signs in, they can access **all teams they are a member of** using the workspace switcher in the sidebar — not just the allowed team. `allowed_team_id` only controls who can enter the system.
 
@@ -62,36 +64,34 @@ team_a, team_b, team_c
 
 ### `owner_team_id`
 
-`allowed_team_id` controls **who can log in**, but by itself it also decides **who administers the instance**: any owner of an allowed team can view and change the app config and register permissions. When you share a single Glint instance across several teams, that is unsafe — an owner of any allowed team could reconfigure the whole instance.
-
-`owner_team_id` separates these two concerns. When set, only owners of the specified team(s) can:
+`owner_team_id` is the **only** source of global administration: only owners of the specified Prism team(s) can:
 
 - view the app config (`GET /api/init/config`)
 - change the app config (`PUT /api/init/config`)
 - register cross-app permissions (`POST /api/init/register-permissions`)
 
-When `owner_team_id` is empty, Glint falls back to `allowed_team_id` for the admin gate (the previous behaviour), so existing deployments are unaffected.
+It no longer falls back to `allowed_team_id`. It is **required during initialization**, and multiple team IDs can be specified, separated by commas, semicolons, or spaces. This value is stored in KV and edited from **Settings → App Config**; there is no environment-variable override.
 
-Like `allowed_team_id`, multiple team IDs can be specified, separated by commas, semicolons, or spaces. This value is stored in KV and edited from **Settings → App Config**; there is no environment-variable override.
+On an existing instance where `owner_team_id` is empty, global administration is disabled — nobody can view or change the app config until an administrator manually sets `owner_team_id` in the KV `config:app` object.
 
 ::: warning
-`owner_team_id` is an **administration boundary**, not a login boundary. It does not affect who can sign in — use `allowed_team_id` for that.
+`owner_team_id` is an **administration boundary**, not a login boundary. Login admission is controlled independently by `allowed_team_id`.
 :::
 
 ---
 
 ## Team Settings
 
-Per-team branding and behaviour, configurable in **Settings → Branding** (owner or users with `manage_settings`).
+Per-workspace behaviour and appearance, configurable in **Settings → Branding** (owner or users with `manage_settings`). `manage_settings` manages workspace settings only — it does not grant global app config access. The workspace's team ID is shown read-only.
 
 | Key                        | Description                                                                                                                                      |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `site_name`                | Display name shown in the sidebar header, browser tab title, and login page.                                                                     |
-| `site_logo_url`            | URL to a logo image. When set, replaces the text title in the sidebar. Must be publicly accessible.                                              |
 | `accent_color`             | Accent colour as `#rgb`, `#rrggbb` (or with alpha), driving buttons, links, focus rings and selected states. Leave empty for the default blue.   |
 | `default_set_name`         | Name given to the auto-created set when a team is first accessed. Default: `"Not Grouped"`.                                                      |
 | `allow_member_create_sets` | When `true`, members can create sets without the `manage_sets` permission. Default: `false`.                                                     |
 | `default_timezone`         | IANA timezone (e.g. `UTC`, `Asia/Shanghai`) used by set [auto-renew](./sets#auto-renew) when a set has no timezone of its own. Default: `"UTC"`. |
+
+The site-wide `site_name` and `site_logo_url` live in App Config (`config:app`), not in team settings. Before the old branding is migrated, Glint reads the legacy values only from the first team listed in the old `allowed_team_id`; these legacy values can no longer be changed through the team settings API (patching them returns 403).
 
 Team settings are stored under the KV key `team_settings:{teamId}`.
 
@@ -99,7 +99,7 @@ Team settings are stored under the KV key `team_settings:{teamId}`.
 
 ## Action Bar Defaults
 
-The `action_bar_defaults` field in App Config sets which quick-action buttons appear on each todo row for all users by default. It is configurable in **Settings → App Config** (owner only).
+The `action_bar_defaults` field in App Config sets which quick-action buttons appear on each todo row for all users by default. It is configurable in **Settings → App Config** (owners of the `owner_team_id` team(s) only).
 
 Valid action keys:
 

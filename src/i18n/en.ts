@@ -321,7 +321,12 @@ export default {
 
   // Settings page
   settingsTitle: "Settings",
-  settingsTabBranding: "Branding",
+  settingsTabBranding: "Workspace settings",
+  copyTeamId: "Copy team ID",
+  settingsLoadFailed: "Could not load settings. Please try again.",
+  appConfigDenied:
+    "You don’t have permission to view or change the app configuration.",
+  retry: "Retry",
   settingsTabPreferences: "Preferences",
   settingsTabAppConfig: "App Config",
   settingsLoadingSettings: "Loading settings...",
@@ -332,7 +337,7 @@ export default {
   brandingSiteName: "Site Name",
   brandingLogoUrl: "Logo URL",
   brandingAccentColor: "Accent Color",
-  brandingDefaults: "Defaults",
+  brandingDefaults: "Applies only to this workspace.",
   brandingDefaultSetName: "Default Set Name",
 
   // Settings - Permissions
@@ -370,7 +375,7 @@ export default {
     "Set via ALLOWED_TEAM_ID environment variable. Cannot be changed here.",
   appConfigOwnerTeamId: "Admin Team ID",
   appConfigOwnerTeamIdHint:
-    "Only owners of these team(s) can view or change the app config and register permissions. Leave empty to fall back to the Allowed Team ID. Supports multiple team IDs separated by comma, semicolon, or spaces.",
+    "Required. Only owners of these teams can manage app configuration, site branding and permission registration. Separate IDs with commas, semicolons or spaces.",
   appConfigWelcomeMessage: "Welcome Message",
   appConfigWelcomeMessageHint:
     "Shown once to every user right after they sign in. Leave empty to disable.",
@@ -393,8 +398,9 @@ export default {
   appConfigRegisterPermissionsError: "Registration failed: {error}",
 
   // Permission labels
-  permLabel_manage_settings: "Manage Settings",
-  permDesc_manage_settings: "Edit site name, logo, branding",
+  permLabel_manage_settings: "Manage workspace settings",
+  permDesc_manage_settings:
+    "Edit the accent colour, default list name, time zone and member list creation rules",
   permLabel_manage_permissions: "Manage Permissions",
   permDesc_manage_permissions: "Edit permission rules",
   permLabel_manage_sets: "Manage Sets",
@@ -528,7 +534,7 @@ export default {
   moveFailedGeneric: "Could not move.",
   settingsNavPreferences: "Preferences",
   settingsNavActionBar: "Quick actions",
-  settingsNavBranding: "Branding",
+  settingsNavBranding: "Workspace settings",
   settingsNavPermissions: "Permissions",
   settingsNavShareLinks: "Share links",
   settingsNavAppConfig: "App config",

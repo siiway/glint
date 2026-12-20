@@ -43,6 +43,7 @@ import { queryKeys } from "../../lib/queryKeys";
 import { setAccentColor } from "../../lib/accent";
 import { useI18n, type Locale } from "../../i18n";
 import { useSpaces } from "../../hooks/useSpaces";
+import { siteNameOf, useBranding } from "../../lib/branding";
 import { useCompletionSound } from "../../hooks/useCompletionSound";
 import { isHelpShortcut } from "../../utils/listKeys";
 import { useSets } from "../../hooks/useSets";
@@ -147,7 +148,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }, []);
 
   const currentSpace = spaces.find((space) => space.id === spaceId) ?? null;
-  const siteName = teamSettings?.settings.site_name?.trim() || "Glint";
+  const siteName = siteNameOf(useBranding());
 
   const openSet = (targetSetId: string) => {
     if (!spaceId) return;

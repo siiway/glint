@@ -107,8 +107,6 @@ export type User = {
 };
 
 export type TeamSettings = {
-  site_name: string;
-  site_logo_url: string;
   accent_color: string;
   default_set_name: string;
   allow_member_create_sets: boolean;
@@ -116,6 +114,8 @@ export type TeamSettings = {
 };
 
 export type AppConfig = {
+  site_name: string;
+  site_logo_url: string;
   prism_base_url: string;
   prism_client_id: string;
   prism_client_secret: string;
@@ -133,6 +133,7 @@ export type AppConfig = {
 export type PermissionsMatrix = Record<string, Record<string, boolean>>;
 
 export type PermissionsData = {
+  canManageAppConfig: boolean;
   keys: string[];
   defaults: PermissionsMatrix;
   global: PermissionsMatrix;

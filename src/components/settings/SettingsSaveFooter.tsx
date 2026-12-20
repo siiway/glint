@@ -20,7 +20,7 @@ export function SettingsSaveFooter({
       {(dirty || saving) && (
         <Button
           appearance="subtle"
-          disabled={saving || disabled}
+          disabled={saving}
           onClick={onDiscard}
         >
           {strings.discardChanges}

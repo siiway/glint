@@ -11,8 +11,6 @@ import { hasPermission } from "../permissions";
 type Ctx = Context<{ Bindings: Bindings; Variables: Variables }>;
 
 const ALLOWED_SETTINGS_KEYS: (keyof TeamSettings)[] = [
-  "site_name",
-  "site_logo_url",
   "accent_color",
   "default_set_name",
   "allow_member_create_sets",
@@ -38,6 +36,8 @@ export const patchSettings = async (c: Ctx): Promise<Response> => {
   }
 
   const body = await c.req.json<Partial<TeamSettings>>();
+  if ("site_name" in body || "site_logo_url" in body)
+    return c.json({ error: "site_branding_requires_app_config" }, 403);
   const patch: Partial<TeamSettings> = {};
   for (const key of ALLOWED_SETTINGS_KEYS) {
     if (key in body) {

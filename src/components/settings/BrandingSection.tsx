@@ -1,7 +1,15 @@
-import { Field, Input, Spinner, Switch } from "@fluentui/react-components";
+import {
+  Button,
+  Field,
+  Input,
+  Spinner,
+  Switch,
+} from "@fluentui/react-components";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ColorPickerInput,
+  CopyIdText,
+  EmptyState,
   PageHeader,
   SettingsCard,
   SettingsPage,
@@ -21,7 +29,7 @@ export function BrandingSection({ spaceId }: { spaceId: string }) {
   const notify = useNotify();
   const queryClient = useQueryClient();
   const isPersonal = isPersonalSpace(spaceId);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: queryKeys.teamSettings(spaceId),
     queryFn: () => api.teamSettings(spaceId),
     staleTime: 60_000,
@@ -41,11 +49,27 @@ export function BrandingSection({ spaceId }: { spaceId: string }) {
     onError: () => notify.error(t.saveFailed),
   });
 
-  if (isLoading || !draft) {
+  if (isLoading) {
     return (
       <div className="glint-center">
         <Spinner size="small" label={t.settingsLoadingSettings} />
       </div>
+    );
+  }
+
+  if (isError || !draft) {
+    return (
+      <SettingsPage>
+        <PageHeader title={t.settingsTabBranding} />
+        <EmptyState
+          title={t.settingsLoadFailed}
+          action={
+            <Button appearance="primary" onClick={() => void refetch()}>
+              {t.retry}
+            </Button>
+          }
+        />
+      </SettingsPage>
     );
   }
 
@@ -54,35 +78,10 @@ export function BrandingSection({ spaceId }: { spaceId: string }) {
       <PageHeader title={t.settingsTabBranding} />
 
       <SettingsCard
-        title={t.brandingSiteTitle}
+        title={t.settingsTabBranding}
         description={t.brandingDefaults}
       >
         <div className="glint-section-body">
-          <Field label={t.brandingSiteName}>
-            <Input
-              value={draft.site_name}
-              onChange={(_, value) =>
-                setDraft({ ...draft, site_name: value.value })
-              }
-            />
-          </Field>
-
-          <Field label={t.brandingLogoUrl}>
-            <Input
-              value={draft.site_logo_url}
-              onChange={(_, value) =>
-                setDraft({ ...draft, site_logo_url: value.value })
-              }
-            />
-          </Field>
-          {draft.site_logo_url && (
-            <img
-              className="glint-logo-preview"
-              src={draft.site_logo_url}
-              alt=""
-            />
-          )}
-
           <Field label={t.brandingAccentColor}>
             <ColorPickerInput
               value={draft.accent_color || null}
@@ -114,7 +113,7 @@ export function BrandingSection({ spaceId }: { spaceId: string }) {
           {!isPersonal && (
             <>
               <Field label={t.settingsTeamId}>
-                <Input value={spaceId} readOnly />
+                <CopyIdText id={spaceId} label={t.copyTeamId} />
               </Field>
 
               <Switch
@@ -137,8 +136,14 @@ export function BrandingSection({ spaceId }: { spaceId: string }) {
           saving={save.isPending}
           onDiscard={reset}
           onSave={() => {
-            const patch: Partial<TeamSettings> = { ...draft };
-            if (isPersonal) delete patch.allow_member_create_sets;
+            const patch: Partial<TeamSettings> = {
+              accent_color: draft.accent_color,
+              default_set_name: draft.default_set_name,
+              default_timezone: draft.default_timezone,
+            };
+            if (!isPersonal) {
+              patch.allow_member_create_sets = draft.allow_member_create_sets;
+            }
             save.mutate(patch);
           }}
         />

@@ -10,21 +10,23 @@ Glint 的所有配置都存储在 Cloudflare KV 中，并通过 Web 界面或环
 
 ## 应用配置
 
-在初始化向导中或在**设置 → 应用配置**（设置完成后仅所有者可访问）中进行配置。
+在初始化向导中或在**设置 → 应用配置**（设置完成后仅 `owner_team_id` 团队的所有者可访问）中进行配置。
 
-| 键                       | 说明                                                                                                 |
-| ------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `prism_base_url`         | Prism 实例的根 URL，例如 `https://id.example.com`。末尾不加斜杠。                                    |
-| `prism_client_id`        | 来自 Prism 应用注册的 OAuth 客户端 ID。                                                              |
-| `prism_client_secret`    | OAuth 客户端密钥。仅机密客户端需要。使用 PKCE 时留空。                                               |
-| `prism_redirect_uri`     | Prism 应用中注册的回调 URL，例如 `https://glint.example.com/callback`。必须完全匹配。                |
-| `use_pkce`               | 公开（PKCE）客户端设为 `true`；机密（密钥）客户端设为 `false`。                                      |
-| `allowed_team_id`        | 将登录限制为特定 Prism 团队的成员。留空则允许任何已认证的 Prism 用户登录。                           |
-| `owner_team_id`          | 将查看 / 修改应用配置以及注册权限的权限限制为该 Prism 团队的 owner。留空则回退为 `allowed_team_id`。 |
-| `session_ttl`            | 会话的有效期（秒）。设为 `0` 时让 Glint 根据 Prism 访问令牌的过期时间推导有效期。                    |
-| `welcome_message`        | 每位用户登录后在对话框中向其展示一次的消息。留空则禁用。                                             |
-| `action_bar_defaults`    | 默认情况下为所有用户显示在待办事项快捷操作栏中的操作键数组。详见下方[操作栏默认值](#操作栏默认值)。  |
-| `user_profile_cache_ttl` | 解析后的用户名/头像在 KV 中缓存的时长（秒）。设为 `0` 时禁用缓存。默认值：`86400`（1 天）。          |
+| 键                       | 说明                                                                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `prism_base_url`         | Prism 实例的根 URL，例如 `https://id.example.com`。末尾不加斜杠。                                                                        |
+| `prism_client_id`        | 来自 Prism 应用注册的 OAuth 客户端 ID。                                                                                                  |
+| `prism_client_secret`    | OAuth 客户端密钥。仅机密客户端需要。使用 PKCE 时留空。                                                                                   |
+| `prism_redirect_uri`     | Prism 应用中注册的回调 URL，例如 `https://glint.example.com/callback`。必须完全匹配。                                                    |
+| `use_pkce`               | 公开（PKCE）客户端设为 `true`；机密（密钥）客户端设为 `false`。                                                                          |
+| `site_name`              | 全站显示名称，显示在侧边栏标题、浏览器标签页标题和登录页面中。默认值：`"Glint"`。                                                        |
+| `site_logo_url`          | 全站 Logo 的 URL。必须可公开访问。                                                                                                       |
+| `allowed_team_id`        | 仅用于登录准入：将登录限制为指定 Prism 团队的成员。独立于 `owner_team_id`。留空则允许任何已认证的 Prism 用户登录。                       |
+| `owner_team_id`          | 唯一的全局管理来源：这些 Prism 团队的 owner 可查看 / 修改应用配置并注册权限。初始化时必填；支持多个团队 ID。旧实例中为空则关闭全局管理。 |
+| `session_ttl`            | 会话的有效期（秒）。设为 `0` 时让 Glint 根据 Prism 访问令牌的过期时间推导有效期。                                                        |
+| `welcome_message`        | 每位用户登录后在对话框中向其展示一次的消息。留空则禁用。                                                                                 |
+| `action_bar_defaults`    | 默认情况下为所有用户显示在待办事项快捷操作栏中的操作键数组。详见下方[操作栏默认值](#操作栏默认值)。                                      |
+| `user_profile_cache_ttl` | 解析后的用户名/头像在 KV 中缓存的时长（秒）。设为 `0` 时禁用缓存。默认值：`86400`（1 天）。                                              |
 
 所有值存储在 KV 键 `config:app` 下的 JSON 对象中。
 
@@ -46,7 +48,7 @@ Glint 的所有配置都存储在 Cloudflare KV 中，并通过 Web 界面或环
 
 ### `allowed_team_id`
 
-设置后，Glint 在**登录时**强制检查团队成员关系。不属于指定团队的用户无法登录，会看到"未授权"页面。
+设置后，Glint 在**登录时**强制检查团队成员关系。不属于指定团队的用户无法登录，会看到"未授权"页面。登录准入独立于控制全局管理的 `owner_team_id`。
 
 ⚠️ **重要：** 这是一个**身份验证边界**，而非可见性过滤器。用户成功登录后，可以通过侧边栏的工作区切换器访问**他们属于的所有团队**——不仅仅是允许的团队。`allowed_team_id` 只控制谁能进入系统。
 
@@ -62,36 +64,34 @@ team_a, team_b, team_c
 
 ### `owner_team_id`
 
-`allowed_team_id` 控制**谁能登录**，但它本身也决定了**谁能管理实例**：任何一个允许团队的 owner 都能查看、修改应用配置并注册权限。当你把同一个 Glint 实例共享给多个团队使用时，这并不安全——任意一个允许团队的 owner 都能重新配置整个实例。
-
-`owner_team_id` 将这两项职责分离。设置后，只有指定团队的 owner 才能：
+`owner_team_id` 是全局管理的**唯一**来源：只有指定 Prism 团队的 owner 才能：
 
 - 查看应用配置（`GET /api/init/config`）
 - 修改应用配置（`PUT /api/init/config`）
 - 注册跨应用权限（`POST /api/init/register-permissions`）
 
-当 `owner_team_id` 为空时，Glint 回退为使用 `allowed_team_id` 作为管理门禁（即先前的行为），因此现有部署不受影响。
+它不再回退为 `allowed_team_id`。该值在**初始化时必填**，可配置多个团队 ID，用逗号、分号或空格分隔。该值存储在 KV 中，并在**设置 → 应用配置**中编辑；不提供环境变量覆盖。
 
-与 `allowed_team_id` 一样，可配置多个团队 ID，用逗号、分号或空格分隔。该值存储在 KV 中，并在**设置 → 应用配置**中编辑；不提供环境变量覆盖。
+在 `owner_team_id` 为空的旧实例中，全局管理会被关闭——在管理员手动在 KV 的 `config:app` 对象中设置 `owner_team_id` 之前，任何人都无法查看或修改应用配置。
 
 ::: warning
-`owner_team_id` 是一个**管理边界**，而非登录边界。它不影响谁能登录——登录控制请使用 `allowed_team_id`。
+`owner_team_id` 是一个**管理边界**，而非登录边界。登录准入由 `allowed_team_id` 独立控制。
 :::
 
 ---
 
 ## 团队设置
 
-按团队配置的品牌和行为，在**设置 → 品牌**中配置（所有者或拥有 `manage_settings` 权限的用户）。
+按工作区配置的行为与外观，在**设置 → 品牌**中配置（所有者或拥有 `manage_settings` 权限的用户）。`manage_settings` 仅管理工作区设置，不授予全局应用配置访问权限。工作区的团队 ID 为只读显示。
 
 | 键                         | 说明                                                                                                                      |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `site_name`                | 显示在侧边栏标题、浏览器标签页标题和登录页面中的名称。                                                                    |
-| `site_logo_url`            | Logo 图片的 URL。设置后替代侧边栏中的文字标题。必须可公开访问。                                                           |
 | `accent_color`             | 强调色，支持 `#rgb`、`#rrggbb`（可带 alpha），决定按钮、链接、焦点环与选中态。留空使用默认蓝色。                          |
 | `default_set_name`         | 首次访问团队时自动创建的分组名称。默认值：`"Not Grouped"`（未分组）。                                                     |
 | `allow_member_create_sets` | 为 `true` 时，成员无需 `manage_sets` 权限即可创建分组。默认值：`false`。                                                  |
 | `default_timezone`         | 当分组自身未设置时区时，分组[自动续期](./sets#auto-renew)使用的 IANA 时区（如 `UTC`、`Asia/Shanghai`）。默认值：`"UTC"`。 |
+
+全站的 `site_name` 与 `site_logo_url` 位于应用配置（`config:app`），不在团队设置中。旧品牌迁移前，Glint 只从旧 `allowed_team_id` 第一个团队的旧值中读取；这些旧值不再能通过团队设置 API 修改（PATCH 它们会返回 403）。
 
 团队设置存储在 KV 键 `team_settings:{teamId}` 下。
 
@@ -99,7 +99,7 @@ team_a, team_b, team_c
 
 ## 操作栏默认值
 
-应用配置中的 `action_bar_defaults` 字段设置了所有用户默认在每个待办事项行上显示的快捷操作按钮。可在**设置 → 应用配置**（仅所有者）中进行配置。
+应用配置中的 `action_bar_defaults` 字段设置了所有用户默认在每个待办事项行上显示的快捷操作按钮。可在**设置 → 应用配置**（仅 `owner_team_id` 团队的所有者）中进行配置。
 
 有效的操作键：
 

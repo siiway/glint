@@ -6,17 +6,14 @@ export type Bindings = {
 };
 
 export type AppConfig = {
+  site_name?: string;
+  site_logo_url?: string;
   prism_base_url: string;
   prism_client_id: string;
   prism_client_secret: string;
   prism_redirect_uri: string;
   use_pkce: boolean;
   allowed_team_id: string;
-  /**
-   * Restricts who can view/change the app config and register permissions to
-   * owners of these team(s). If empty, falls back to allowed_team_id.
-   * Supports multiple team IDs separated by comma, semicolon, or spaces.
-   */
   owner_team_id: string;
   session_ttl: number;
   /** Message shown to every user once, right after they sign in. Empty = disabled. */
@@ -105,8 +102,6 @@ export type UserSettings = {
 };
 
 export type TeamSettings = {
-  site_name: string;
-  site_logo_url: string;
   accent_color: string;
   default_set_name: string;
   allow_member_create_sets: boolean;
@@ -114,8 +109,6 @@ export type TeamSettings = {
 };
 
 export const DEFAULT_SETTINGS: TeamSettings = {
-  site_name: "Glint",
-  site_logo_url: "",
   accent_color: "",
   default_set_name: "Not Grouped",
   allow_member_create_sets: false,

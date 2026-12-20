@@ -9,6 +9,7 @@ import {
   Switch,
 } from "@fluentui/react-components";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useParams } from "react-router-dom";
 import {
   PageHeader,
   PasswordInput,
@@ -18,6 +19,7 @@ import {
 } from "@siiway/ui-react";
 import { useI18n } from "../../i18n";
 import { api } from "../../lib/client";
+import { ApiError } from "../../lib/http";
 import { queryKeys } from "../../lib/queryKeys";
 import { useNotify } from "../../lib/toast";
 import { useDraft } from "../../hooks/useDraft";
@@ -25,15 +27,21 @@ import { useDraft } from "../../hooks/useDraft";
 import type { AppConfig } from "../../types";
 import { SettingsSaveFooter } from "./SettingsSaveFooter";
 
+function hasTeamIds(value: string): boolean {
+  return value.split(/[\s,;]+/).some((part) => part !== "");
+}
+
 export function AppConfigSection() {
   const { t, tf } = useI18n();
   const notify = useNotify();
   const queryClient = useQueryClient();
+  const { spaceId = "" } = useParams<{ spaceId: string }>();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
     queryKey: queryKeys.appConfig,
     queryFn: () => api.initConfig(),
     staleTime: 60_000,
+    retry: false,
   });
 
   const normalized = useMemo<AppConfig | undefined>(() => {
@@ -41,6 +49,8 @@ export function AppConfigSection() {
     if (!config) return undefined;
     return {
       ...config,
+      site_name: config.site_name ?? "",
+      site_logo_url: config.site_logo_url ?? "",
       welcome_message: config.welcome_message ?? "",
       action_bar_defaults: config.action_bar_defaults ?? [],
       user_profile_cache_ttl: config.user_profile_cache_ttl ?? 86400,
@@ -56,10 +66,30 @@ export function AppConfigSection() {
   const save = useMutation({
     mutationFn: (config: AppConfig) => api.saveInitConfig(config),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.appConfig });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.appConfig }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.branding }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.permissions(spaceId),
+        }),
+      ]);
       notify.success(t.settingsSaveSuccess);
     },
-    onError: () => notify.error(t.saveFailed),
+    onError: (saveError) => {
+      if (
+        saveError instanceof ApiError &&
+        (saveError.status === 403 || saveError.status === 401)
+      ) {
+        void Promise.all([
+          queryClient.resetQueries({ queryKey: queryKeys.appConfig }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.permissions(spaceId),
+          }),
+        ]);
+        return;
+      }
+      notify.error(t.saveFailed);
+    },
   });
 
   const register = useMutation({
@@ -94,11 +124,42 @@ export function AppConfigSection() {
       }),
   });
 
-  if (isLoading || !draft) {
+  const denied =
+    error instanceof ApiError && (error.status === 403 || error.status === 401);
+  const ownerTeamValid = draft ? hasTeamIds(draft.owner_team_id ?? "") : false;
+
+  if (isLoading && !isError) {
     return (
       <div className="glint-center">
         <Spinner size="small" label={t.settingsLoadingSettings} />
       </div>
+    );
+  }
+
+  if (isError || !draft) {
+    return (
+      <SettingsPage>
+        <PageHeader title={t.settingsTabAppConfig} />
+        <SettingsCard title={t.settingsTabAppConfig}>
+          <div className="glint-section-body">
+            <MessageBar intent="error">
+              <MessageBarBody>
+                {denied ? t.appConfigDenied : t.settingsLoadFailed}
+              </MessageBarBody>
+            </MessageBar>
+            <div className="glint-row">
+              <Button
+                appearance="secondary"
+                disabled={isFetching}
+                icon={isFetching ? <Spinner size="tiny" /> : undefined}
+                onClick={() => void refetch()}
+              >
+                {t.retry}
+              </Button>
+            </div>
+          </div>
+        </SettingsCard>
+      </SettingsPage>
     );
   }
 
@@ -107,6 +168,30 @@ export function AppConfigSection() {
   return (
     <SettingsPage>
       <PageHeader title={t.settingsTabAppConfig} />
+
+      <SettingsCard title={t.brandingSiteTitle}>
+        <div className="glint-section-body">
+          <Field label={t.brandingSiteName}>
+            <Input
+              value={draft.site_name ?? ""}
+              onChange={(_, value) => set({ site_name: value.value })}
+            />
+          </Field>
+          <Field label={t.brandingLogoUrl}>
+            <Input
+              value={draft.site_logo_url ?? ""}
+              onChange={(_, value) => set({ site_logo_url: value.value })}
+            />
+          </Field>
+          {draft.site_logo_url && (
+            <img
+              className="glint-logo-preview"
+              src={draft.site_logo_url}
+              alt=""
+            />
+          )}
+        </div>
+      </SettingsCard>
 
       <SettingsCard title={t.appConfigPrismOAuth}>
         <div className="glint-section-body">
@@ -271,9 +356,11 @@ export function AppConfigSection() {
         <SettingsSaveFooter
           dirty={dirty}
           saving={save.isPending}
+          disabled={!ownerTeamValid}
           onDiscard={reset}
           onSave={() => {
-            void save.mutateAsync(draft);
+            if (!ownerTeamValid) return;
+            save.mutate(draft);
           }}
         />
       </SettingsCard>

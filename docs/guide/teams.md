@@ -8,12 +8,12 @@ Glint uses Prism teams for access control. Every todo set belongs to a team, and
 
 Four roles exist, from highest to lowest privilege:
 
-| Role           | Description                                                                     |
-| -------------- | ------------------------------------------------------------------------------- |
-| **Owner**      | Full access to everything including settings and permissions. Cannot be restricted. |
-| **Co-owner**   | Near-identical access to owner; can manage settings and permissions.            |
-| **Admin**      | Broad access by default; permissions are customizable by the owner.             |
-| **Member**     | Limited to their own content by default; can be expanded via permissions.       |
+| Role         | Description                                                                         |
+| ------------ | ----------------------------------------------------------------------------------- |
+| **Owner**    | Full access to everything including settings and permissions. Cannot be restricted. |
+| **Co-owner** | Near-identical access to owner; can manage settings and permissions.                |
+| **Admin**    | Broad access by default; permissions are customizable by the owner.                 |
+| **Member**   | Limited to their own content by default; can be expanded via permissions.           |
 
 Owner and co-owner permissions are always complete and unaffected by permission rules.
 
@@ -78,3 +78,5 @@ team_a, team_b
 ```
 
 When set via the `ALLOWED_TEAM_ID` environment variable, the value overrides any KV-stored setting and cannot be changed from the UI.
+
+Login admission is independent of `owner_team_id`, which controls global app config administration: only owners of the team(s) in `owner_team_id` can manage the app config. `owner_team_id` is required during initialization; an empty value on an existing instance disables global administration until set manually in KV `config:app`.

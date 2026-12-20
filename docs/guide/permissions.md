@@ -42,25 +42,25 @@ The first matching rule wins. Per-set overrides give you surgical control: tight
 
 ## Permission Keys
 
-| Key                   | Default: Admin | Default: Member | Description                                                  |
-| --------------------- | :------------: | :-------------: | ------------------------------------------------------------ |
-| `manage_settings`     |       No       |       No        | Edit site name, logo, branding, and app config               |
-| `manage_permissions`  |       No       |       No        | Edit permission rules (owner-only to grant)                  |
-| `manage_sets`         |      Yes       |       No        | Create, rename, delete, and reorder todo sets                |
-| `manage_set_links`    |      Yes       |       No        | Create and manage public share links for sets                |
-| `create_todos`        |      Yes       |       Yes       | Create new todos                                             |
-| `edit_own_todos`      |      Yes       |       Yes       | Edit todos the user created                                  |
-| `edit_any_todo`       |      Yes       |       No        | Edit todos created by others                                 |
-| `delete_own_todos`    |      Yes       |       Yes       | Delete todos the user created                                |
-| `delete_any_todo`     |      Yes       |       No        | Delete todos created by others                               |
-| `complete_any_todo`   |      Yes       |       No        | Toggle completion on others' todos                           |
-| `add_subtodos`        |      Yes       |       Yes       | Create nested sub-todos                                      |
-| `assign_todos`        |      Yes       |       Yes       | Assign or unassign a todo to/from team members (or yourself) |
-| `reorder_todos`       |      Yes       |       No        | Drag to reorder todos                                        |
-| `comment`             |      Yes       |       Yes       | Add comments to todos                                        |
-| `delete_own_comments` |      Yes       |       Yes       | Delete comments the user posted                              |
-| `delete_any_comment`  |      Yes       |       No        | Delete comments posted by others                             |
-| `view_todos`          |      Yes       |       Yes       | View todos in a set                                          |
+| Key                   | Default: Admin | Default: Member | Description                                                                    |
+| --------------------- | :------------: | :-------------: | ------------------------------------------------------------------------------ |
+| `manage_settings`     |       No       |       No        | Edit workspace settings (accent colour, defaults, etc.), not global app config |
+| `manage_permissions`  |       No       |       No        | Edit permission rules (owner-only to grant)                                    |
+| `manage_sets`         |      Yes       |       No        | Create, rename, delete, and reorder todo sets                                  |
+| `manage_set_links`    |      Yes       |       No        | Create and manage public share links for sets                                  |
+| `create_todos`        |      Yes       |       Yes       | Create new todos                                                               |
+| `edit_own_todos`      |      Yes       |       Yes       | Edit todos the user created                                                    |
+| `edit_any_todo`       |      Yes       |       No        | Edit todos created by others                                                   |
+| `delete_own_todos`    |      Yes       |       Yes       | Delete todos the user created                                                  |
+| `delete_any_todo`     |      Yes       |       No        | Delete todos created by others                                                 |
+| `complete_any_todo`   |      Yes       |       No        | Toggle completion on others' todos                                             |
+| `add_subtodos`        |      Yes       |       Yes       | Create nested sub-todos                                                        |
+| `assign_todos`        |      Yes       |       Yes       | Assign or unassign a todo to/from team members (or yourself)                   |
+| `reorder_todos`       |      Yes       |       No        | Drag to reorder todos                                                          |
+| `comment`             |      Yes       |       Yes       | Add comments to todos                                                          |
+| `delete_own_comments` |      Yes       |       Yes       | Delete comments the user posted                                                |
+| `delete_any_comment`  |      Yes       |       No        | Delete comments posted by others                                               |
+| `view_todos`          |      Yes       |       Yes       | View todos in a set                                                            |
 
 ---
 
@@ -115,6 +115,10 @@ Revoking `view_todos` hides a set's contents from that role. Users who navigate 
 
 ::: info
 Owner and Co-owner permissions cannot be restricted by any permission rule. Even if `manage_settings` is globally set to `false` for admins, an owner is never affected.
+:::
+
+::: tip
+Global app config (site-wide name/logo, OAuth, access control, session, welcome message) is not governed by `manage_settings`; only owners of a team in `owner_team_id` can manage it. `GET /api/teams/:teamId/permissions` reports this as `canManageAppConfig`.
 :::
 
 ---

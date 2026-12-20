@@ -22,7 +22,7 @@ bookmarking and the browser's back button all keep your place.
 
 ## Theme and appearance
 
-Each workspace can set a name, a logo and an accent colour in
+The site-wide name and logo are set in **Settings → App Config**. Each workspace sets its accent colour in
 **Settings → Branding**; the accent drives buttons, links, focus rings and
 selected states. The light/dark choice is yours, follows the OS setting by
 default, and applies before the first paint, so there is no flash.
@@ -109,10 +109,10 @@ Settings has its own section list on the left, each section its own URL:
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Preferences   | Keyboard bindings on/off, custom shortcuts and search prefixes, collapse completed, focus after create, focus on open, status detail, favicon behaviour, completion sound (default `https://ghsrc.wyf9.top/dl/todo-ding.mp3`), realtime transport |
 | Quick actions | The per-person and per-workspace quick-action rows                                                                                                                                                                                                |
-| Branding      | Name, logo, accent colour, default list name, team id                                                                                                                                                                                             |
+| Branding      | Accent colour, default list name, read-only team ID                                                                                                                                                                                               |
 | Permissions   | The role/permission matrix, global or per list                                                                                                                                                                                                    |
 | Share links   | Every share link in the workspace, with copy and delete                                                                                                                                                                                           |
-| App config    | Prism OAuth, access control, session and cache lifetimes, welcome message                                                                                                                                                                         |
+| App config    | Prism OAuth, access control, session and cache lifetimes, welcome message, site-wide name and logo                                                                                                                                                |
 
 Anything that edits a draft shows **Discard** and **Save changes** at the card's
 foot, and a small toast at the top of the page confirms the save.

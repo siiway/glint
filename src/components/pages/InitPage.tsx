@@ -14,6 +14,10 @@ import { api } from "../../lib/client";
 
 type Step = "config" | "confirm";
 
+function hasTeamIds(value: string): boolean {
+  return value.split(/[\s,;]+/).some((part) => part !== "");
+}
+
 export function InitPage({ onComplete }: { onComplete: () => void }) {
   const { t } = useI18n();
   const [step, setStep] = useState<Step>("config");
@@ -26,13 +30,15 @@ export function InitPage({ onComplete }: { onComplete: () => void }) {
     `${window.location.origin}/callback`,
   );
   const [allowedTeamId, setAllowedTeamId] = useState("");
+  const [ownerTeamId, setOwnerTeamId] = useState("");
   const [usePkce, setUsePkce] = useState(true);
   const [prismClientSecret, setPrismClientSecret] = useState("");
 
   const valid =
     prismBaseUrl.trim() !== "" &&
     prismClientId.trim() !== "" &&
-    (usePkce || prismClientSecret.trim() !== "");
+    (usePkce || prismClientSecret.trim() !== "") &&
+    hasTeamIds(ownerTeamId);
 
   const runSetup = async () => {
     setRunning(true);
@@ -46,6 +52,7 @@ export function InitPage({ onComplete }: { onComplete: () => void }) {
           prism_redirect_uri: prismRedirectUri.trim(),
           use_pkce: usePkce,
           allowed_team_id: allowedTeamId.trim(),
+          owner_team_id: ownerTeamId.trim(),
         },
       });
       onComplete();
@@ -131,6 +138,17 @@ export function InitPage({ onComplete }: { onComplete: () => void }) {
             />
           </Field>
 
+          <Field
+            label={`${t.appConfigOwnerTeamId} *`}
+            hint={t.appConfigOwnerTeamIdHint}
+          >
+            <Input
+              value={ownerTeamId}
+              onChange={(_, data) => setOwnerTeamId(data.value)}
+              placeholder={t.initAllowedTeamIdPlaceholder}
+            />
+          </Field>
+
           <Button
             appearance="primary"
             size="large"
@@ -155,6 +173,8 @@ export function InitPage({ onComplete }: { onComplete: () => void }) {
             <dd>{prismRedirectUri || t.initAutoDetect}</dd>
             <dt>{t.initAllowedTeamId}</dt>
             <dd>{allowedTeamId || t.initAllTeams}</dd>
+            <dt>{t.appConfigOwnerTeamId}</dt>
+            <dd>{ownerTeamId.trim()}</dd>
           </dl>
 
           <p className="glint-muted">{t.initConfirmText}</p>

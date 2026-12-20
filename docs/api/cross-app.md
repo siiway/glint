@@ -27,33 +27,33 @@ Each endpoint requires a specific Prism scope **and** the corresponding Glint ro
 The [Cross-App Integration guide](/guide/cross-app#importing-the-scope-definitions-into-prism) ships a copy-pasteable JSON block of all scope definitions, ready for Prism's **Import** dialog (Glint app → Permissions → Import).
 :::
 
-| Scope              | Endpoints permitted                                                         |
-| ------------------ | --------------------------------------------------------------------------- |
-| `read_todos`       | `GET /api/cross-app/me`                                                     |
-|                    | `GET /api/cross-app/teams/:teamId/sets`                                     |
-|                    | `GET /api/cross-app/teams/:teamId/sets/:setId/todos`                        |
-|                    | `GET /api/cross-app/teams/:teamId/todos/:todoId/comments`                   |
-|                    | `GET /api/cross-app/teams/:teamId/sets/:setId/export`                       |
-|                    | `GET /api/cross-app/teams/:teamId/sets/:setId/sse`                          |
-|                    | `* /api/cross-app/teams/:teamId/sets/:setId/ws` (WebSocket upgrade)         |
-| `create_todos`     | `POST /api/cross-app/teams/:teamId/sets/:setId/todos`                       |
-|                    | `POST /api/cross-app/teams/:teamId/sets/:setId/import` (append mode)        |
-| `edit_todos`       | `PATCH /api/cross-app/teams/:teamId/todos/:todoId` (title field only)       |
-| `complete_todos`   | `PATCH /api/cross-app/teams/:teamId/todos/:todoId` (completed field only)   |
-| `delete_todos`     | `DELETE /api/cross-app/teams/:teamId/todos/:todoId`                         |
-| `reorder_todos`    | `POST /api/cross-app/teams/:teamId/todos/reorder`                           |
-| `assign_todos`     | `PUT /api/cross-app/teams/:teamId/todos/:todoId/assignees`                  |
-| `manage_sets`      | `POST /api/cross-app/teams/:teamId/sets`                                    |
-|                    | `PATCH /api/cross-app/teams/:teamId/sets/:setId` (incl. auto-renew, timezone, split-completed) |
-|                    | `DELETE /api/cross-app/teams/:teamId/sets/:setId`                           |
-|                    | `POST /api/cross-app/teams/:teamId/sets/reorder`                            |
-|                    | `POST /api/cross-app/teams/:teamId/sets/import` (import-as-new-set)         |
-|                    | `POST /api/cross-app/teams/:teamId/sets/:setId/import` with `mode: "replace"` (also requires `create_todos`) |
-| `comment`          | `POST /api/cross-app/teams/:teamId/todos/:todoId/comments`                  |
-| `delete_comments`  | `DELETE /api/cross-app/teams/:teamId/todos/:todoId/comments/:commentId`     |
-| `read_settings`    | `GET /api/cross-app/teams/:teamId/settings`                                 |
-| `manage_settings`  | `PATCH /api/cross-app/teams/:teamId/settings`                               |
-| `write_todos`      | Legacy catch-all: accepted wherever `create_todos`, `edit_todos`, or `complete_todos` is required |
+| Scope             | Endpoints permitted                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| `read_todos`      | `GET /api/cross-app/me`                                                                                      |
+|                   | `GET /api/cross-app/teams/:teamId/sets`                                                                      |
+|                   | `GET /api/cross-app/teams/:teamId/sets/:setId/todos`                                                         |
+|                   | `GET /api/cross-app/teams/:teamId/todos/:todoId/comments`                                                    |
+|                   | `GET /api/cross-app/teams/:teamId/sets/:setId/export`                                                        |
+|                   | `GET /api/cross-app/teams/:teamId/sets/:setId/sse`                                                           |
+|                   | `* /api/cross-app/teams/:teamId/sets/:setId/ws` (WebSocket upgrade)                                          |
+| `create_todos`    | `POST /api/cross-app/teams/:teamId/sets/:setId/todos`                                                        |
+|                   | `POST /api/cross-app/teams/:teamId/sets/:setId/import` (append mode)                                         |
+| `edit_todos`      | `PATCH /api/cross-app/teams/:teamId/todos/:todoId` (title field only)                                        |
+| `complete_todos`  | `PATCH /api/cross-app/teams/:teamId/todos/:todoId` (completed field only)                                    |
+| `delete_todos`    | `DELETE /api/cross-app/teams/:teamId/todos/:todoId`                                                          |
+| `reorder_todos`   | `POST /api/cross-app/teams/:teamId/todos/reorder`                                                            |
+| `assign_todos`    | `PUT /api/cross-app/teams/:teamId/todos/:todoId/assignees`                                                   |
+| `manage_sets`     | `POST /api/cross-app/teams/:teamId/sets`                                                                     |
+|                   | `PATCH /api/cross-app/teams/:teamId/sets/:setId` (incl. auto-renew, timezone, split-completed)               |
+|                   | `DELETE /api/cross-app/teams/:teamId/sets/:setId`                                                            |
+|                   | `POST /api/cross-app/teams/:teamId/sets/reorder`                                                             |
+|                   | `POST /api/cross-app/teams/:teamId/sets/import` (import-as-new-set)                                          |
+|                   | `POST /api/cross-app/teams/:teamId/sets/:setId/import` with `mode: "replace"` (also requires `create_todos`) |
+| `comment`         | `POST /api/cross-app/teams/:teamId/todos/:todoId/comments`                                                   |
+| `delete_comments` | `DELETE /api/cross-app/teams/:teamId/todos/:todoId/comments/:commentId`                                      |
+| `read_settings`   | `GET /api/cross-app/teams/:teamId/settings`                                                                  |
+| `manage_settings` | `PATCH /api/cross-app/teams/:teamId/settings`                                                                |
+| `write_todos`     | Legacy catch-all: accepted wherever `create_todos`, `edit_todos`, or `complete_todos` is required            |
 
 The `write_todos` scope is kept for backward compatibility with existing integrations. New integrations should request the specific scopes they need.
 
@@ -77,7 +77,12 @@ Resolve the calling user from the bearer token. Useful for showing "logged in as
     "displayName": "Alice Liddell",
     "avatarUrl": "https://example.com/a.png",
     "teams": [
-      { "id": "team_id", "name": "Tea Party", "role": "owner", "avatarUrl": null }
+      {
+        "id": "team_id",
+        "name": "Tea Party",
+        "role": "owner",
+        "avatarUrl": null
+      }
     ]
   },
   "grantedScopes": ["read_todos", "create_todos", "..."]
@@ -119,11 +124,11 @@ List all todo sets in a team.
 
 **Errors:**
 
-| Status | Cause                                                   |
-| ------ | ------------------------------------------------------- |
-| `401`  | Missing, malformed, or expired bearer token             |
-| `403`  | Token lacks `read_todos` scope                          |
-| `403`  | User is not a member of `teamId`                        |
+| Status | Cause                                                                                             |
+| ------ | ------------------------------------------------------------------------------------------------- |
+| `401`  | Missing, malformed, or expired bearer token                                                       |
+| `403`  | Token lacks `read_todos` scope                                                                    |
+| `403`  | User is not a member of `teamId`                                                                  |
 | `403`  | Team membership unavailable — include `teams:read` in scope or have the user log in to Glint once |
 
 ---
@@ -140,9 +145,9 @@ Create a new todo set. Requires the `manage_sets` Glint permission.
 { "name": "Q3 Goals" }
 ```
 
-| Field  | Type   | Required | Description                        |
-| ------ | ------ | -------- | ---------------------------------- |
-| `name` | string | Yes      | Set name. Whitespace is trimmed.   |
+| Field  | Type   | Required | Description                      |
+| ------ | ------ | -------- | -------------------------------- |
+| `name` | string | Yes      | Set name. Whitespace is trimmed. |
 
 **Response `201`:**
 
@@ -159,12 +164,12 @@ Create a new todo set. Requires the `manage_sets` Glint permission.
 
 **Errors:**
 
-| Status | Cause                                              |
-| ------ | -------------------------------------------------- |
-| `400`  | `name` is missing or empty                         |
-| `401`  | Token missing or inactive                          |
-| `403`  | Token lacks `manage_sets` scope                    |
-| `403`  | User's `manage_sets` permission denied             |
+| Status | Cause                                  |
+| ------ | -------------------------------------- |
+| `400`  | `name` is missing or empty             |
+| `401`  | Token missing or inactive              |
+| `403`  | Token lacks `manage_sets` scope        |
+| `403`  | User's `manage_sets` permission denied |
 
 ---
 
@@ -176,10 +181,10 @@ Rename or reconfigure a set. Requires the `manage_sets` Glint permission, or the
 
 **Path parameters:**
 
-| Parameter | Description     |
-| --------- | --------------- |
-| `teamId`  | Prism team ID   |
-| `setId`   | Todo set ID     |
+| Parameter | Description   |
+| --------- | ------------- |
+| `teamId`  | Prism team ID |
+| `setId`   | Todo set ID   |
 
 **Request body (all fields optional, send only the ones you want to change):**
 
@@ -193,13 +198,13 @@ Rename or reconfigure a set. Requires the `manage_sets` Glint permission, or the
 }
 ```
 
-| Field            | Type    | Description                                                           |
-| ---------------- | ------- | --------------------------------------------------------------------- |
-| `name`           | string  | New name (whitespace trimmed, must not be empty if sent)              |
-| `autoRenew`      | boolean | Enable daily reset of completed todos                                 |
-| `renewTime`      | string  | `HH:MM` time of day for auto-renew                                    |
-| `timezone`       | string  | IANA timezone (empty = team default)                                  |
-| `splitCompleted` | boolean | Show completed root todos in their own section                        |
+| Field            | Type    | Description                                              |
+| ---------------- | ------- | -------------------------------------------------------- |
+| `name`           | string  | New name (whitespace trimmed, must not be empty if sent) |
+| `autoRenew`      | boolean | Enable daily reset of completed todos                    |
+| `renewTime`      | string  | `HH:MM` time of day for auto-renew                       |
+| `timezone`       | string  | IANA timezone (empty = team default)                     |
+| `splitCompleted` | boolean | Show completed root todos in their own section           |
 
 **Response `200`:**
 
@@ -209,13 +214,13 @@ Rename or reconfigure a set. Requires the `manage_sets` Glint permission, or the
 
 **Errors:**
 
-| Status | Cause                                                              |
-| ------ | ------------------------------------------------------------------ |
-| `400`  | No fields provided, or `name` is empty                             |
-| `401`  | Token missing or inactive                                          |
-| `403`  | Token lacks `manage_sets` scope                                    |
-| `403`  | User lacks `manage_sets` permission and does not own the set       |
-| `404`  | Set not found or does not belong to `teamId`                       |
+| Status | Cause                                                        |
+| ------ | ------------------------------------------------------------ |
+| `400`  | No fields provided, or `name` is empty                       |
+| `401`  | Token missing or inactive                                    |
+| `403`  | Token lacks `manage_sets` scope                              |
+| `403`  | User lacks `manage_sets` permission and does not own the set |
+| `404`  | Set not found or does not belong to `teamId`                 |
 
 ---
 
@@ -233,12 +238,12 @@ Delete a set and all its todos. Requires `manage_sets` permission, or the reques
 
 **Errors:**
 
-| Status | Cause                                                              |
-| ------ | ------------------------------------------------------------------ |
-| `401`  | Token missing or inactive                                          |
-| `403`  | Token lacks `manage_sets` scope                                    |
-| `403`  | User lacks `manage_sets` permission and does not own the set       |
-| `404`  | Set not found or does not belong to `teamId`                       |
+| Status | Cause                                                        |
+| ------ | ------------------------------------------------------------ |
+| `401`  | Token missing or inactive                                    |
+| `403`  | Token lacks `manage_sets` scope                              |
+| `403`  | User lacks `manage_sets` permission and does not own the set |
+| `404`  | Set not found or does not belong to `teamId`                 |
 
 ---
 
@@ -273,10 +278,10 @@ Export a set as Markdown, JSON, or YAML. Mirrors the native export endpoint.
 
 **Query params:**
 
-| Param             | Default | Description                                       |
-| ----------------- | ------- | ------------------------------------------------- |
-| `format`          | `md`    | One of `md`, `json`, `yaml`                       |
-| `includeComments` | `0`     | Set to `1` to include comments in the export      |
+| Param             | Default | Description                                  |
+| ----------------- | ------- | -------------------------------------------- |
+| `format`          | `md`    | One of `md`, `json`, `yaml`                  |
+| `includeComments` | `0`     | Set to `1` to include comments in the export |
 
 **Response `200`:**
 
@@ -444,10 +449,10 @@ Create a new todo. When `parentId` is provided, the `add_subtodos` Glint permiss
 }
 ```
 
-| Field      | Type   | Required | Description                                              |
-| ---------- | ------ | -------- | -------------------------------------------------------- |
-| `title`    | string | Yes      | The todo title. Whitespace is trimmed.                   |
-| `parentId` | string | No       | Parent todo ID. Requires `add_subtodos` permission.      |
+| Field      | Type   | Required | Description                                         |
+| ---------- | ------ | -------- | --------------------------------------------------- |
+| `title`    | string | Yes      | The todo title. Whitespace is trimmed.              |
+| `parentId` | string | No       | Parent todo ID. Requires `add_subtodos` permission. |
 
 **Response `201`:**
 
@@ -481,19 +486,19 @@ Create a new todo. When `parentId` is provided, the `add_subtodos` Glint permiss
 
 Update a todo's title or completion state. Each field requires its own scope and Glint permission:
 
-| Field       | Required scope                          | Required Glint permission                              |
-| ----------- | --------------------------------------- | ------------------------------------------------------ |
-| `title`     | `edit_todos` or `write_todos`           | `edit_own_todos` (own) / `edit_any_todo` (others')     |
-| `completed` | `complete_todos` or `write_todos`       | None for own todos; `complete_any_todo` for others'    |
+| Field       | Required scope                    | Required Glint permission                           |
+| ----------- | --------------------------------- | --------------------------------------------------- |
+| `title`     | `edit_todos` or `write_todos`     | `edit_own_todos` (own) / `edit_any_todo` (others')  |
+| `completed` | `complete_todos` or `write_todos` | None for own todos; `complete_any_todo` for others' |
 
 Both fields may be updated in a single request. Each is checked independently.
 
 **Path parameters:**
 
-| Parameter | Description    |
-| --------- | -------------- |
-| `teamId`  | Prism team ID  |
-| `todoId`  | Todo ID        |
+| Parameter | Description   |
+| --------- | ------------- |
+| `teamId`  | Prism team ID |
+| `todoId`  | Todo ID       |
 
 **Request body (all fields optional, at least one required):**
 
@@ -512,12 +517,12 @@ Both fields may be updated in a single request. Each is checked independently.
 
 **Errors:**
 
-| Status | Cause                                                                                |
-| ------ | ------------------------------------------------------------------------------------ |
-| `401`  | Token missing or inactive                                                            |
+| Status | Cause                                                                                                   |
+| ------ | ------------------------------------------------------------------------------------------------------- |
+| `401`  | Token missing or inactive                                                                               |
 | `403`  | Token lacks the required scope for the requested field (`edit_todos`/`complete_todos` or `write_todos`) |
-| `403`  | User's `edit_any_todo` or `complete_any_todo` permission denied                      |
-| `404`  | Todo not found or does not belong to `teamId`                                        |
+| `403`  | User's `edit_any_todo` or `complete_any_todo` permission denied                                         |
+| `404`  | Todo not found or does not belong to `teamId`                                                           |
 
 ---
 
@@ -599,12 +604,12 @@ unassign everyone. (Replaces the legacy single-user "claim" endpoint.)
 
 **Errors:**
 
-| Status | Cause                                                                  |
-| ------ | ---------------------------------------------------------------------- |
-| `401`  | Token missing or inactive                                             |
+| Status | Cause                                                                    |
+| ------ | ------------------------------------------------------------------------ |
+| `401`  | Token missing or inactive                                                |
 | `403`  | Token lacks `assign_todos` scope or user lacks `assign_todos` permission |
-| `404`  | Todo not found or does not belong to `teamId`                         |
-| `503`  | Database missing the `todo_assignees` table (run migrations)          |
+| `404`  | Todo not found or does not belong to `teamId`                            |
+| `503`  | Database missing the `todo_assignees` table (run migrations)             |
 
 ---
 
@@ -667,12 +672,12 @@ resolved and all of their memberships are queried).
 }
 ```
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `workspaces[].teamId` | string | Workspace (team) ID, or `personal:<userId>` for the personal space. |
-| `workspaces[].name` | string | Workspace display name. |
-| `workspaces[].kind` | `"team"` \| `"personal"` | Whether this is a team or the caller's personal space. |
-| `workspaces[].todos` | array | Incomplete todos assigned to the caller in that workspace. |
+| Field                 | Type                     | Description                                                         |
+| --------------------- | ------------------------ | ------------------------------------------------------------------- |
+| `workspaces[].teamId` | string                   | Workspace (team) ID, or `personal:<userId>` for the personal space. |
+| `workspaces[].name`   | string                   | Workspace display name.                                             |
+| `workspaces[].kind`   | `"team"` \| `"personal"` | Whether this is a team or the caller's personal space.              |
+| `workspaces[].todos`  | array                    | Incomplete todos assigned to the caller in that workspace.          |
 
 Completed todos are omitted (the assignment is retained but hidden).
 
@@ -725,9 +730,9 @@ Post a comment on a todo. Requires the `comment` Glint permission.
 { "body": "Looks good to me!" }
 ```
 
-| Field  | Type   | Required | Description                              |
-| ------ | ------ | -------- | ---------------------------------------- |
-| `body` | string | Yes      | Comment text. Whitespace is trimmed.     |
+| Field  | Type   | Required | Description                          |
+| ------ | ------ | -------- | ------------------------------------ |
+| `body` | string | Yes      | Comment text. Whitespace is trimmed. |
 
 **Response `201`:**
 
@@ -745,13 +750,13 @@ Post a comment on a todo. Requires the `comment` Glint permission.
 
 **Errors:**
 
-| Status | Cause                                            |
-| ------ | ------------------------------------------------ |
-| `400`  | `body` is missing or empty                       |
-| `401`  | Token missing or inactive                        |
-| `403`  | Token lacks `comment` scope                      |
-| `403`  | User's `comment` permission denied for this set  |
-| `404`  | Todo not found or does not belong to `teamId`    |
+| Status | Cause                                           |
+| ------ | ----------------------------------------------- |
+| `400`  | `body` is missing or empty                      |
+| `401`  | Token missing or inactive                       |
+| `403`  | Token lacks `comment` scope                     |
+| `403`  | User's `comment` permission denied for this set |
+| `404`  | Todo not found or does not belong to `teamId`   |
 
 ---
 
@@ -791,8 +796,6 @@ Read team settings. Available to any team member.
 ```json
 {
   "settings": {
-    "site_name": "Acme Todos",
-    "site_logo_url": "",
     "accent_color": "#6366f1",
     "default_set_name": "Not Grouped",
     "allow_member_create_sets": false,
@@ -803,11 +806,11 @@ Read team settings. Available to any team member.
 
 **Errors:**
 
-| Status | Cause                                  |
-| ------ | -------------------------------------- |
-| `401`  | Token missing or inactive              |
-| `403`  | Token lacks `read_settings` scope      |
-| `403`  | User is not a member of `teamId`       |
+| Status | Cause                             |
+| ------ | --------------------------------- |
+| `401`  | Token missing or inactive         |
+| `403`  | Token lacks `read_settings` scope |
+| `403`  | User is not a member of `teamId`  |
 
 ---
 
@@ -821,7 +824,6 @@ Update team settings. Requires the `manage_settings` Glint permission (owner or 
 
 ```json
 {
-  "site_name": "Acme Todos",
   "accent_color": "#6366f1",
   "default_set_name": "Inbox",
   "allow_member_create_sets": true,
@@ -831,14 +833,14 @@ Update team settings. Requires the `manage_settings` Glint permission (owner or 
 
 Only the fields listed below are accepted; any other keys are ignored:
 
-| Field                      | Type    | Description                                   |
-| -------------------------- | ------- | --------------------------------------------- |
-| `site_name`                | string  | Display name for the workspace                |
-| `site_logo_url`            | string  | URL for the workspace logo                    |
-| `accent_color`             | string  | CSS color value for the accent color          |
-| `default_set_name`         | string  | Default name for the ungrouped set            |
-| `allow_member_create_sets` | boolean | Whether members can create new sets           |
-| `default_timezone`         | string  | IANA timezone identifier                      |
+| Field                      | Type    | Description                          |
+| -------------------------- | ------- | ------------------------------------ |
+| `accent_color`             | string  | CSS color value for the accent color |
+| `default_set_name`         | string  | Default name for the ungrouped set   |
+| `allow_member_create_sets` | boolean | Whether members can create new sets  |
+| `default_timezone`         | string  | IANA timezone identifier             |
+
+Site-wide `site_name` and `site_logo_url` are in app config (`/api/init/config`), not workspace settings; `manage_settings` manages workspace settings only. A `PATCH` that includes `site_name` or `site_logo_url` returns `403`.
 
 **Response `200`:**
 
@@ -850,11 +852,11 @@ Only the fields listed below are accepted; any other keys are ignored:
 
 **Errors:**
 
-| Status | Cause                                          |
-| ------ | ---------------------------------------------- |
-| `401`  | Token missing or inactive                      |
-| `403`  | Token lacks `manage_settings` scope            |
-| `403`  | User's `manage_settings` permission denied     |
+| Status | Cause                                      |
+| ------ | ------------------------------------------ |
+| `401`  | Token missing or inactive                  |
+| `403`  | Token lacks `manage_settings` scope        |
+| `403`  | User's `manage_settings` permission denied |
 
 ---
 
@@ -889,11 +891,11 @@ WebSocket upgrade endpoint. Same event payloads as SSE.
 
 **Required scope:** `read_todos`
 
-| Status | Cause                                                        |
-| ------ | ------------------------------------------------------------ |
-| `200`  | `HEAD` probe — confirms the endpoint is reachable            |
-| `426`  | `GET` without `Upgrade: websocket` header                    |
-| `503`  | Durable Object binding `TODO_SYNC` is missing on the worker  |
+| Status | Cause                                                       |
+| ------ | ----------------------------------------------------------- |
+| `200`  | `HEAD` probe — confirms the endpoint is reachable           |
+| `426`  | `GET` without `Upgrade: websocket` header                   |
+| `503`  | Durable Object binding `TODO_SYNC` is missing on the worker |
 
 ---
 
@@ -905,21 +907,21 @@ All errors return JSON:
 { "error": "Human-readable description" }
 ```
 
-| Message fragment                                        | Meaning                                                    |
-| ------------------------------------------------------- | ---------------------------------------------------------- |
-| `"Token inactive or expired"`                           | Introspection returned `active: false`                     |
-| `"Missing required scope. Token must include one of: …"` | Token exists but lacks any of the required cross-app scopes |
-| `"Not a member of this team"`                           | User is not in the requested team                          |
-| `"Team membership unavailable"`                         | KV cache miss and no `teams:read` in token scope           |
-| `"No permission to view todos"`                         | User's `view_todos` permission is off for this set         |
-| `"No permission: create_todos"`                         | User's `create_todos` permission denied                    |
-| `"No permission: add_subtodos"`                         | User's `add_subtodos` permission denied                    |
-| `"No permission to edit this todo"`                     | Missing `edit_own_todos` or `edit_any_todo`                |
-| `"No permission to toggle completion"`                  | Missing `complete_any_todo` for another user's todo        |
-| `"No permission to delete this todo"`                   | Missing `delete_own_todos` or `delete_any_todo`            |
-| `"No permission to manage sets"`                        | User's `manage_sets` permission denied                     |
-| `"No permission to comment"`                            | User's `comment` permission denied for this set            |
-| `"No permission to delete this comment"`                | Missing `delete_own_comments` or `delete_any_comment`      |
-| `"No permission to manage settings"`                    | User's `manage_settings` permission denied                 |
-| `"Missing required scope: edit_todos or write_todos"`   | Tried to update `title` without the right scope            |
-| `"Missing required scope: complete_todos or write_todos"` | Tried to update `completed` without the right scope      |
+| Message fragment                                          | Meaning                                                     |
+| --------------------------------------------------------- | ----------------------------------------------------------- |
+| `"Token inactive or expired"`                             | Introspection returned `active: false`                      |
+| `"Missing required scope. Token must include one of: …"`  | Token exists but lacks any of the required cross-app scopes |
+| `"Not a member of this team"`                             | User is not in the requested team                           |
+| `"Team membership unavailable"`                           | KV cache miss and no `teams:read` in token scope            |
+| `"No permission to view todos"`                           | User's `view_todos` permission is off for this set          |
+| `"No permission: create_todos"`                           | User's `create_todos` permission denied                     |
+| `"No permission: add_subtodos"`                           | User's `add_subtodos` permission denied                     |
+| `"No permission to edit this todo"`                       | Missing `edit_own_todos` or `edit_any_todo`                 |
+| `"No permission to toggle completion"`                    | Missing `complete_any_todo` for another user's todo         |
+| `"No permission to delete this todo"`                     | Missing `delete_own_todos` or `delete_any_todo`             |
+| `"No permission to manage sets"`                          | User's `manage_sets` permission denied                      |
+| `"No permission to comment"`                              | User's `comment` permission denied for this set             |
+| `"No permission to delete this comment"`                  | Missing `delete_own_comments` or `delete_any_comment`       |
+| `"No permission to manage settings"`                      | User's `manage_settings` permission denied                  |
+| `"Missing required scope: edit_todos or write_todos"`     | Tried to update `title` without the right scope             |
+| `"Missing required scope: complete_todos or write_todos"` | Tried to update `completed` without the right scope         |

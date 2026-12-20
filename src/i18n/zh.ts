@@ -307,7 +307,11 @@ const zh: typeof en = {
 
   // Settings page
   settingsTitle: "设置",
-  settingsTabBranding: "品牌",
+  settingsTabBranding: "工作区设置",
+  copyTeamId: "复制团队 ID",
+  settingsLoadFailed: "设置加载失败，请稍后重试。",
+  appConfigDenied: "你没有查看或修改应用配置的权限。",
+  retry: "重试",
   settingsTabPreferences: "偏好",
   settingsTabAppConfig: "应用配置",
   settingsLoadingSettings: "加载设置...",
@@ -318,7 +322,7 @@ const zh: typeof en = {
   brandingSiteName: "站点名称",
   brandingLogoUrl: "Logo URL",
   brandingAccentColor: "强调色",
-  brandingDefaults: "默认设置",
+  brandingDefaults: "仅对当前工作区生效。",
   brandingDefaultSetName: "默认分组名称",
 
   // Settings - Permissions
@@ -354,7 +358,7 @@ const zh: typeof en = {
     "已通过 ALLOWED_TEAM_ID 环境变量设置，无法在此修改。",
   appConfigOwnerTeamId: "管理团队 ID",
   appConfigOwnerTeamIdHint:
-    "只有这些团队的 owner 才能查看 / 修改应用配置以及注册权限。留空则回退为「允许的团队 ID」。支持多个团队 ID，用逗号、分号或空格分隔。",
+    "必填。只有这些团队的所有者可以管理应用配置、站点品牌和注册权限。多个团队 ID 用逗号、分号或空格分隔。",
   appConfigWelcomeMessage: "欢迎消息",
   appConfigWelcomeMessageHint: "在每位用户登录后向其展示一次。留空则禁用。",
   welcomeDialogTitle: "欢迎",
@@ -376,8 +380,8 @@ const zh: typeof en = {
   appConfigRegisterPermissionsError: "注册失败：{error}",
 
   // Permission labels
-  permLabel_manage_settings: "管理设置",
-  permDesc_manage_settings: "编辑站点名称、Logo、品牌",
+  permLabel_manage_settings: "管理工作区设置",
+  permDesc_manage_settings: "编辑强调色、默认分组名称、时区和成员新建分组规则",
   permLabel_manage_permissions: "管理权限",
   permDesc_manage_permissions: "编辑权限规则",
   permLabel_manage_sets: "管理分组",
@@ -504,7 +508,7 @@ const zh: typeof en = {
   moveFailedGeneric: "移动失败。",
   settingsNavPreferences: "偏好",
   settingsNavActionBar: "快捷操作",
-  settingsNavBranding: "品牌",
+  settingsNavBranding: "工作区设置",
   settingsNavPermissions: "权限",
   settingsNavShareLinks: "分享链接",
   settingsNavAppConfig: "应用配置",
