@@ -1,67 +1,21 @@
 import { useMemo } from "react";
-import {
-  Toaster,
-  useToastController,
-  Toast,
-  ToastTitle,
-  ToastBody,
-  ToastFooter,
-  Button,
-} from "@fluentui/react-components";
-import type { ToastIntent } from "@fluentui/react-components";
+import { useToast } from "@siiway/ui-react";
 
-export const TOASTER_ID = "glint-toaster";
+/** The library's toast stack, deduplicated and capped at three.
+ *  Mounted once inside `UiProvider` in `app/Providers.tsx`. */
+export { ToastProvider } from "@siiway/ui-react";
 
-type ToastOptions = {
-  intent?: ToastIntent;
-  body?: string;
-  /** A single undo-style action shown at the toast's foot. */
-  action?: { label: string; onClick: () => void };
-  timeout?: number;
-};
-
-export function AppToaster() {
-  const { dispatchToast } = useToastController();
-  void dispatchToast;
-  return <Toaster toasterId={TOASTER_ID} position="bottom-end" limit={3} />;
-}
-
+/** A thin adapter over the library's `useToast`, keeping the intent helpers
+ *  (`notify.success` / `notify.error` / `notify.info`) the call sites use. */
 // eslint-disable-next-line react-refresh/only-export-components
 export function useNotify() {
-  const { dispatchToast } = useToastController(TOASTER_ID);
-
-  return useMemo(() => {
-    const notify = (title: string, options: ToastOptions = {}) => {
-      const { intent = "info", body, action, timeout = 5000 } = options;
-      dispatchToast(
-        <Toast>
-          <ToastTitle>{title}</ToastTitle>
-          {body && <ToastBody>{body}</ToastBody>}
-          {action && (
-            <ToastFooter>
-              <Button
-                appearance="transparent"
-                size="small"
-                onClick={() => {
-                  action.onClick();
-                }}
-              >
-                {action.label}
-              </Button>
-            </ToastFooter>
-          )}
-        </Toast>,
-        { intent, timeout },
-      );
-    };
-
-    return {
-      success: (title: string, options?: Omit<ToastOptions, "intent">) =>
-        notify(title, { ...options, intent: "success" }),
-      error: (title: string, options?: Omit<ToastOptions, "intent">) =>
-        notify(title, { ...options, intent: "error" }),
-      info: (title: string, options?: Omit<ToastOptions, "intent">) =>
-        notify(title, { ...options, intent: "info" }),
-    };
-  }, [dispatchToast]);
+  const notify = useToast();
+  return useMemo(
+    () => ({
+      success: (title: string) => notify(title, "success"),
+      error: (title: string) => notify(title, "error"),
+      info: (title: string) => notify(title, "info"),
+    }),
+    [notify],
+  );
 }

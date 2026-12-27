@@ -6,7 +6,7 @@ import { I18nProvider, useI18n } from "../i18n";
 import { AuthProvider } from "../lib/auth";
 import { setDocumentPageTitle } from "../lib/documentTitle";
 import { useAccentColor } from "../lib/accent";
-import { AppToaster } from "../lib/toast";
+import { ToastProvider } from "../lib/toast";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const ROUTER: UiRouter = {
@@ -37,8 +37,7 @@ function ThemedApp({ children }: { children: ReactNode }) {
       onPageTitle={setDocumentPageTitle}
     >
       <LocaleSync />
-      {children}
-      <AppToaster />
+      <ToastProvider maxVisible={3}>{children}</ToastProvider>
     </UiProvider>
   );
 }
