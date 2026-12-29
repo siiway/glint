@@ -22,6 +22,31 @@ body {
   min-height: 100%;
 }
 
+@media (max-width: 960px) {
+  aside:has(> .glint-sidebar) {
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.24s;
+  }
+
+  aside:has(> .glint-sidebar):not([inert]) {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  div:has(+ aside > .glint-sidebar) {
+    animation: glint-backdrop-in 0.2s ease-out;
+  }
+}
+
+@keyframes glint-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .glint-list-actions {
   max-width: calc(100vw - 24px);
 }
@@ -530,47 +555,14 @@ body {
 }
 
 .glint-todo {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
   min-height: 34px;
-  padding: 4px 6px 4px var(--glint-todo-indent, 4px);
+  padding: 4px 6px 4px 4px;
   border-radius: 6px;
   user-select: none;
   color: var(--colorNeutralForeground1);
-  transition: padding-left 0.12s ease;
-}
-
-.glint-todo-select {
-  position: absolute;
-  top: 50%;
-  left: var(--glint-todo-indent, 4px);
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.glint-todo.is-selecting {
-  padding-left: calc(var(--glint-todo-indent, 4px) + 24px);
-}
-
-.glint-todo.is-selecting .glint-todo-select {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .glint-todo:hover {
-    padding-left: calc(var(--glint-todo-indent, 4px) + 24px);
-  }
-
-  .glint-todo:hover .glint-todo-select {
-    opacity: 1;
-    pointer-events: auto;
-  }
 }
 
 .glint-todo:hover {

@@ -90,7 +90,6 @@ export function TodoRow(props: TodoRowProps) {
     "glint-todo",
     props.focused && "is-focused",
     props.selected && "is-selected",
-    props.selectionMode && "is-selecting",
     todo.completed && "is-completed",
     props.dragging && "is-dragging",
     props.dropHalf && `is-drop-${props.dropHalf}`,
@@ -163,11 +162,7 @@ export function TodoRow(props: TodoRowProps) {
     <>
       <div
         className={className}
-        style={
-          {
-            "--glint-todo-indent": `${props.depth * 22 + 4}px`,
-          } as React.CSSProperties
-        }
+        style={{ paddingLeft: `${props.depth * 22 + 4}px` }}
         role="listitem"
         tabIndex={0}
         aria-haspopup={available ? "menu" : undefined}
@@ -208,19 +203,6 @@ export function TodoRow(props: TodoRowProps) {
         onDrop={props.onDrop}
         onDragLeave={props.onDragLeave}
       >
-        <div className="glint-todo-select" data-no-focus>
-          <Checkbox
-            checked={props.selected}
-            aria-label={`${t.keyboardSelect}: ${todo.title}`}
-            title={`${t.keyboardSelect}: ${todo.title}`}
-            onChange={(event) => {
-              event.stopPropagation();
-              props.onToggleSelected(false);
-            }}
-            onClick={(event) => event.stopPropagation()}
-          />
-        </div>
-
         <div className="glint-todo-main">
           {props.hasChildren ? (
             <Button
@@ -246,16 +228,19 @@ export function TodoRow(props: TodoRowProps) {
           )}
 
           <Checkbox
-            checked={todo.completed}
-            disabled={!permissions.canToggle}
+            checked={props.selectionMode ? props.selected : todo.completed}
+            disabled={!props.selectionMode && !permissions.canToggle}
             aria-label={
-              todo.completed
-                ? `${t.actionMarkIncomplete}: ${todo.title}`
-                : `${t.actionMarkComplete}: ${todo.title}`
+              props.selectionMode
+                ? `${t.keyboardSelect}: ${todo.title}`
+                : todo.completed
+                  ? `${t.actionMarkIncomplete}: ${todo.title}`
+                  : `${t.actionMarkComplete}: ${todo.title}`
             }
             onChange={(event) => {
               event.stopPropagation();
-              props.onToggleComplete();
+              if (props.selectionMode) props.onToggleSelected(false);
+              else props.onToggleComplete();
             }}
             onClick={(event) => event.stopPropagation()}
           />

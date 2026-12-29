@@ -152,7 +152,6 @@ export function Shell({ children }: { children: ReactNode }) {
   } | null>(null);
   useEffect(() => {
     if (!isMobile) return;
-    const EDGE = 32;
     const THRESHOLD = 60;
     const onStart = (event: TouchEvent) => {
       if (event.touches.length !== 1) return;
@@ -163,13 +162,9 @@ export function Shell({ children }: { children: ReactNode }) {
           : event.target instanceof Node
             ? event.target.parentElement
             : null;
-      if (!drawerOpen && touch.clientX > EDGE) {
-        swipeRef.current = null;
-        return;
-      }
       if (
         target?.closest(
-          'input, textarea, select, [contenteditable="true"], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], .glint-sidebar-scroll',
+          'input, textarea, select, [contenteditable="true"], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]',
         )
       ) {
         swipeRef.current = null;
