@@ -154,6 +154,7 @@ export function QuickAdd({
           appearance="primary"
           icon={<AddRegular />}
           aria-label={isMobile ? t.add : undefined}
+          title={isMobile ? t.add : undefined}
           disabled={!value.trim() || create.isPending}
           onClick={submit}
         >

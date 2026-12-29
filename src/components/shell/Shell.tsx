@@ -157,7 +157,12 @@ export function Shell({ children }: { children: ReactNode }) {
     const onStart = (event: TouchEvent) => {
       if (event.touches.length !== 1) return;
       const touch = event.touches[0]!;
-      const target = event.target as Element | null;
+      const target =
+        event.target instanceof Element
+          ? event.target
+          : event.target instanceof Node
+            ? event.target.parentElement
+            : null;
       if (!drawerOpen && touch.clientX > EDGE) {
         swipeRef.current = null;
         return;
@@ -232,6 +237,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const openSet = (targetSetId: string) => {
     if (!spaceId) return;
+    setDrawerOpen(false);
     navigate(
       `/space/${encodeURIComponent(spaceId)}/set/${encodeURIComponent(targetSetId)}`,
     );

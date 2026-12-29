@@ -726,42 +726,54 @@ function TodoList() {
         title={t.refreshList}
         onClick={() => void refetch()}
       />
-      {hasPerm("create_todos") && (
+      {!isMobile && hasPerm("create_todos") && (
         <Button
           appearance="subtle"
           icon={<ArrowImportRegular />}
-          aria-label={t.todoImport}
-          title={t.todoImport}
           onClick={() => {
             setTransferMode("import");
             setTransferOpen(true);
           }}
         >
-          {isMobile ? null : t.todoImport}
+          {t.todoImport}
         </Button>
       )}
-      {hasPerm("view_todos") && (
+      {!isMobile && hasPerm("view_todos") && (
         <Button
           appearance="subtle"
           icon={<ArrowExportRegular />}
-          aria-label={t.todoExport}
-          title={t.todoExport}
           onClick={() => {
             setTransferMode("export");
             setTransferOpen(true);
           }}
         >
-          {isMobile ? null : t.todoExport}
+          {t.todoExport}
         </Button>
       )}
     </>
   );
 
+  const topbarActionsNode = useMemo(
+    () => <div className="glint-topbar-actions">{listActions}</div>,
+    // listActions is rebuilt each render; key the memo on its inputs instead.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      isFetching,
+      selectionMode,
+      hasPerm,
+      isMobile,
+      t.selectionMode,
+      t.refreshList,
+      t.todoImport,
+      t.todoExport,
+    ],
+  );
+
   useEffect(() => {
     if (!isMobile) return;
-    setTopbarActions(<div className="glint-topbar-actions">{listActions}</div>);
+    setTopbarActions(topbarActionsNode);
     return () => setTopbarActions(null);
-  });
+  }, [isMobile, topbarActionsNode, setTopbarActions]);
 
   const setTitle = currentSet?.name ?? "";
   useEffect(() => {
