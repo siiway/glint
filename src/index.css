@@ -257,6 +257,45 @@ body {
   font-weight: 600;
 }
 
+.glint-topbar-title-button {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  padding-inline: 4px;
+  font-weight: 400;
+}
+
+.glint-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-shrink: 0;
+}
+
+.glint-topbar-actions .fui-Button {
+  min-width: 32px;
+  padding-inline: 6px;
+}
+
+.glint-topbar-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 280px;
+  padding: 10px 12px;
+}
+
+.glint-topbar-meta-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--colorNeutralForeground1);
+}
+
+.glint-topbar-meta-text {
+  font-size: 12px;
+  color: var(--colorNeutralForeground3);
+}
+
 .glint-resizer {
   position: fixed;
   top: 0;
@@ -672,41 +711,6 @@ body {
   padding: 0;
 }
 
-.glint-assignees {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.glint-assignee + .glint-assignee {
-  margin-left: -6px;
-}
-
-.glint-assignee {
-  border: 1px solid var(--colorNeutralBackground1);
-  border-radius: 50%;
-}
-
-.glint-assignee-more {
-  margin-left: -6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 1px solid var(--colorNeutralBackground1);
-  background: var(--colorNeutralBackground4);
-  color: var(--colorNeutralForeground2);
-  font-size: 10px;
-  font-weight: 600;
-}
-
 .glint-comment-count {
   display: flex;
   align-items: center;
@@ -773,126 +777,6 @@ body {
   .glint-set-trailing {
     transition: none;
   }
-}
-
-.glint-mention-panel {
-  display: flex;
-  flex-direction: column;
-  padding: 4px;
-  min-width: 220px;
-}
-
-.glint-mention-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 8px;
-  border: none;
-  border-radius: 6px;
-  background: none;
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-}
-
-.glint-mention-row:hover {
-  background: var(--colorNeutralBackground3);
-}
-
-.glint-mention-name {
-  color: var(--colorNeutralForeground1);
-}
-
-/* ── Assigned to me ──────────────────────────────────────────────────────── */
-
-.glint-assigned {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.glint-assigned-group {
-  display: flex;
-  flex-direction: column;
-}
-
-.glint-assigned-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
-  border-bottom: 1px solid var(--colorNeutralStroke2);
-}
-
-.glint-assigned-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.glint-assigned-row {
-  padding-left: 34px;
-}
-
-/* ── Assignee picker ─────────────────────────────────────────────────────── */
-
-.glint-assign-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-}
-
-.glint-assign-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  max-height: 260px;
-  overflow-y: auto;
-}
-
-.glint-assign-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border: none;
-  border-radius: 6px;
-  background: none;
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-  color: var(--colorNeutralForeground1);
-}
-
-.glint-assign-row:hover {
-  background: var(--colorNeutralBackground3);
-}
-
-.glint-assign-row.is-checked {
-  background: var(--colorNeutralBackground1Selected);
-}
-
-.glint-assign-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.glint-assign-empty {
-  padding: 16px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--colorNeutralForeground3);
 }
 
 /* ── Comments ────────────────────────────────────────────────────────────── */
@@ -1542,5 +1426,34 @@ body {
 
   .glint-page-inner {
     padding: 16px 12px 32px;
+  }
+}
+
+@media (max-width: 768px) {
+  .glint-page-inner {
+    gap: 8px;
+    padding: 12px 10px 24px;
+  }
+
+  .glint-section-head {
+    margin: 4px 0 0;
+  }
+
+  .glint-section-head .fui-Button {
+    min-height: 28px;
+    padding-block: 2px;
+  }
+
+  .glint-quickadd {
+    padding: 4px 0;
+  }
+
+  .glint-quickadd > .fui-Button {
+    min-width: 32px;
+    padding-inline: 6px;
+  }
+
+  .glint-todo {
+    min-height: 38px;
   }
 }

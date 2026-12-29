@@ -7,10 +7,9 @@
 
 import type { Context } from "hono";
 import type { Bindings, Variables } from "../types";
-import { getTeamRole, isPersonalSpaceId } from "../auth";
-import { ensureDefaultSet, getAppConfig } from "../config";
+import { getTeamRole } from "../auth";
+import { ensureDefaultSet } from "../config";
 import { hasPermission } from "../permissions";
-import { resolveUserProfiles } from "../userProfileCache";
 import {
   buildTransferPayload,
   exportFormatExt,
@@ -19,7 +18,6 @@ import {
   serializeExport,
   type TransferTodo,
 } from "../transfer";
-import { supportsAssignees } from "../assignees";
 
 type Ctx = Context<{ Bindings: Bindings; Variables: Variables }>;
 
@@ -296,37 +294,11 @@ export const exportSet = async (c: Ctx): Promise<Response> => {
   const format = (c.req.query("format") || "md").toLowerCase();
   const includeComments = c.req.query("includeComments") === "1";
 
-  let nameMap: Record<string, string> = {};
-  if (await supportsAssignees(c.env.DB)) {
-    const assigneeRows = await c.env.DB.prepare(
-      "SELECT DISTINCT user_id FROM todo_assignees WHERE team_id = ? AND todo_id IN (SELECT id FROM todos WHERE set_id = ? AND team_id = ?)",
-    )
-      .bind(teamId, setId, teamId)
-      .all();
-    const assigneeIds = new Set(
-      assigneeRows.results.map((r) => r.user_id as string),
-    );
-    if (assigneeIds.size > 0) {
-      const config = await getAppConfig(c.env.KV);
-      const ids = isPersonalSpaceId(teamId, session.userId)
-        ? new Set([session.userId])
-        : assigneeIds;
-      ({ nameMap } = await resolveUserProfiles(
-        c.env.KV,
-        config,
-        session,
-        teamId,
-        ids,
-      ));
-    }
-  }
-
   const payload = await buildTransferPayload(
     c.env.DB,
     teamId,
     setId,
     includeComments,
-    nameMap,
   );
   if (!payload) return c.json({ error: "Set not found" }, 404);
 

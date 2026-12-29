@@ -4,8 +4,6 @@ export const ALL_ACTION_KEYS = [
   "add_subtodo",
   "edit",
   "complete",
-  "assign_self",
-  "assign",
   "comment",
   "move",
   "delete",
@@ -77,7 +75,7 @@ export function getEffectiveActions(
 ): ActionKey[] {
   if (Array.isArray(userActionBar)) {
     const valid = userActionBar.filter(isActionKey);
-    if (valid.length === userActionBar.length) return valid;
+    if (valid.length > 0 || userActionBar.length === 0) return valid;
   }
   return loadWorkspaceActionBar(spaceId) ?? siteDefault;
 }

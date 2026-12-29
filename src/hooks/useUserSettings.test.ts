@@ -41,6 +41,16 @@ describe("getEffectiveActions", () => {
     expect(loadWorkspaceActionBar(spaceId)).toBeNull();
     localStorage.removeItem(`glint_action_bar_ws_${spaceId}`);
   });
+
+  it("drops removed action keys from a saved preference", () => {
+    expect(
+      getEffectiveActions(spaceId, BUILTIN_SITE_DEFAULT, [
+        "edit",
+        "assign_self",
+        "complete",
+      ]),
+    ).toEqual(["edit", "complete"]);
+  });
 });
 
 describe("user settings cache", () => {

@@ -19,11 +19,6 @@ const TodoSetPage = lazy(() =>
     default: m.TodoSetPage,
   })),
 );
-const AssignedPage = lazy(() =>
-  import("../components/todo/AssignedPage").then((m) => ({
-    default: m.AssignedPage,
-  })),
-);
 const SettingsRoute = lazy(() =>
   import("../components/settings/SettingsRoute").then((m) => ({
     default: m.SettingsRoute,
@@ -105,19 +100,6 @@ export const routes: RouteObject[] = [
         <Shell>
           <Deferred>
             <TodoSetPage />
-          </Deferred>
-        </Shell>
-      </AppGate>
-    ),
-    errorElement: <ErrorElement />,
-  },
-  {
-    path: "/space/:spaceId/assigned",
-    element: (
-      <AppGate>
-        <Shell>
-          <Deferred>
-            <AssignedPage />
           </Deferred>
         </Shell>
       </AppGate>

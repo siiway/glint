@@ -63,11 +63,6 @@ const APP_SCOPES: ScopeItem[] = [
     zh: "调整待办顺序（拖拽排序）",
   },
   {
-    key: "claim_todos",
-    en: "Claim / unclaim todos",
-    zh: "认领 / 取消认领待办",
-  },
-  {
     key: "manage_sets",
     en: "Manage sets (create/rename/delete/reorder/configure, bulk import-export)",
     zh: "管理分组（新建/重命名/删除/排序/配置，批量导入导出）",

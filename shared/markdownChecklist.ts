@@ -1,8 +1,6 @@
 export type MarkdownChecklistTodo = {
   title: string;
   completed: boolean;
-  /** Display names of everyone this todo is assigned to. */
-  assigneeNames?: string[];
   comments?: string[];
   children?: MarkdownChecklistTodo[];
 };

@@ -210,7 +210,6 @@ export class TodoSync {
           title: msg.title,
           completed: false,
           sortOrder: -1,
-          assignees: [],
           commentCount: 0,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),

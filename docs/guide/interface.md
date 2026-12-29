@@ -10,7 +10,7 @@ everywhere, from the todo list to the command palette.
 
 A workspace opens with three regions:
 
-- **Sidebar**: the workspace switcher groups personal and team spaces. Assigned to me comes first, then a divider, then New list, Import list and the scrolling lists. Keyboard shortcuts and Settings stay above your account. Drag the edge or focus it and press `←` `→` to resize. At 960px and below the sidebar becomes a drawer.
+- **Sidebar**: the workspace switcher groups personal and team spaces. New list, Import list and the scrolling lists come first. Keyboard shortcuts and Settings stay above your account. Drag the edge or focus it and press `←` `→` to resize. At 960px and below the sidebar becomes a drawer.
 - **Page** — the list you are in, or the settings section you opened.
 - **Account menu** — theme (system / light / dark) and language, in the popover
   at the bottom of the sidebar.
@@ -31,7 +31,7 @@ default, and applies before the first paint, so there is no flash.
 
 ## Search
 
-Click Search or press `Ctrl+K` / `⌘K`, or `/` outside a text field, to open the palette. It groups workspaces, lists in the current workspace, and actions separately, and hides the current workspace and the current list from the results. Actions include **Assign to me**, toggle light/dark theme, **Settings** and **Keyboard shortcuts**. Matching is case-insensitive and works with Chinese and English text. Use `↑` `↓` to select and `Enter` to open.
+Click Search or press `Ctrl+K` / `⌘K`, or `/` outside a text field, to open the palette. It groups workspaces, lists in the current workspace, and actions separately, and hides the current workspace and the current list from the results. Actions include toggle light/dark theme, **Settings** and **Keyboard shortcuts**. Matching is case-insensitive and works with Chinese and English text. Use `↑` `↓` to select and `Enter` to open.
 
 Prefix filters narrow the palette: `@` for workspaces, `#` for lists, `!` for actions. Change them in the shortcut sheet (`?`) — each is a single distinct ASCII punctuation character — or with the `search_prefixes` account setting; `{}` restores the defaults `@`, `#`, `!`.
 
@@ -50,7 +50,6 @@ Prefix filters narrow the palette: `@` for workspaces, `#` for lists, `!` for ac
 | `n`                   | Focus the top quick-add input |
 | `o`                   | New todo below                |
 | `Enter`               | New sub-todo                  |
-| `a`                   | Assign                        |
 | `c`                   | Comments                      |
 | `m`                   | Move to another list          |
 | `d`                   | Delete (confirms first)       |
@@ -68,7 +67,7 @@ The arrow keys, `Ctrl+K`, `/`, `?`, `Esc` and `Shift+F10` are fixed and cannot b
 
 ## Lists
 
-List counts, assignees and comment counts sit at the right edge. Hover over the row to slide them left and reveal its actions. On touchscreens, tap the three dots to open the menu.
+List counts and comment counts sit at the right edge. Hover over the row to slide them left and reveal its actions. On touchscreens, tap the three dots to open the menu.
 The set of quick actions is yours: **Settings → Quick actions** chooses which
 ones show, per person and per workspace, with the site's defaults as the last
 fallback.

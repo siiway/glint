@@ -106,7 +106,6 @@ describe("resolveListKey", () => {
     const at = { focusedId: "a" };
     expect(press("Enter", at).action).toEqual({ type: "addChild" });
     expect(press("o", at).action).toEqual({ type: "addAfter" });
-    expect(press("a", at).action).toEqual({ type: "assign" });
     expect(press("c", at).action).toEqual({ type: "comment" });
     expect(press("m", at).action).toEqual({ type: "move" });
     expect(press(" ", at).action).toEqual({ type: "select" });

@@ -8,7 +8,6 @@ export const DEFAULT_KEYS = {
   create: "n",
   addAfter: "o",
   addChild: "Enter",
-  assign: "a",
   comment: "c",
   move: "m",
   delete: "d",
@@ -59,7 +58,15 @@ export function validShortcuts(value: unknown): value is Partial<KeyBindings> {
 }
 
 export function bindingsFor(overrides?: Partial<KeyBindings>): KeyBindings {
-  return validShortcuts(overrides)
-    ? { ...DEFAULT_KEYS, ...overrides }
+  if (!overrides || typeof overrides !== "object" || Array.isArray(overrides))
+    return { ...DEFAULT_KEYS };
+  const cleaned: Record<string, string> = {};
+  for (const [id, key] of Object.entries(overrides)) {
+    if (Object.hasOwn(DEFAULT_KEYS, id) && typeof key === "string") {
+      cleaned[id] = key;
+    }
+  }
+  return validShortcuts(cleaned)
+    ? { ...DEFAULT_KEYS, ...cleaned }
     : { ...DEFAULT_KEYS };
 }

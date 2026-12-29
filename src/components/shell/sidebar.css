@@ -78,13 +78,6 @@
   padding: 0 6px;
 }
 
-.glint-set-tree .glint-nav-pinned {
-  flex: 0 0 auto;
-  padding: 0 0 4px;
-  margin-bottom: 6px;
-  border-bottom: 1px solid var(--colorNeutralStroke2);
-}
-
 .glint-set-tree .glint-nav-sets-actions {
   display: flex;
   gap: 2px;

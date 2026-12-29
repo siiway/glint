@@ -13,7 +13,6 @@ import { ApiError } from "../../lib/http";
 
 const api = vi.hoisted(() => ({
   createTodo: vi.fn(),
-  setAssignees: vi.fn(),
 }));
 const notify = vi.hoisted(() => ({
   success: vi.fn(),
@@ -23,9 +22,6 @@ const notify = vi.hoisted(() => ({
 
 vi.mock("../../lib/client", () => ({ api }));
 vi.mock("../../lib/toast", () => ({ useNotify: () => notify }));
-vi.mock("../dialogs/AssigneePicker", () => ({
-  useTeamMembers: () => ({ data: { members: [] } }),
-}));
 vi.mock("@fluentui/react-icons", () => ({ AddRegular: () => null }));
 vi.mock("react-router-dom", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-router-dom")>()),

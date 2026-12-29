@@ -73,7 +73,6 @@ function todo(id: string, parentId: string | null, sortOrder: number): Todo {
     completed: false,
     sortOrder,
     commentCount: 0,
-    assignees: [],
     createdAt: "",
     updatedAt: "",
   };

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   FolderRegular,
-  PersonRegular,
   WeatherMoonRegular,
   WeatherSunnyRegular,
   KeyboardRegular,
@@ -75,12 +74,6 @@ export function CommandPalette({
       data: () => navigate(`/space/${encodeURIComponent(space.id)}`),
     }));
   const commands = [
-    {
-      key: "assignedToMe",
-      icon: <PersonRegular />,
-      run: () => navigate(`${base}/assigned`),
-      aliases: "assigned to me",
-    },
     {
       key: "sidebarSettings",
       icon: <SettingsRegular />,

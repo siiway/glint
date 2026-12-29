@@ -102,10 +102,6 @@ Glint 在 Cloudflare Worker 上提供 REST API。大多数端点需要通过会�
 | `PATCH`  | `/api/teams/:teamId/todos/:id`           | 更新待办事项（标题、完成状态、排序） |
 | `DELETE` | `/api/teams/:teamId/todos/:id`           | 删除待办事项（级联删除子待办）       |
 | `POST`   | `/api/teams/:teamId/todos/reorder`       | 批量更新待办事项排序                 |
-| `PUT`    | `/api/teams/:teamId/todos/:id/assignees` | 设置待办的被分配人（`assign_todos`） |
-| `GET`    | `/api/teams/:teamId/members`             | 列出可被分配的成员                   |
-| `GET`    | `/api/teams/:teamId/assigned-to-me`      | 分配给我的待办，按列表分组           |
-| `POST`   | `/api/teams/:teamId/assigned-expand`     | 持久化"分配给我"列表的展开状态       |
 
 ### 评论
 
@@ -153,8 +149,5 @@ Glint 在 Cloudflare Worker 上提供 REST API。大多数端点需要通过会�
 | `POST`   | `/api/cross-app/teams/:teamId/sets/:setId/todos`       | 创建待办事项（需要相应的跨应用 scope） |
 | `PATCH`  | `/api/cross-app/teams/:teamId/todos/:id`               | 更新待办事项（需要相应的跨应用 scope） |
 | `DELETE` | `/api/cross-app/teams/:teamId/todos/:todoId`           | 删除待办事项（需要相应的跨应用 scope） |
-| `PUT`    | `/api/cross-app/teams/:teamId/todos/:todoId/assignees` | 设置待办的被分配人（`assign_todos`）   |
-| `GET`    | `/api/cross-app/teams/:teamId/assigned-to-me`          | 分配给我的待办（单个工作区）           |
-| `GET`    | `/api/cross-app/assigned-to-me`                        | 分配给我的待办（所有工作区）           |
 
 此表仅列出最常用的跨应用端点；完整集合（分组、评论、设置、权限、概览/动态以及实时同步）见[跨应用集成](./cross-app)。

@@ -22,7 +22,6 @@ export type KeyAction =
   | { type: "create" }
   | { type: "addAfter" }
   | { type: "addChild" }
-  | { type: "assign" }
   | { type: "comment" }
   | { type: "move" }
   | { type: "delete" }
@@ -100,7 +99,6 @@ export function resolveListKey(ctx: KeyContext): KeyResult {
     case "addChild":
     case "edit":
     case "addAfter":
-    case "assign":
     case "comment":
     case "move":
     case "delete":

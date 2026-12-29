@@ -8,10 +8,8 @@ import type {
   SessionData,
 } from "../types";
 import { getTeamRole } from "../auth";
-import { getAppConfig } from "../config";
 import { hasPermission } from "../permissions";
 import { broadcast } from "../realtime";
-import { resolveAssignees } from "../assignees";
 
 type Ctx = Context<{ Bindings: Bindings; Variables: Variables }>;
 
@@ -123,16 +121,6 @@ export const listTodos = async (c: Ctx): Promise<Response> => {
     perms[key] = await hasPermission(c.env.DB, teamId, role, key, setId);
   }
 
-  const config = await getAppConfig(c.env.KV);
-  const assigneeMap = await resolveAssignees(
-    c.env.DB,
-    c.env.KV,
-    config,
-    session,
-    teamId,
-    result.results.map((r) => r.id as string),
-  );
-
   return c.json({
     todos: result.results.map((row) => {
       const id = row.id as string;
@@ -144,7 +132,6 @@ export const listTodos = async (c: Ctx): Promise<Response> => {
         completed: row.completed === 1,
         sortOrder: row.sort_order as number,
         commentCount: countMap[id] ?? 0,
-        assignees: assigneeMap.get(id) ?? [],
         createdAt: row.created_at as string,
         updatedAt: row.updated_at as string,
       };
@@ -240,7 +227,6 @@ export const createTodo = async (c: Ctx): Promise<Response> => {
     completed: false,
     sortOrder,
     commentCount: 0,
-    assignees: [],
     createdAt: now,
     updatedAt: now,
   };

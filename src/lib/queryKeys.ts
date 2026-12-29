@@ -8,7 +8,6 @@ export const queryKeys = {
   spaces: ["spaces"] as const,
   sets: (teamId: string) => ["sets", teamId] as const,
   todos: (teamId: string, setId: string) => ["todos", teamId, setId] as const,
-  members: (teamId: string) => ["members", teamId] as const,
   permissions: (teamId: string) => ["permissions", teamId] as const,
   effectivePermissions: (teamId: string, setId?: string) =>
     ["permissions", teamId, "me", setId ?? ""] as const,
@@ -18,5 +17,4 @@ export const queryKeys = {
     ["share-links", teamId, setId] as const,
   comments: (teamId: string, todoId: string) =>
     ["comments", teamId, todoId] as const,
-  assigned: (teamId: string) => ["assigned", teamId] as const,
 };

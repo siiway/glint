@@ -2,7 +2,6 @@ import type { Placement } from "../../shared/placement";
 import { createHttpClient, type ApiClientOptions } from "./http";
 import type {
   AppConfig,
-  AssignedResponse,
   Comment,
   EffectivePermissions,
   PermissionsData,
@@ -44,15 +43,6 @@ export type Branding = { site_name?: string; site_logo_url?: string };
 export type AppConfigResponse = { config: AppConfig };
 
 export type CommentsResponse = { comments: Comment[] };
-
-export type MembersResponse = {
-  members: {
-    userId: string;
-    name: string;
-    username: string;
-    avatarUrl: string | null;
-  }[];
-};
 
 export type ShareLinksResponse = { links: ShareLink[] };
 
@@ -197,24 +187,6 @@ export function createApiClient(options: ApiClientOptions = {}) {
         method: "POST",
         body,
       }),
-
-    // ── Assignees ───────────────────────────────────────────────────────────
-    listMembers: (teamId: string) =>
-      r<MembersResponse>(`/teams/${encodeURIComponent(teamId)}/members`),
-    setAssignees: (teamId: string, todoId: string, userIds: string[]) =>
-      r<{ assignees: Todo["assignees"] }>(
-        `/teams/${encodeURIComponent(teamId)}/todos/${encodeURIComponent(todoId)}/assignees`,
-        { method: "PUT", body: { userIds } },
-      ),
-    assignedToMe: (teamId: string) =>
-      r<AssignedResponse>(
-        `/teams/${encodeURIComponent(teamId)}/assigned-to-me`,
-      ),
-    persistAssignedExpand: (teamId: string, setId: string, expanded: boolean) =>
-      r<{ ok: boolean }>(
-        `/teams/${encodeURIComponent(teamId)}/assigned-expand`,
-        { method: "POST", body: { setId, expanded } },
-      ),
 
     // ── Comments ────────────────────────────────────────────────────────────
     listComments: (teamId: string, todoId: string) =>

@@ -45,44 +45,6 @@ If the set has **Split Completed Todos** enabled, completed todos move to a coll
 
 ---
 
-## Assignment
-
-Assignment lets you say "this is on these people." A todo can be assigned to
-**multiple** team members at once, and each assignee's avatar is shown on the
-todo row.
-
-- Use **Assign…** (action bar, or the row menu via right-click, `...` or `Shift+F10`) to open the
-  assignee picker — a search box over the team's members, with a checkmark on
-  everyone currently assigned. Ticking a member assigns them; unticking removes them. Everyone
-  currently assigned shows a check.
-- Use **Assign to me** / **Unassign me** for the one-click self-assign shortcut.
-  (This replaces the old "claim" feature; existing claims were migrated to
-  self-assignments.)
-
-Assignments sync in realtime via the `todo:assigned` event, so everyone viewing
-the set sees the change instantly.
-
-Requires: `assign_todos` permission.
-
----
-
-## Assigned to me
-
-A pinned **Assigned to me** category sits at the top of the sidebar, above your
-todo lists. It gathers every incomplete todo assigned to you in the current
-workspace, grouped by todo list. Each list group can be collapsed or expanded
-(MS To Do style); the expand/collapse state is remembered per user in the
-background.
-
-You can complete a todo directly from this view. Completing it keeps the
-assignment but removes it from the list (completed todos are hidden here).
-
-Derived apps can read the same data across **all** your workspaces through the
-cross-app [`GET /api/cross-app/assigned-to-me`](../api/cross-app#get-api-cross-app-assigned-to-me)
-endpoint, which partitions results by workspace.
-
----
-
 ## Inline Editing
 
 1. Open the row menu (right-click, `...` or `Shift+F10`) and click **Edit**.
@@ -169,7 +131,7 @@ Multi-select allows bulk actions across many todos at once.
 
 ## Context Menu
 
-Right-click a todo, press `Shift+F10` or the menu key while it is focused, or click its `...` button — all three open the same menu. It lists the available actions (add before / after / sub-todo, comment, edit, assign, assign to me, complete, move, delete), plus **Expand all** and **Collapse all** for nested todos and the completed section, filtered by your permissions (actions you lack are hidden).
+Right-click a todo, press `Shift+F10` or the menu key while it is focused, or click its `...` button — all three open the same menu. It lists the available actions (add before / after / sub-todo, comment, edit, complete, move, delete), plus **Expand all** and **Collapse all** for nested todos and the completed section, filtered by your permissions (actions you lack are hidden).
 
 Inside the inline title editor the browser's own menu is left alone.
 
@@ -197,7 +159,6 @@ The arrow keys, `Ctrl+K`, `/`, `?`, `Esc` and `Shift+F10` are fixed and cannot b
 | `n`                   | Focus the top quick-add input        |
 | `o`                   | Add a todo below the focused one     |
 | `Enter`               | Add a sub-todo under the focused one |
-| `a`                   | Assign the focused todo              |
 | `c`                   | Open its comments                    |
 | `m`                   | Move it to another list              |
 | `d`                   | Delete it (asks first)               |
@@ -211,14 +172,10 @@ Clicking a row focuses it, so the keys act on what you can see. `Shift+click`
 range-selects. In a text field, `Enter` submits and `Esc` cancels, and the
 list keys stay out of the way.
 
-**Quick add** understands `@username`: typing `@ada` offers the team's members
-and picking one assigns the new todo as it is created.
-
 **Search** (`Ctrl+K`, `⌘K` or `/`, outside a text field) opens the palette:
 workspaces, lists in the current workspace and actions are grouped separately,
 and the current workspace and current list are hidden. Actions include
-**Assign to me**, toggle light/dark theme, **Settings** and **Keyboard
-shortcuts**. Matching is case-insensitive and supports Chinese and English text.
+toggle light/dark theme, **Settings** and **Keyboard shortcuts**. Matching is case-insensitive and supports Chinese and English text.
 Prefixes narrow the results: `@` workspaces, `#` lists, `!` actions; change them
 in the `?` shortcut sheet or with the `search_prefixes` account setting (`{}`
 restores defaults). Use `↑` `↓` and `Enter`.

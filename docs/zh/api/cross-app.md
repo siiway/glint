@@ -40,10 +40,6 @@ Glint 通过调用 Prism 的 introspect 接口（`/api/oauth/introspect`）验�
 | `complete_todos`  | `PATCH /api/cross-app/teams/:teamId/todos/:todoId`（仅 completed）|
 | `delete_todos`    | `DELETE /api/cross-app/teams/:teamId/todos/:todoId`             |
 | `reorder_todos`   | `POST /api/cross-app/teams/:teamId/todos/reorder`               |
-| `assign_todos`    | `PUT /api/cross-app/teams/:teamId/todos/:todoId/assignees`      |
-|                   | `GET /api/cross-app/teams/:teamId/members`（`read_todos`）      |
-|                   | `GET /api/cross-app/teams/:teamId/assigned-to-me`（`read_todos`）|
-|                   | `GET /api/cross-app/assigned-to-me`（`read_todos`，跨所有工作区）|
 | `manage_sets`     | `POST /api/cross-app/teams/:teamId/sets`                        |
 |                   | `PATCH /api/cross-app/teams/:teamId/sets/:setId`（含自动续期、时区、分隔已完成）|
 |                   | `DELETE /api/cross-app/teams/:teamId/sets/:setId`               |
@@ -128,14 +124,6 @@ Glint 通过调用 Prism 的 introspect 接口（`/api/oauth/introspect`）验�
       "completed": false,
       "sortOrder": 1,
       "commentCount": 2,
-      "assignees": [
-        {
-          "userId": "user_id",
-          "name": "显示名称",
-          "username": "handle",
-          "avatarUrl": "https://example.com/a.png"
-        }
-      ],
       "createdAt": "2026-04-01T10:00:00.000Z",
       "updatedAt": "2026-04-01T10:00:00.000Z"
     },
@@ -147,7 +135,6 @@ Glint 通过调用 Prism 的 introspect 接口（`/api/oauth/introspect`）验�
       "completed": true,
       "sortOrder": 1,
       "commentCount": 0,
-      "assignees": [],
       "createdAt": "2026-04-01T10:05:00.000Z",
       "updatedAt": "2026-04-02T08:00:00.000Z"
     }
@@ -155,57 +142,7 @@ Glint 通过调用 Prism 的 introspect 接口（`/api/oauth/introspect`）验�
 }
 ```
 
-返回的待办列表是扁平结构。子待办的 `parentId` 指向其父待办。被分配人的 `name` / `username` / `avatarUrl` 在团队空间中通过 Prism 解析；个人空间下仅解析当前调用者。
-
----
-
-## `GET /api/cross-app/assigned-to-me`
-
-返回分配给调用方的所有**跨工作区**未完成待办，按工作区划分。衍生应用可用此接口构建跨
-工作区的"我的工作"视图。
-
-**所需 scope：** `read_todos`（无团队路径参数——解析令牌用户并查询其全部成员身份）。
-
-**响应 `200`：**
-
-```json
-{
-  "workspaces": [
-    {
-      "teamId": "team-uuid",
-      "name": "Acme Engineering",
-      "kind": "team",
-      "todos": [
-        {
-          "id": "todo-uuid",
-          "setId": "set-uuid",
-          "setName": "Sprint 12",
-          "parentId": null,
-          "title": "Set up CI pipeline",
-          "updatedAt": "2026-04-01T10:00:00.000Z"
-        }
-      ]
-    },
-    {
-      "teamId": "personal:user-uuid",
-      "name": "Ada Lovelace",
-      "kind": "personal",
-      "todos": []
-    }
-  ]
-}
-```
-
-已完成的待办不会返回（分配关系保留但隐藏）。
-
-**错误：**
-
-| 状态码 | 原因                                               |
-| ------ | -------------------------------------------------- |
-| `401`  | Token 缺失或无效                                   |
-| `403`  | scope 或团队成员关系不足                           |
-| `403`  | 用户对该分组的 `view_todos` 权限被拒绝             |
-| `404`  | 待办分组不存在或不属于 `teamId`                    |
+返回的待办列表是扁平结构。子待办的 `parentId` 指向其父待办。
 
 ---
 

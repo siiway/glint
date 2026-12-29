@@ -46,7 +46,7 @@
 | `collapse_completed`     | boolean                   | 为 `true` 时，「分离已完成待办」的区域初始处于折叠状态。默认 `false`。                                                                                                                                        |
 | `focus_after_create`     | boolean                   | 为 `true` 时，顶部快速新建后焦点留在输入框中以便继续输入；为 `false` 时焦点回到列表中的新任务。默认 `true`。                                                                                                  |
 | `focus_on_open`          | boolean                   | 为 `true` 时，切换列表自动聚焦顶部快速新建输入框。默认 `false`。                                                                                                                                              |
-| `shortcuts`              | object                    | 列表快捷键的部分覆盖对象。键名：`prev`、`next`、`first`、`last`、`toggle`、`edit`、`create`、`addAfter`、`addChild`、`assign`、`comment`、`move`、`delete`、`select`、`prevSet`、`nextSet`。`{}` 恢复默认值。 |
+| `shortcuts`              | object                    | 列表快捷键的部分覆盖对象。键名：`prev`、`next`、`first`、`last`、`toggle`、`edit`、`create`、`addAfter`、`addChild`、`comment`、`move`、`delete`、`select`、`prevSet`、`nextSet`。`{}` 恢复默认值。 |
 | `search_prefixes`        | object                    | 搜索面板的前缀字符：`{ spaces, sets, actions }`，每项为一个互不相同的 ASCII 标点符号。默认值：`@`、`#`、`!`。`{}` 恢复默认值。                                                                                |
 
 **错误响应：**
@@ -86,7 +86,7 @@
 
 | 字段                     | 约束                                                                                                                                                                                                                    |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `action_bar`             | 有效操作键的数组：`add_before`、`add_after`、`add_subtodo`、`edit`、`complete`、`assign_self`、`assign`、`comment`、`move`、`delete`。传递 `null` 以重置为工作区/站点默认值。                                           |
+| `action_bar`             | 有效操作键的数组：`add_before`、`add_after`、`add_subtodo`、`edit`、`complete`、`comment`、`move`、`delete`。传递 `null` 以重置为工作区/站点默认值。                                           |
 | `realtime_transport`     | 其中之一：`"ws"`、`"sse"`、`"auto"`。                                                                                                                                                                                   |
 | `workspace_favicon`      | 布尔值。                                                                                                                                                                                                                |
 | `detailed_status`        | 布尔值。                                                                                                                                                                                                                |
@@ -96,7 +96,7 @@
 | `collapse_completed`     | 布尔值。                                                                                                                                                                                                                |
 | `focus_after_create`     | 布尔值。                                                                                                                                                                                                                |
 | `focus_on_open`          | 布尔值。                                                                                                                                                                                                                |
-| `shortcuts`              | 快捷键覆盖对象（部分键位）；每个键为 `prev`、`next`、`first`、`last`、`toggle`、`edit`、`create`、`addAfter`、`addChild`、`assign`、`comment`、`move`、`delete`、`select`、`prevSet`、`nextSet` 之一。`{}` 恢复默认值。 |
+| `shortcuts`              | 快捷键覆盖对象（部分键位）；每个键为 `prev`、`next`、`first`、`last`、`toggle`、`edit`、`create`、`addAfter`、`addChild`、`comment`、`move`、`delete`、`select`、`prevSet`、`nextSet` 之一。`{}` 恢复默认值。 |
 | `search_prefixes`        | 包含 `spaces`、`sets`、`actions` 的对象；每项为一个互不相同的 ASCII 标点符号（默认 `@`、`#`、`!`）。`{}` 恢复默认值。                                                                                                   |
 
 **响应：**

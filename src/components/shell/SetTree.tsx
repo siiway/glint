@@ -14,12 +14,10 @@ import {
   ArrowDownRegular,
   DeleteRegular,
   FolderRegular,
-  MailRegular,
   MoreHorizontalRegular,
   RenameRegular,
   SettingsRegular,
 } from "@fluentui/react-icons";
-import { Link, useLocation } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "../../i18n";
 import { api } from "../../lib/client";
@@ -58,7 +56,6 @@ export function SetTree({
   const notify = useNotify();
   const queryClient = useQueryClient();
   const { confirm, confirmDialog } = useConfirm();
-  const location = useLocation();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -134,9 +131,6 @@ export function SetTree({
     ? (sets.find((set) => set.id === linksSetId) ?? null)
     : null;
 
-  const assignedActive =
-    location.pathname === `/space/${encodeURIComponent(spaceId)}/assigned`;
-
   const handleDrop = (targetIndex: number) => {
     setDropHint(null);
     if (dragIndex === null || dragIndex === targetIndex) {
@@ -199,16 +193,6 @@ export function SetTree({
 
   return (
     <div className="glint-set-tree glint-nav-sets">
-      <div className="glint-nav-pinned">
-        <Link
-          to={`/space/${encodeURIComponent(spaceId)}/assigned`}
-          className={`glint-nav-item${assignedActive ? " is-active" : ""}`}
-        >
-          <MailRegular className="glint-nav-item-icon" />
-          <span className="glint-nav-item-text">{t.assignedToMe}</span>
-        </Link>
-      </div>
-
       <div className="glint-nav-sets-actions">
         <Button
           appearance="subtle"

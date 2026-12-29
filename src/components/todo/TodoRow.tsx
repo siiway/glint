@@ -1,6 +1,5 @@
 import { useCallback, type MouseEvent } from "react";
 import {
-  Avatar,
   Button,
   Checkbox,
   Menu,
@@ -23,8 +22,6 @@ import {
   DeleteRegular,
   EditRegular,
   MoreHorizontalRegular,
-  PeopleRegular,
-  PersonAvailableRegular,
 } from "@fluentui/react-icons";
 import type { useContextMenu } from "../../hooks/useContextMenu";
 import { useI18n } from "../../i18n";
@@ -36,7 +33,6 @@ export type TodoRowPermissions = {
   canEdit: boolean;
   canDelete: boolean;
   canMove: boolean;
-  canAssign: boolean;
   canComment: boolean;
   canAddChild: boolean;
   canAddSibling: boolean;
@@ -54,7 +50,6 @@ export type TodoRowProps = {
   editTitle: string;
   actions: ActionKey[];
   permissions: TodoRowPermissions;
-  isAssignedToMe: boolean;
   draggable: boolean;
   dragging: boolean;
   dropHalf: "above" | "below" | "inside" | null;
@@ -67,7 +62,6 @@ export type TodoRowProps = {
   onSaveEdit: () => void;
   onCancelEdit: () => void;
   onAction: (key: ActionKey, todo: Todo) => void;
-  onOpenAssignees: () => void;
   onOpenComments: () => void;
   menu: ReturnType<typeof useContextMenu<string>>;
   onExpandAll?: () => void;
@@ -117,12 +111,6 @@ export function TodoRow(props: TodoRowProps) {
           return t.edit;
         case "complete":
           return todo.completed ? t.actionMarkIncomplete : t.actionMarkComplete;
-        case "assign_self":
-          return props.isAssignedToMe
-            ? t.actionUnassignSelf
-            : t.actionAssignSelf;
-        case "assign":
-          return t.actionAssign;
         case "comment":
           return t.actionComments;
         case "move":
@@ -131,7 +119,7 @@ export function TodoRow(props: TodoRowProps) {
           return t.delete;
       }
     },
-    [t, todo.completed, props.isAssignedToMe],
+    [t, todo.completed],
   );
 
   const allowed = useCallback(
@@ -146,9 +134,6 @@ export function TodoRow(props: TodoRowProps) {
           return permissions.canEdit;
         case "complete":
           return permissions.canToggle;
-        case "assign_self":
-        case "assign":
-          return permissions.canAssign;
         case "comment":
           return permissions.canComment;
         case "move":
@@ -294,38 +279,6 @@ export function TodoRow(props: TodoRowProps) {
           }
         >
           <div className="glint-todo-meta">
-            {!props.editing && todo.assignees.length > 0 && (
-              <button
-                type="button"
-                className="glint-assignees"
-                data-no-focus
-                aria-label={t.actionAssign}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  props.onOpenAssignees();
-                }}
-              >
-                {todo.assignees.slice(0, 3).map((assignee) => (
-                  <Avatar
-                    key={assignee.userId}
-                    size={20}
-                    className="glint-assignee"
-                    name={assignee.name || assignee.username || undefined}
-                    image={
-                      assignee.avatarUrl
-                        ? { src: assignee.avatarUrl }
-                        : undefined
-                    }
-                  />
-                ))}
-                {todo.assignees.length > 3 && (
-                  <span className="glint-assignee-more">
-                    +{todo.assignees.length - 3}
-                  </span>
-                )}
-              </button>
-            )}
-
             {!props.editing && todo.commentCount > 0 && (
               <button
                 type="button"
@@ -454,8 +407,6 @@ const ALL_MENU_ITEMS: ActionKey[] = [
   "add_subtodo",
   "comment",
   "edit",
-  "assign_self",
-  "assign",
   "complete",
   "move",
   "delete",
@@ -473,10 +424,6 @@ function iconOf(key: ActionKey) {
       return <EditRegular />;
     case "complete":
       return <CheckmarkCircleRegular />;
-    case "assign_self":
-      return <PersonAvailableRegular />;
-    case "assign":
-      return <PeopleRegular />;
     case "comment":
       return <CommentRegular />;
     case "move":

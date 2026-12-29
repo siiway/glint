@@ -75,7 +75,7 @@ await page.waitForTimeout(1200);
 const focusedAfter = await page.locator(".glint-todo.is-focused").count();
 check("focus survives the deletion", focusedAfter === 1);
 
-// A quick-add with an unknown @mention still creates the todo.
+// A quick-add title containing @ creates the todo.
 const quickAdd = page.locator(".glint-quickadd input").first();
 const mentionTitle = `Mention ${Date.now()}`;
 await quickAdd.fill(`${mentionTitle} @nobody-here`);
@@ -88,7 +88,7 @@ await page.waitForFunction(
   mentionTitle,
   { timeout: 15000 },
 );
-check("quick add survives an unknown mention", true);
+check("quick add accepts a title containing @", true);
 
 // The command palette closes on Escape and stays closed.
 await page.keyboard.press("Control+k");

@@ -1,12 +1,5 @@
 export type TeamRole = "owner" | "co-owner" | "admin" | "member";
 
-export type Assignee = {
-  userId: string;
-  name: string | null;
-  username: string | null;
-  avatarUrl: string | null;
-};
-
 export type Todo = {
   id: string;
   userId: string;
@@ -15,17 +8,9 @@ export type Todo = {
   completed: boolean;
   sortOrder: number;
   commentCount: number;
-  assignees: Assignee[];
 
   createdAt: string;
   updatedAt: string;
-};
-
-export type TeamMember = {
-  userId: string;
-  name: string;
-  username: string;
-  avatarUrl: string | null;
 };
 
 export type TodoSet = {
@@ -173,26 +158,6 @@ export type UserSettings = {
   focus_on_open?: boolean;
 };
 
-export type AssignedGroup = {
-  setId: string;
-  setName: string | null;
-  todos: {
-    id: string;
-    setId: string;
-    parentId: string | null;
-    title: string;
-    userId: string;
-    completed: boolean;
-    createdAt: string;
-    updatedAt: string;
-  }[];
-};
-
-export type AssignedResponse = {
-  groups: AssignedGroup[];
-  expand: Record<string, boolean>;
-};
-
 export type RealtimeEvent =
   | { type: "todo:created"; setId: string; todo: Todo }
   | {
@@ -206,7 +171,6 @@ export type RealtimeEvent =
       setId: string;
       items: { id: string; sortOrder: number }[];
     }
-  | { type: "todo:assigned"; setId?: string; id: string; assignees: Assignee[] }
   | {
       type: "todo:moved";
       setId: string;
@@ -222,5 +186,3 @@ export type RealtimeEvent =
       toSetId?: string;
     }
   | { type: "realtime:ready" };
-
-export const ASSIGNED_VIEW_ID = "assigned-to-me";

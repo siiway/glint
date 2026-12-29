@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { api } from "../lib/client";
 import { queryKeys } from "../lib/queryKeys";
-import type { Assignee, Todo, TodoListResponse, User } from "../types";
+import type { Todo, TodoListResponse } from "../types";
 
 /** Ids of a todo and everything under it, so a subtree updates together. */
 export function subtreeIds(todos: Todo[], rootId: string): Set<string> {
@@ -66,7 +66,6 @@ export function useTodos(
 export function useTodoMutations(
   teamId: string,
   setId: string,
-  user: User | null | undefined,
   playCompletionSound: () => void,
 ) {
   const queryClient = useQueryClient();
@@ -216,56 +215,6 @@ export function useTodoMutations(
     onSettled: () => void invalidate(),
   });
 
-  const setAssignees = useMutation({
-    mutationFn: (body: { todoId: string; userIds: string[] }) =>
-      api.setAssignees(teamId, body.todoId, body.userIds),
-    onMutate: async ({ todoId, userIds }) => {
-      const previous = await snapshot();
-      const current = previous?.todos.find((item) => item.id === todoId);
-      const known = new Map(
-        (current?.assignees ?? []).map((assignee) => [
-          assignee.userId,
-          assignee,
-        ]),
-      );
-      const next: Assignee[] = userIds.map(
-        (userId) =>
-          known.get(userId) ??
-          (user && user.id === userId
-            ? {
-                userId,
-                name: user.displayName || user.username || null,
-                username: user.username ?? null,
-                avatarUrl: user.avatarUrl || null,
-              }
-            : {
-                userId,
-                name: null,
-                username: null,
-                avatarUrl: null,
-              }),
-      );
-      patchList(queryClient, key, (list) => ({
-        ...list,
-        todos: list.todos.map((item) =>
-          item.id === todoId ? { ...item, assignees: next } : item,
-        ),
-      }));
-      return { previous };
-    },
-    onError: (_error, _body, context) => restore(context?.previous),
-    onSuccess: (data, body) => {
-      patchList(queryClient, key, (list) => ({
-        ...list,
-        todos: list.todos.map((item) =>
-          item.id === body.todoId
-            ? { ...item, assignees: data.assignees }
-            : item,
-        ),
-      }));
-    },
-  });
-
   const batch = useMutation({
     mutationFn: (body: {
       action: "complete" | "uncomplete" | "delete" | "move";
@@ -337,7 +286,6 @@ export function useTodoMutations(
     remove: remove.mutateAsync,
     move: move.mutateAsync,
     place: place.mutateAsync,
-    setAssignees: setAssignees.mutateAsync,
     batch: batch.mutateAsync,
     batchPending: batch.isPending,
   };

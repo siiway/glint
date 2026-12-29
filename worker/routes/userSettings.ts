@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import type { Bindings, Variables, UserSettings } from "../types";
 import { requireAuth } from "../auth";
-import { validShortcuts } from "../../shared/shortcuts";
+import { DEFAULT_KEYS, validShortcuts } from "../../shared/shortcuts";
 import { validPrefixes } from "../../shared/searchPrefixes";
 
 const userSettings = new Hono<{ Bindings: Bindings; Variables: Variables }>();
@@ -18,6 +18,18 @@ userSettings.get("/api/user/settings", requireAuth, async (c) => {
 userSettings.put("/api/user/settings", requireAuth, async (c) => {
   const session = c.get("session");
   const body = await c.req.json<Partial<UserSettings>>();
+  if (
+    "shortcuts" in body &&
+    body.shortcuts &&
+    typeof body.shortcuts === "object" &&
+    !Array.isArray(body.shortcuts)
+  ) {
+    const cleaned: Record<string, unknown> = {};
+    for (const [id, key] of Object.entries(body.shortcuts)) {
+      if (Object.hasOwn(DEFAULT_KEYS, id)) cleaned[id] = key;
+    }
+    body.shortcuts = cleaned as typeof body.shortcuts;
+  }
   const flags = [
     "collapse_completed",
     "focus_after_create",

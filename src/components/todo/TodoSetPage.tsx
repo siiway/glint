@@ -52,11 +52,11 @@ import { QuickAdd, type InsertTarget } from "./QuickAdd";
 import { SelectionBar } from "./SelectionBar";
 import { useContextMenu } from "../../hooks/useContextMenu";
 import { useShell } from "../shell/Shell";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { SetTransferDialog } from "../dialogs/SetTransferDialog";
 import { CreateSetDialog } from "../dialogs/CreateSetDialog";
 import { CommentsDialog } from "../dialogs/CommentsDialog";
 import { MoveTodoDialog } from "../dialogs/MoveTodoDialog";
-import { AssigneePicker } from "../dialogs/AssigneePicker";
 
 type DropTarget = { id: string; half: DropHalf };
 
@@ -85,8 +85,14 @@ function TodoList() {
     setId,
   );
   const { data: permissionsData } = usePermissions(spaceId, setId);
-  const { playCompletionSound } = useShell();
-  const mutations = useTodoMutations(spaceId, setId, user, playCompletionSound);
+  const {
+    playCompletionSound,
+    setTopbarActions,
+    setTopbarTitle,
+    setTopbarMeta,
+  } = useShell();
+  const isMobile = useIsMobile();
+  const mutations = useTodoMutations(spaceId, setId, playCompletionSound);
 
   const sets = useMemo(() => setsData?.sets ?? [], [setsData]);
   const currentSet = sets.find((set) => set.id === setId) ?? null;
@@ -140,7 +146,6 @@ function TodoList() {
   const [insertTarget, setInsertTarget] = useState<InsertTarget | null>(null);
   const [commentTodoId, setCommentTodoId] = useState<string | null>(null);
   const [moveTodoId, setMoveTodoId] = useState<string | null>(null);
-  const [assignTodoId, setAssignTodoId] = useState<string | null>(null);
   const [transferMode, setTransferMode] = useState<"import" | "export">(
     "import",
   );
@@ -474,9 +479,6 @@ function TodoList() {
       case "addChild":
         if (hasPerm("add_subtodos")) startInsert(todo, "child");
         break;
-      case "assign":
-        if (todo && hasPerm("assign_todos")) setAssignTodoId(todo.id);
-        break;
       case "comment":
         if (todo && hasPerm("comment")) setCommentTodoId(todo.id);
         break;
@@ -530,20 +532,6 @@ function TodoList() {
       case "complete":
         if (canToggle(todo)) mutations.toggle(todo);
         break;
-      case "assign_self": {
-        if (!user) break;
-        const assigned = todo.assignees.some((a) => a.userId === user.id);
-        const ids = assigned
-          ? todo.assignees
-              .filter((a) => a.userId !== user.id)
-              .map((a) => a.userId)
-          : [...todo.assignees.map((a) => a.userId), user.id];
-        void mutations.setAssignees({ todoId: todo.id, userIds: ids });
-        break;
-      }
-      case "assign":
-        setAssignTodoId(todo.id);
-        break;
       case "comment":
         setCommentTodoId(todo.id);
         break;
@@ -590,14 +578,10 @@ function TodoList() {
               canDelete: canDelete(todo),
               canMove:
                 sets.length > 1 && canEdit(todo) && hasPerm("create_todos"),
-              canAssign: hasPerm("assign_todos"),
               canComment: hasPerm("comment"),
               canAddChild: hasPerm("add_subtodos"),
               canAddSibling: hasPerm("create_todos"),
             }}
-            isAssignedToMe={
-              !!user && todo.assignees.some((a) => a.userId === user.id)
-            }
             draggable={!selectionMode && hasPerm("reorder_todos")}
             dragging={draggingId === todo.id}
             dropHalf={dropTarget?.id === todo.id ? dropTarget.half : null}
@@ -620,7 +604,6 @@ function TodoList() {
             }}
             onCancelEdit={() => setEditingId(null)}
             onAction={onAction}
-            onOpenAssignees={() => setAssignTodoId(todo.id)}
             onOpenComments={() => setCommentTodoId(todo.id)}
             menu={menu}
             onExpandAll={canExpand ? expandAll : undefined}
@@ -718,6 +701,79 @@ function TodoList() {
     </>
   );
 
+  const subtitle = settings.detailed_status
+    ? tp(t.todoItemCountDetailed, rootTodos.length, {
+        completed: completed.length,
+        incomplete: incomplete.length,
+      })
+    : tp(t.todoItemCount, rootTodos.length);
+
+  const listActions = (
+    <>
+      {isFetching && <Spinner size="extra-tiny" />}
+      <Button
+        appearance={selectionMode ? "primary" : "subtle"}
+        icon={<SelectAllOnRegular />}
+        aria-label={t.selectionMode}
+        title={t.selectionMode}
+        aria-pressed={selectionMode}
+        onClick={() => (selectionMode ? clearSelection() : setSelecting(true))}
+      />
+      <Button
+        appearance="subtle"
+        icon={<ArrowSyncRegular />}
+        aria-label={t.refreshList}
+        title={t.refreshList}
+        onClick={() => void refetch()}
+      />
+      {hasPerm("create_todos") && (
+        <Button
+          appearance="subtle"
+          icon={<ArrowImportRegular />}
+          aria-label={t.todoImport}
+          title={t.todoImport}
+          onClick={() => {
+            setTransferMode("import");
+            setTransferOpen(true);
+          }}
+        >
+          {isMobile ? null : t.todoImport}
+        </Button>
+      )}
+      {hasPerm("view_todos") && (
+        <Button
+          appearance="subtle"
+          icon={<ArrowExportRegular />}
+          aria-label={t.todoExport}
+          title={t.todoExport}
+          onClick={() => {
+            setTransferMode("export");
+            setTransferOpen(true);
+          }}
+        >
+          {isMobile ? null : t.todoExport}
+        </Button>
+      )}
+    </>
+  );
+
+  useEffect(() => {
+    if (!isMobile) return;
+    setTopbarActions(<div className="glint-topbar-actions">{listActions}</div>);
+    return () => setTopbarActions(null);
+  });
+
+  const setTitle = currentSet?.name ?? "";
+  useEffect(() => {
+    if (!isMobile || !setTitle) return;
+    setTopbarTitle(setTitle);
+    setTopbarMeta(subtitle);
+    return () => {
+      setTopbarTitle(null);
+      setTopbarMeta(null);
+    };
+  }, [isMobile, setTitle, subtitle, setTopbarTitle, setTopbarMeta]);
+
   if (setsLoading) {
     return (
       <div className="glint-center">
@@ -768,16 +824,8 @@ function TodoList() {
     );
   }
 
-  const subtitle = settings.detailed_status
-    ? tp(t.todoItemCountDetailed, rootTodos.length, {
-        completed: completed.length,
-        incomplete: incomplete.length,
-      })
-    : tp(t.todoItemCount, rootTodos.length);
-
   const commentTodo = todos.find((todo) => todo.id === commentTodoId) ?? null;
   const moveTodoItem = todos.find((todo) => todo.id === moveTodoId) ?? null;
-  const assignTodo = todos.find((todo) => todo.id === assignTodoId) ?? null;
 
   const allOnEmpty = (event: DragEvent<HTMLElement>) => {
     if (event.target !== event.currentTarget) return;
@@ -787,55 +835,15 @@ function TodoList() {
 
   return (
     <div className="glint-page-inner" ref={menuList} tabIndex={-1}>
-      <PageHeader
-        title={currentSet.name}
-        subtitle={subtitle}
-        actions={
-          <div className="glint-row glint-list-actions">
-            {isFetching && <Spinner size="extra-tiny" />}
-            <Button
-              appearance={selectionMode ? "primary" : "subtle"}
-              icon={<SelectAllOnRegular />}
-              aria-label={t.selectionMode}
-              title={t.selectionMode}
-              aria-pressed={selectionMode}
-              onClick={() =>
-                selectionMode ? clearSelection() : setSelecting(true)
-              }
-            />
-            <Button
-              appearance="subtle"
-              icon={<ArrowSyncRegular />}
-              aria-label={t.refreshList}
-              onClick={() => void refetch()}
-            />
-            {hasPerm("create_todos") && (
-              <Button
-                appearance="subtle"
-                icon={<ArrowImportRegular />}
-                onClick={() => {
-                  setTransferMode("import");
-                  setTransferOpen(true);
-                }}
-              >
-                {t.todoImport}
-              </Button>
-            )}
-            {hasPerm("view_todos") && (
-              <Button
-                appearance="subtle"
-                icon={<ArrowExportRegular />}
-                onClick={() => {
-                  setTransferMode("export");
-                  setTransferOpen(true);
-                }}
-              >
-                {t.todoExport}
-              </Button>
-            )}
-          </div>
-        }
-      />
+      {!isMobile && (
+        <PageHeader
+          title={currentSet.name}
+          subtitle={subtitle}
+          actions={
+            <div className="glint-row glint-list-actions">{listActions}</div>
+          }
+        />
+      )}
 
       {selected.size > 0 && (
         <SelectionBar
@@ -948,18 +956,6 @@ function TodoList() {
           }
         />
       )}
-
-      <AssigneePicker
-        open={!!assignTodo}
-        onClose={() => setAssignTodoId(null)}
-        todoTitle={assignTodo?.title}
-        teamId={spaceId}
-        assignees={assignTodo?.assignees ?? []}
-        onSave={async (userIds) => {
-          if (!assignTodo) return;
-          await mutations.setAssignees({ todoId: assignTodo.id, userIds });
-        }}
-      />
 
       <SetTransferDialog
         open={transferOpen}

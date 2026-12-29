@@ -49,7 +49,6 @@ function SignInFrame({ children }: { children: ReactNode }) {
 
           <ul className="glint-auth-points">
             <li>{t.authPointLists}</li>
-            <li>{t.authPointAssign}</li>
             <li>{t.authPointRealtime}</li>
           </ul>
         </section>

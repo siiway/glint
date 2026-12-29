@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 const MOBILE_BREAKPOINT = 768;
 
 const mobileQuery =
-  typeof window !== "undefined"
+  typeof window !== "undefined" && typeof window.matchMedia === "function"
     ? window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`)
     : null;
 

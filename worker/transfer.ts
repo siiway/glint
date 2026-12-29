@@ -22,9 +22,6 @@ export function renderMarkdown(nodes: TransferTodo[], depth = 0): string {
   const pad = "  ".repeat(depth);
   for (const node of nodes) {
     lines.push(`${pad}- [${node.completed ? "x" : " "}] ${node.title}`);
-    if (node.assigneeNames?.length) {
-      lines.push(`${pad}  > assigned: ${node.assigneeNames.join(", ")}`);
-    }
     for (const comment of node.comments ?? []) {
       lines.push(`${pad}  > ${comment}`);
     }
@@ -40,7 +37,6 @@ export async function buildTransferPayload(
   teamId: string,
   setId: string,
   includeComments: boolean,
-  nameMap: Record<string, string> = {},
 ): Promise<TransferPayload | null> {
   const set = await db
     .prepare("SELECT id, name FROM todo_sets WHERE id = ? AND team_id = ?")
@@ -54,25 +50,6 @@ export async function buildTransferPayload(
     )
     .bind(setId, teamId)
     .all();
-
-  // Map each todo id to the display names of its assignees (if the feature and
-  // any assignments exist). Names come from the caller-supplied nameMap.
-  const assigneeNamesByTodo: Record<string, string[]> = {};
-  if (Object.keys(nameMap).length > 0) {
-    const assigneeRows = await db
-      .prepare(
-        "SELECT todo_id, user_id FROM todo_assignees WHERE team_id = ? AND todo_id IN (SELECT id FROM todos WHERE set_id = ? AND team_id = ?)",
-      )
-      .bind(teamId, setId, teamId)
-      .all()
-      .catch(() => ({ results: [] as Record<string, unknown>[] }));
-    for (const row of assigneeRows.results) {
-      const todoId = row.todo_id as string;
-      const name = nameMap[row.user_id as string];
-      if (!name) continue;
-      (assigneeNamesByTodo[todoId] ??= []).push(name);
-    }
-  }
 
   const commentsMap: Record<string, string[]> = {};
   if (includeComments) {
@@ -96,7 +73,6 @@ export async function buildTransferPayload(
     byId.set(id, {
       title: row.title as string,
       completed: row.completed === 1,
-      assigneeNames: assigneeNamesByTodo[id],
       comments: commentsMap[id],
     });
     parentOf.set(id, (row.parent_id as string) || null);

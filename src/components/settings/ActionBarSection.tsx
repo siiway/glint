@@ -30,8 +30,6 @@ export function ActionBarSection({ spaceId }: { spaceId: string }) {
       add_subtodo: t.actionAddSubTodo,
       edit: t.edit,
       complete: t.actionMarkComplete,
-      assign_self: t.actionAssignSelf,
-      assign: t.actionAssign,
       comment: t.actionComments,
       move: t.actionMove,
       delete: t.delete,

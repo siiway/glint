@@ -144,11 +144,6 @@ async function main() {
   );
   await page.evaluate(() => localStorage.removeItem("glint_theme_mode"));
 
-  // Assigned
-  await page.goto(`${spacePath}/assigned`, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector(".glint-page-inner", { timeout: 15000 });
-  check("assigned page renders", true);
-
   // Sidebar resizer with the keyboard
   await page.goto(`${spacePath}/settings/preferences`, {
     waitUntil: "domcontentloaded",

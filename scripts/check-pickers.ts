@@ -20,27 +20,6 @@ await page.waitForURL(/\/space\//, { timeout: 15000 });
 await page.waitForSelector(".glint-todo", { timeout: 15000 });
 
 await page.locator(".glint-todo").first().click();
-await page.keyboard.press("a");
-await page.waitForTimeout(800);
-const popover = await page.evaluate(() => {
-  const panel = document.querySelector(".glint-assign-panel");
-  if (!panel) return null;
-  const surface = panel.closest(
-    "[role], .fui-PopoverSurface",
-  ) as HTMLElement | null;
-  const rect = (surface ?? panel).getBoundingClientRect();
-  return {
-    visible: rect.width > 0 && rect.height > 0,
-    rect: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
-    rows: document.querySelectorAll(".glint-assign-row").length,
-    focused: document.activeElement?.tagName,
-  };
-});
-console.log("assign popover", JSON.stringify(popover));
-
-await page.keyboard.press("Escape");
-await page.waitForTimeout(300);
-await page.locator(".glint-todo").first().click();
 await page.keyboard.press("c");
 await page.waitForTimeout(800);
 const comments = await page.evaluate(() => {
