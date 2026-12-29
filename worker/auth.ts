@@ -122,11 +122,20 @@ export async function refreshAccessToken(
 const TOKEN_REFRESH_WINDOW_MS = 5 * 60 * 1000; // refresh when < 5 min remaining
 
 declare const __GLINT_DEV_BYPASS__: boolean;
+declare const __GLINT_DEV_BYPASS_HOSTS__: string[];
 
 export function devSession(url: string): SessionData | null {
   if (typeof __GLINT_DEV_BYPASS__ === "undefined" || !__GLINT_DEV_BYPASS__)
     return null;
-  if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname))
+  const hostname = new URL(url).hostname;
+  const extra =
+    typeof __GLINT_DEV_BYPASS_HOSTS__ !== "undefined"
+      ? __GLINT_DEV_BYPASS_HOSTS__
+      : [];
+  if (
+    !["localhost", "127.0.0.1", "[::1]"].includes(hostname) &&
+    !extra.includes(hostname)
+  )
     return null;
   return {
     userId: "glint-local-dev",

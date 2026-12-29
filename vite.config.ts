@@ -13,6 +13,12 @@ export default defineConfig(({ command, isPreview }) => ({
     __GLINT_DEV_BYPASS__: JSON.stringify(
       command === "serve" && !isPreview && process.env.DEV_BYPASS === "true",
     ),
+    __GLINT_DEV_BYPASS_HOSTS__: JSON.stringify(
+      (process.env.DEV_BYPASS_HOSTS ?? "")
+        .split(",")
+        .map((host) => host.trim())
+        .filter(Boolean),
+    ),
   },
   plugins: [
     {
@@ -24,9 +30,12 @@ export default defineConfig(({ command, isPreview }) => ({
           host !== false &&
           host !== "localhost" &&
           host !== "127.0.0.1" &&
-          host !== "::1"
+          host !== "::1" &&
+          !process.env.DEV_BYPASS_HOSTS
         ) {
-          throw new Error("DEV_BYPASS requires a loopback server address");
+          throw new Error(
+            "DEV_BYPASS requires a loopback server address or DEV_BYPASS_HOSTS",
+          );
         }
       },
     },
@@ -44,6 +53,11 @@ export default defineConfig(({ command, isPreview }) => ({
     },
   ],
   server: {
-    allowedHosts: ["vite.krnl64.win"],
+    allowedHosts: [
+      "vite.krnl64.win",
+      ...(process.env.DEV_BYPASS_HOSTS?.split(",")
+        .map((host) => host.trim())
+        .filter(Boolean) ?? []),
+    ],
   },
 }));
