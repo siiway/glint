@@ -26,19 +26,55 @@ export function PreferencesSection() {
       collapse_completed: settings.collapse_completed ?? false,
       focus_after_create: settings.focus_after_create ?? true,
       focus_on_open: settings.focus_on_open ?? false,
+      add_todo_at_top: settings.add_todo_at_top ?? true,
+      search_all_sets: settings.search_all_sets ?? true,
       complete_sound_url:
         settings.complete_sound_url?.trim() || DEFAULT_COMPLETE_SOUND_URL,
     }),
     [settings],
   );
 
-  const {
-    draft: rawDraft,
-    setDraft,
-    reset,
-    dirty,
-  } = useDraft<UserSettings>(initial);
+  const { draft: rawDraft, setDraft, reset } = useDraft<UserSettings>(initial);
   const draft = rawDraft ?? initial;
+  const dirty = useMemo(() => {
+    const keys: Array<keyof UserSettings> = [
+      "keyboard_nav",
+      "collapse_completed",
+      "focus_after_create",
+      "focus_on_open",
+      "add_todo_at_top",
+      "search_all_sets",
+      "detailed_status",
+      "workspace_favicon",
+      "personal_avatar_icon",
+      "complete_sound_enabled",
+      "complete_sound_url",
+      "realtime_transport",
+    ];
+    return keys.some((key) => {
+      const a =
+        key === "complete_sound_url"
+          ? draft.complete_sound_url?.trim() || DEFAULT_COMPLETE_SOUND_URL
+          : key === "keyboard_nav"
+            ? draft.keyboard_nav !== false
+            : key === "focus_after_create"
+              ? draft.focus_after_create !== false
+              : key === "realtime_transport"
+                ? (draft.realtime_transport ?? "auto")
+                : Boolean(draft[key]);
+      const b =
+        key === "complete_sound_url"
+          ? initial.complete_sound_url?.trim() || DEFAULT_COMPLETE_SOUND_URL
+          : key === "keyboard_nav"
+            ? initial.keyboard_nav !== false
+            : key === "focus_after_create"
+              ? initial.focus_after_create !== false
+              : key === "realtime_transport"
+                ? (initial.realtime_transport ?? "auto")
+                : Boolean(initial[key]);
+      return a !== b;
+    });
+  }, [draft, initial]);
   const soundUrl = draft.complete_sound_url ?? DEFAULT_COMPLETE_SOUND_URL;
   const [busy, setBusy] = useState(false);
 
@@ -55,6 +91,8 @@ export function PreferencesSection() {
         collapse_completed: draft.collapse_completed ?? false,
         focus_after_create: draft.focus_after_create !== false,
         focus_on_open: draft.focus_on_open ?? false,
+        add_todo_at_top: draft.add_todo_at_top !== false,
+        search_all_sets: draft.search_all_sets !== false,
         realtime_transport: draft.realtime_transport ?? "auto",
       });
       notify.success(t.settingsSaveSuccess);
@@ -89,7 +127,24 @@ export function PreferencesSection() {
             onChange={(_, value) => set({ collapse_completed: value.checked })}
           />
         </SettingsRow>
-        <SettingsRow label={t.focusAfterCreate}>
+        <SettingsRow label={t.addTodoAtTop}>
+          <Switch
+            aria-label={t.addTodoAtTop}
+            checked={draft.add_todo_at_top !== false}
+            onChange={(_, value) => set({ add_todo_at_top: value.checked })}
+          />
+        </SettingsRow>
+        <SettingsRow label={t.searchAllSets}>
+          <Switch
+            aria-label={t.searchAllSets}
+            checked={draft.search_all_sets !== false}
+            onChange={(_, value) => set({ search_all_sets: value.checked })}
+          />
+        </SettingsRow>
+        <SettingsRow
+          label={t.focusAfterCreate}
+          description={t.focusAfterCreateHint}
+        >
           <Switch
             aria-label={t.focusAfterCreate}
             checked={draft.focus_after_create !== false}

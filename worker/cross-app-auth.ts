@@ -31,7 +31,7 @@ import { createMiddleware } from "hono/factory";
 import type { Context } from "hono";
 import type { Bindings, Variables, SessionData, TeamInfo } from "./types";
 import { getAppConfig } from "./config";
-import { getPrism, fetchUserTeams } from "./auth";
+import { getPrism, fetchOwnAvatarUrl, fetchUserTeams } from "./auth";
 
 export const USER_TEAMS_KV_PREFIX = "user-teams:";
 export const USER_TEAMS_KV_TTL = 3600; // 1 hour
@@ -181,7 +181,7 @@ export function requireCrossAppAuth(innerScope: string | string[]) {
         const userInfo = await prism.getUserInfo(token);
         preferredUsername = userInfo.preferred_username;
         displayName = userInfo.name;
-        avatarUrl = userInfo.picture;
+        avatarUrl = await fetchOwnAvatarUrl(prism, token, userInfo.picture);
       } catch {
         // Token may lack `profile` scope, or Prism may be unreachable —
         // either way, fall through with undefined fields.

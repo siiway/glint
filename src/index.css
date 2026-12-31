@@ -1482,3 +1482,27 @@ body {
     min-height: 38px;
   }
 }
+
+/* ── Command palette ─────────────────────────────────────────────────────── */
+
+.glint-palette-space-title,
+.glint-palette-set-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.glint-palette-badge {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--colorNeutralBackground4);
+  color: var(--colorNeutralForeground3);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.glint-palette-slash {
+  color: var(--colorNeutralForeground4);
+}

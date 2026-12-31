@@ -31,7 +31,7 @@ default, and applies before the first paint, so there is no flash.
 
 ## Search
 
-Click Search or press `Ctrl+K` / `⌘K`, or `/` outside a text field, to open the palette. It groups workspaces, lists in the current workspace, and actions separately, and hides the current workspace and the current list from the results. Actions include toggle light/dark theme, **Settings** and **Keyboard shortcuts**. Matching is case-insensitive and works with Chinese and English text. Use `↑` `↓` to select and `Enter` to open.
+Click Search or press `Ctrl+K` / `⌘K`, or `/` outside a text field, to open the palette. It groups workspaces, lists (in the current workspace, plus lists from other workspaces when **Search lists from other workspaces** is enabled), and actions separately, and hides the current workspace and the current list from the results. A personal workspace carries a badge in the workspace list. Lists from other workspaces show as folder icon, workspace avatar, `Workspace Name / List Name` (the slash is muted). Actions include toggle light/dark theme, **Settings** and **Keyboard shortcuts**. Matching is case-insensitive and works with Chinese and English text. Use `↑` `↓` to select and `Enter` to open.
 
 Prefix filters narrow the palette: `@` for workspaces, `#` for lists, `!` for actions. Change them in the shortcut sheet (`?`) — each is a single distinct ASCII punctuation character — or with the `search_prefixes` account setting; `{}` restores the defaults `@`, `#`, `!`.
 
@@ -100,13 +100,13 @@ Personal workspaces omit team IDs, member list creation rules and permission set
 
 When completion sounds are enabled, Glint preloads the audio after the page loads. Completing several todos in one batch plays it once.
 
-**Collapse completed** (off by default) starts the Split Completed Todos sections collapsed. **Focus after create** (on by default) keeps the cursor in the top quick-add input after creating a todo; turn it off to return focus to the new todo in the list. **Focus on open** (off by default) focuses the quick-add input whenever you switch lists. Custom shortcut keys and search prefixes are recorded in the shortcut sheet and saved in your account settings (`shortcuts`, `search_prefixes`; `{}` restores defaults).
+**Collapse completed** (off by default) starts the Split Completed Todos sections collapsed. **Add new todos at the top** (on by default) inserts quick-added top-level todos at the top of the list instead of the bottom. **Focus after create** (on by default) keeps the cursor in the top quick-add input after creating a todo; turn it off to return focus to the new todo in the list. **Focus on open** (off by default) focuses the quick-add input whenever you switch lists. Custom shortcut keys and search prefixes are recorded in the shortcut sheet and saved in your account settings (`shortcuts`, `search_prefixes`; `{}` restores defaults).
 
 Settings has its own section list on the left, each section its own URL:
 
 | Section       | What lives there                                                                                                                                                                                                                                  |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Preferences   | Keyboard bindings on/off, custom shortcuts and search prefixes, collapse completed, focus after create, focus on open, status detail, favicon behaviour, completion sound (default `https://ghsrc.wyf9.top/dl/todo-ding.mp3`), realtime transport |
+| Preferences   | Keyboard bindings on/off, custom shortcuts and search prefixes, collapse completed, add new todos at the top, focus after create, focus on open, search lists from other workspaces, status detail, favicon behaviour, completion sound (default `https://ghsrc.wyf9.top/dl/todo-ding.mp3`), realtime transport |
 | Quick actions | The per-person and per-workspace quick-action rows                                                                                                                                                                                                |
 | Branding      | Accent colour, default list name, read-only team ID                                                                                                                                                                                               |
 | Permissions   | The role/permission matrix, global or per list                                                                                                                                                                                                    |

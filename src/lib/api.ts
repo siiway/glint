@@ -135,7 +135,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
     createTodo: (
       teamId: string,
       setId: string,
-      body: { title: string; parentId?: string },
+      body: { title: string; parentId?: string; insertAt?: "top" | "bottom" },
     ) =>
       r<{ todo: Todo }>(
         `/teams/${encodeURIComponent(teamId)}/sets/${encodeURIComponent(setId)}/todos`,

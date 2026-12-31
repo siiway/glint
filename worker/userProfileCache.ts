@@ -112,6 +112,7 @@ export async function resolveUserProfiles(
         username?: string;
         display_name?: string;
         avatar_url?: string;
+        unproxied_avatar_url?: string;
       }>;
     }>("GET", `/api/oauth/me/team/${teamId}/members`, {
       token: session.accessToken,
@@ -122,7 +123,8 @@ export async function resolveUserProfiles(
     for (const m of members) {
       const name = m.display_name || m.username || m.user_id;
       const username = m.username || "";
-      const avatarUrl: string | null = m.avatar_url ?? null;
+      const avatarUrl: string | null =
+        m.unproxied_avatar_url ?? m.avatar_url ?? null;
 
       if (ttl > 0) {
         puts.push(

@@ -94,6 +94,7 @@ describe("QuickAdd duplicate title handling", () => {
       expect(api.createTodo).toHaveBeenCalledWith("space-1", "set-1", {
         title,
         parentId: parentId ?? undefined,
+        insertAt: parentId ? undefined : "top",
       });
       expect(input.value).toBe(title);
     },

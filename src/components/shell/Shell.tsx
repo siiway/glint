@@ -50,6 +50,7 @@ import { useCompletionSound } from "../../hooks/useCompletionSound";
 import { isHelpShortcut } from "../../utils/listKeys";
 import { useSets } from "../../hooks/useSets";
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { useUserSettings } from "../../hooks/useUserSettings";
 import { KeyboardHelp } from "../todo/KeyboardHelp";
 import { SetTree } from "./SetTree";
 import { SidebarResizer } from "./SidebarResizer";
@@ -229,6 +230,15 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const currentSpace = spaces.find((space) => space.id === spaceId) ?? null;
   const siteName = siteNameOf(useBranding());
+  const { settings } = useUserSettings();
+  const personalSpace = spaces.find((space) => space.kind === "personal");
+  const personalAvatar = settings.personal_avatar_icon
+    ? personalSpace?.avatarUrl
+    : undefined;
+  const spaceAvatar = (space: { kind: string; avatarUrl?: string }) =>
+    space.kind === "personal" && settings.personal_avatar_icon
+      ? (personalAvatar ?? user?.avatarUrl)
+      : space.avatarUrl;
 
   const openSet = (targetSetId: string) => {
     if (!spaceId) return;
@@ -269,7 +279,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <span className="glint-row">
         <Avatar
           name={space.name}
-          image={space.avatarUrl ? { src: space.avatarUrl } : undefined}
+          image={spaceAvatar(space) ? { src: spaceAvatar(space) } : undefined}
           size={24}
           shape="circular"
         />
@@ -296,8 +306,8 @@ export function Shell({ children }: { children: ReactNode }) {
               <Avatar
                 name={currentSpace?.name ?? siteName}
                 image={
-                  currentSpace?.avatarUrl
-                    ? { src: currentSpace.avatarUrl }
+                  currentSpace && spaceAvatar(currentSpace)
+                    ? { src: spaceAvatar(currentSpace) }
                     : undefined
                 }
                 size={28}

@@ -285,8 +285,11 @@ const zh: typeof en = {
   incompleteSection: "未完成 ({count})",
   selectionMode: "多选模式",
   collapseCompletedDefault: "默认收起已完成区域",
-  focusAfterCreate: "快速新建后继续输入下一条（关闭后聚焦新任务）",
+  focusAfterCreate: "快速新建后继续输入下一条",
+  focusAfterCreateHint: "关闭后聚焦新任务。",
   focusOnOpen: "进入分组时自动聚焦新建输入框",
+  addTodoAtTop: "新建待办显示在列表顶部",
+  searchAllSets: "搜索面板显示其他工作区的列表",
 
   // Global timezone
   settingsDefaultTimezone: "默认时区",

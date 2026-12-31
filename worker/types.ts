@@ -87,6 +87,10 @@ export type UserSettings = {
   collapse_completed?: boolean;
   focus_after_create?: boolean;
   focus_on_open?: boolean;
+  /** Whether quick-added todos go to the top of the list. Default true. */
+  add_todo_at_top?: boolean;
+  /** Whether the command palette also searches lists in other workspaces. Default true. */
+  search_all_sets?: boolean;
   /** Whether to play a sound when a todo is marked complete. */
   complete_sound_enabled?: boolean;
   /** URL of the sound file to play on completion when complete_sound_enabled. */

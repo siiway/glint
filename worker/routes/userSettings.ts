@@ -34,6 +34,8 @@ userSettings.put("/api/user/settings", requireAuth, async (c) => {
     "collapse_completed",
     "focus_after_create",
     "focus_on_open",
+    "add_todo_at_top",
+    "search_all_sets",
   ] as const;
   if (
     !body ||

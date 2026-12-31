@@ -4,6 +4,7 @@ import { getAppConfig, parseAllowedTeamIds } from "../config";
 import {
   getPrism,
   devSession,
+  fetchOwnAvatarUrl,
   fetchUserTeams,
   resolveSessionTtl,
   renewSessionIfExpiring,
@@ -91,6 +92,11 @@ auth.post("/api/auth/callback", async (c) => {
 
   const userInfo = await prism.getUserInfo(tokens.access_token);
   const teams = await fetchUserTeams(prism, tokens.access_token);
+  const avatarUrl = await fetchOwnAvatarUrl(
+    prism,
+    tokens.access_token,
+    userInfo.picture,
+  );
 
   // Detect whether this token was issued to an external app rather than to Glint.
   // Also store as the site service token when site:user:read was granted with offline_access.
@@ -134,7 +140,7 @@ auth.post("/api/auth/callback", async (c) => {
     userId: userInfo.sub,
     username: userInfo.preferred_username || userInfo.name || userInfo.sub,
     displayName: userInfo.name,
-    avatarUrl: userInfo.picture,
+    avatarUrl,
     accessToken: tokens.access_token,
     accessTokenExpiresAt: tokens.expires_in
       ? Date.now() + tokens.expires_in * 1000

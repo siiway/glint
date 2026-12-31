@@ -148,9 +148,10 @@ export const createTodo = async (c: Ctx): Promise<Response> => {
   const role = getTeamRole(session, teamId);
   if (!role) return c.json({ error: "Not a member of this team" }, 403);
 
-  const { title, parentId } = await c.req.json<{
+  const { title, parentId, insertAt } = await c.req.json<{
     title: string;
     parentId?: string;
+    insertAt?: "top" | "bottom";
   }>();
   const trimmedTitle = title?.trim();
   if (!trimmedTitle) return c.json({ error: "Title is required" }, 400);
@@ -191,16 +192,28 @@ export const createTodo = async (c: Ctx): Promise<Response> => {
     );
   }
 
-  const maxRow = await c.env.DB.prepare(
-    `SELECT COALESCE(MAX(sort_order), 0) as m FROM todos WHERE ${
-      parentId ? "parent_id = ?" : "set_id = ? AND parent_id IS NULL"
-    } AND team_id = ?`,
-  )
-    .bind(parentId ?? setId, teamId)
-    .first<{ m: number }>();
-
   const id = crypto.randomUUID();
-  const sortOrder = (maxRow?.m ?? 0) + 1;
+  let sortOrder: number;
+  if (insertAt === "top") {
+    const scope = parentId
+      ? "parent_id = ? AND team_id = ?"
+      : "set_id = ? AND parent_id IS NULL AND team_id = ?";
+    await c.env.DB.prepare(
+      `UPDATE todos SET sort_order = sort_order + 1 WHERE ${scope}`,
+    )
+      .bind(parentId ?? setId, teamId)
+      .run();
+    sortOrder = 1;
+  } else {
+    const maxRow = await c.env.DB.prepare(
+      `SELECT COALESCE(MAX(sort_order), 0) as m FROM todos WHERE ${
+        parentId ? "parent_id = ?" : "set_id = ? AND parent_id IS NULL"
+      } AND team_id = ?`,
+    )
+      .bind(parentId ?? setId, teamId)
+      .first<{ m: number }>();
+    sortOrder = (maxRow?.m ?? 0) + 1;
+  }
   const now = new Date().toISOString();
 
   await c.env.DB.prepare(

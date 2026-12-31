@@ -13,7 +13,10 @@ import {
 } from "@siiway/ui-react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Avatar } from "@fluentui/react-components";
+import { useQueries } from "@tanstack/react-query";
 import { useSets } from "../../hooks/useSets";
+import { api } from "../../lib/client";
+import { queryKeys } from "../../lib/queryKeys";
 import { useSpaces } from "../../hooks/useSpaces";
 import { useI18n } from "../../i18n";
 import { useShell } from "./Shell";
@@ -58,15 +61,74 @@ export function CommandPalette({
       data: () => navigate(`${base}/set/${encodeURIComponent(set.id)}`),
     }));
 
+  const searchAll = settings.search_all_sets !== false;
+  const otherSpaces = spaces.filter((space) => space.id !== spaceId);
+  const otherSetQueries = useQueries({
+    queries: otherSpaces.map((space) => ({
+      queryKey: queryKeys.sets(space.id),
+      queryFn: () => api.listSets(space.id),
+      enabled: open && searchAll,
+      staleTime: 30_000,
+      retry: false,
+    })),
+  });
+  const otherSets: PaletteItem[] = searchAll
+    ? otherSpaces.flatMap((space, index) => {
+        const list = otherSetQueries[index]?.data?.sets ?? [];
+        return list
+          .filter(
+            (set) => matches(set.name, needle) || matches(space.name, needle),
+          )
+          .map((set) => ({
+            id: `other-set:${space.id}:${set.id}`,
+            icon: <FolderRegular />,
+            title: (
+              <span className="glint-palette-set-title">
+                <Avatar
+                  name={space.name}
+                  image={space.avatarUrl ? { src: space.avatarUrl } : undefined}
+                  size={16}
+                  shape="circular"
+                />
+                <span>{space.name}</span>
+                <span className="glint-palette-slash" aria-hidden>
+                  /
+                </span>
+                <span>{set.name}</span>
+              </span>
+            ),
+            data: () =>
+              navigate(
+                `/space/${encodeURIComponent(space.id)}/set/${encodeURIComponent(set.id)}`,
+              ),
+          }));
+      })
+    : [];
+
   const workspaces: PaletteItem[] = spaces
     .filter((space) => space.id !== spaceId && matches(space.name, needle))
     .map((space) => ({
       id: `space:${space.id}`,
-      title: space.name,
+      title: (
+        <span className="glint-palette-space-title">
+          <span>{space.name}</span>
+          {space.kind === "personal" && (
+            <span className="glint-palette-badge">{t.selectSpacePersonal}</span>
+          )}
+        </span>
+      ),
       icon: (
         <Avatar
           name={space.name}
-          image={space.avatarUrl ? { src: space.avatarUrl } : undefined}
+          image={
+            space.kind === "personal" && settings.personal_avatar_icon
+              ? space.avatarUrl
+                ? { src: space.avatarUrl }
+                : undefined
+              : space.avatarUrl
+                ? { src: space.avatarUrl }
+                : undefined
+          }
           size={24}
           shape="circular"
         />
@@ -105,7 +167,11 @@ export function CommandPalette({
     }));
 
   const groups = [
-    { id: "sets", label: `${t.cmdGroupSets}  ${prefixes.sets}`, items: sets },
+    {
+      id: "sets",
+      label: `${t.cmdGroupSets}  ${prefixes.sets}`,
+      items: [...sets, ...otherSets],
+    },
     {
       id: "spaces",
       label: `${t.cmdGroupSpaces}  ${prefixes.spaces}`,
@@ -117,7 +183,9 @@ export function CommandPalette({
       items: actions,
     },
   ].filter((group) => !scope || scope === group.id);
-  const loading = isLoading && (!scope || scope === "sets");
+  const loading =
+    (isLoading || otherSetQueries.some((query) => query.isLoading)) &&
+    (!scope || scope === "sets");
 
   return (
     <ListSearch

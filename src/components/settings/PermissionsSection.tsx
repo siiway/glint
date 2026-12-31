@@ -8,7 +8,6 @@ import {
   SettingsToast,
   SettingsTable,
   Select,
-  useConfirm,
   useToastMessage,
 } from "@siiway/ui-react";
 import { useI18n } from "../../i18n";
@@ -33,7 +32,6 @@ function sameMatrix(
 export function PermissionsSection({ spaceId }: { spaceId: string }) {
   const { t, tf } = useI18n();
   const queryClient = useQueryClient();
-  const { confirm, confirmDialog } = useConfirm();
   const { message, showMsg } = useToastMessage();
 
   const { data, isLoading } = useQuery({
@@ -66,6 +64,13 @@ export function PermissionsSection({ spaceId }: { spaceId: string }) {
     member: { ...storedEffective.member, ...edits[scopeKey]?.member },
   };
 
+  const canManage = data?.role === "owner" || data?.role === "co-owner";
+  const keys = (data?.keys ?? []) as string[];
+  const defaultEffective = scope === "global" ? data?.defaults : data?.global;
+  const isDefault =
+    !!defaultEffective && sameMatrix(effective, defaultEffective, keys);
+  const dirty = !sameMatrix(effective, storedEffective, keys);
+
   const saving = useMutation({
     mutationFn: async (variables: {
       scopeKey: string;
@@ -95,23 +100,6 @@ export function PermissionsSection({ spaceId }: { spaceId: string }) {
     onError: () => showMsg("error", t.saveFailed),
   });
 
-  const resetting = useMutation({
-    mutationFn: (target: string) => api.resetPermissions(spaceId, target),
-    onSuccess: async (_, target) => {
-      await queryClient.invalidateQueries({
-        queryKey: queryKeys.permissions(spaceId),
-      });
-      setEdits((prev) => {
-        if (!(target in prev)) return prev;
-        const next = { ...prev };
-        delete next[target];
-        return next;
-      });
-      showMsg("success", t.settingsSaveSuccess);
-    },
-    onError: () => showMsg("error", t.saveFailed),
-  });
-
   if (isLoading || !data) {
     return (
       <div className="glint-center">
@@ -120,11 +108,24 @@ export function PermissionsSection({ spaceId }: { spaceId: string }) {
     );
   }
 
-  const canManage = data.role === "owner" || data.role === "co-owner";
-  const keys = data.keys as string[];
-  const defaultEffective = scope === "global" ? data.defaults : data.global;
-  const isDefault = sameMatrix(effective, defaultEffective, keys);
-  const dirty = !sameMatrix(effective, storedEffective, keys);
+  const resetToDefaults = () => {
+    if (!defaultEffective) return;
+    const changes: Record<string, Record<string, boolean>> = {};
+    for (const role of ROLES) {
+      const diff: Record<string, boolean> = {};
+      for (const key of keys) {
+        const value = Boolean(defaultEffective[role]?.[key]);
+        if (value !== Boolean(storedEffective[role]?.[key])) diff[key] = value;
+      }
+      if (Object.keys(diff).length > 0) changes[role] = diff;
+    }
+    setEdits((prev) => {
+      const next = { ...prev };
+      if (Object.keys(changes).length === 0) delete next[scopeKey];
+      else next[scopeKey] = changes as PermissionsMatrix;
+      return next;
+    });
+  };
 
   const toggle = (role: string, key: string) => {
     setEdits((prev) => {
@@ -193,9 +194,7 @@ export function PermissionsSection({ spaceId }: { spaceId: string }) {
                     <td key={role}>
                       <Switch
                         checked={effective[role]?.[key] ?? false}
-                        disabled={
-                          !canManage || saving.isPending || resetting.isPending
-                        }
+                        disabled={!canManage || saving.isPending}
                         aria-label={`${label(key)} ${role}`}
                         onChange={() => toggle(role, key)}
                       />
@@ -209,28 +208,14 @@ export function PermissionsSection({ spaceId }: { spaceId: string }) {
         <div className="glint-section-foot">
           <Button
             appearance="secondary"
-            disabled={
-              !canManage || isDefault || resetting.isPending || saving.isPending
-            }
-            onClick={() => {
-              const target = scopeKey;
-              void (async () => {
-                const ok = await confirm({
-                  title: t.permissionsReset,
-                  body: t.confirmResetPermissions,
-                  confirmLabel: t.permissionsReset,
-                });
-                if (ok) resetting.mutate(target);
-              })();
-            }}
+            disabled={!canManage || isDefault || saving.isPending}
+            onClick={resetToDefaults}
           >
             {t.permissionsReset}
           </Button>
           <Button
             appearance="primary"
-            disabled={
-              !canManage || !dirty || saving.isPending || resetting.isPending
-            }
+            disabled={!canManage || !dirty || saving.isPending}
             icon={saving.isPending ? <Spinner size="tiny" /> : undefined}
             onClick={() => {
               const permissions: {
@@ -254,8 +239,6 @@ export function PermissionsSection({ spaceId }: { spaceId: string }) {
           </Button>
         </div>
       </SettingsCard>
-
-      {confirmDialog}
     </SettingsPage>
   );
 }

@@ -15,6 +15,7 @@ import { ApiError } from "../../lib/http";
 import { useNotify } from "../../lib/toast";
 import { queryKeys } from "../../lib/queryKeys";
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { useUserSettings } from "../../hooks/useUserSettings";
 import type { Todo } from "../../types";
 
 export type InsertTarget = {
@@ -43,6 +44,8 @@ export function QuickAdd({
   const { t } = useI18n();
   const notify = useNotify();
   const isMobile = useIsMobile();
+  const { settings } = useUserSettings();
+  const insertAtTop = settings.add_todo_at_top !== false;
   const { spaceId = "", setId = "" } = useParams<{
     spaceId: string;
     setId: string;
@@ -66,6 +69,7 @@ export function QuickAdd({
       const created = await api.createTodo(spaceId, setId, {
         title,
         parentId: target.parentId ?? undefined,
+        insertAt: target.parentId || !insertAtTop ? undefined : "top",
       });
       return created.todo;
     },

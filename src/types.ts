@@ -156,6 +156,8 @@ export type UserSettings = {
   collapse_completed?: boolean;
   focus_after_create?: boolean;
   focus_on_open?: boolean;
+  add_todo_at_top?: boolean;
+  search_all_sets?: boolean;
 };
 
 export type RealtimeEvent =

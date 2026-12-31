@@ -47,7 +47,6 @@ export function ActionBarSection({ spaceId }: { spaceId: string }) {
     return { saved, keys: saved ?? BUILTIN_SITE_DEFAULT };
   });
   const [savingUser, setSavingUser] = useState(false);
-  const [resettingUser, setResettingUser] = useState(false);
 
   const wsSaved = ws.saved;
   const userDefault = wsSaved ?? siteDefault;
@@ -70,7 +69,9 @@ export function ActionBarSection({ spaceId }: { spaceId: string }) {
   const saveUser = async () => {
     setSavingUser(true);
     try {
-      await update({ action_bar: userIsDefault ? null : userKeys });
+      await update({
+        action_bar: sameKeys(userKeys, userDefault) ? null : userKeys,
+      });
       setUserKeys(null);
       notify.success(t.settingsSaveSuccess);
     } catch {
@@ -80,25 +81,12 @@ export function ActionBarSection({ spaceId }: { spaceId: string }) {
     }
   };
 
-  const resetUser = async () => {
-    if (!fromServer) {
-      setUserKeys(null);
-      return;
-    }
-    setResettingUser(true);
-    try {
-      await update({ action_bar: null });
-      setUserKeys(null);
-    } catch {
-      notify.error(t.saveFailed);
-    } finally {
-      setResettingUser(false);
-    }
+  const resetUser = () => {
+    setUserKeys(userDefault);
   };
 
   const resetWorkspace = () => {
-    clearWorkspaceActionBar(spaceId);
-    setWs({ saved: null, keys: siteDefault });
+    setWs((prev) => ({ ...prev, keys: siteDefault }));
   };
 
   const saveWorkspace = () => {
@@ -123,7 +111,7 @@ export function ActionBarSection({ spaceId }: { spaceId: string }) {
               key={key}
               label={labels[key]}
               checked={userKeys.includes(key)}
-              disabled={savingUser || resettingUser}
+              disabled={savingUser}
               onChange={() => {
                 const next = toggle(userKeys, key);
                 setUserKeys(sameKeys(next, userSource) ? null : next);
@@ -134,14 +122,14 @@ export function ActionBarSection({ spaceId }: { spaceId: string }) {
         <div className="glint-section-foot">
           <Button
             appearance="secondary"
-            disabled={userIsDefault || savingUser || resettingUser}
-            onClick={() => void resetUser()}
+            disabled={userIsDefault || savingUser}
+            onClick={resetUser}
           >
             {t.actionBarResetUser}
           </Button>
           <Button
             appearance="primary"
-            disabled={!userDirty || savingUser || resettingUser}
+            disabled={!userDirty || savingUser}
             icon={savingUser ? <Spinner size="tiny" /> : undefined}
             onClick={() => void saveUser()}
           >

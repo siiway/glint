@@ -25,6 +25,8 @@
     "collapse_completed": false,
     "focus_after_create": true,
     "focus_on_open": false,
+    "add_todo_at_top": true,
+    "search_all_sets": true,
     "shortcuts": {},
     "search_prefixes": { "spaces": "@", "sets": "#", "actions": "!" }
   }
@@ -46,6 +48,8 @@
 | `collapse_completed`     | boolean                   | 为 `true` 时，「分离已完成待办」的区域初始处于折叠状态。默认 `false`。                                                                                                                                        |
 | `focus_after_create`     | boolean                   | 为 `true` 时，顶部快速新建后焦点留在输入框中以便继续输入；为 `false` 时焦点回到列表中的新任务。默认 `true`。                                                                                                  |
 | `focus_on_open`          | boolean                   | 为 `true` 时，切换列表自动聚焦顶部快速新建输入框。默认 `false`。                                                                                                                                              |
+| `add_todo_at_top`        | boolean                   | 为 `true` 时，快速新建的顶级待办插入列表顶部而非底部。默认 `true`。                                                                                                                                           |
+| `search_all_sets`        | boolean                   | 为 `true` 时，搜索面板同时显示其他工作区的列表。默认 `true`。                                                                                                                                                  |
 | `shortcuts`              | object                    | 列表快捷键的部分覆盖对象。键名：`prev`、`next`、`first`、`last`、`toggle`、`edit`、`create`、`addAfter`、`addChild`、`comment`、`move`、`delete`、`select`、`prevSet`、`nextSet`。`{}` 恢复默认值。 |
 | `search_prefixes`        | object                    | 搜索面板的前缀字符：`{ spaces, sets, actions }`，每项为一个互不相同的 ASCII 标点符号。默认值：`@`、`#`、`!`。`{}` 恢复默认值。                                                                                |
 
@@ -75,6 +79,8 @@
   "collapse_completed": true,
   "focus_after_create": false,
   "focus_on_open": true,
+  "add_todo_at_top": false,
+  "search_all_sets": false,
   "shortcuts": { "toggle": "t", "delete": "y" },
   "search_prefixes": { "spaces": "%", "sets": "#", "actions": "!" }
 }
@@ -96,6 +102,8 @@
 | `collapse_completed`     | 布尔值。                                                                                                                                                                                                                |
 | `focus_after_create`     | 布尔值。                                                                                                                                                                                                                |
 | `focus_on_open`          | 布尔值。                                                                                                                                                                                                                |
+| `add_todo_at_top`        | 布尔值。                                                                                                                                                                                                                |
+| `search_all_sets`        | 布尔值。                                                                                                                                                                                                                |
 | `shortcuts`              | 快捷键覆盖对象（部分键位）；每个键为 `prev`、`next`、`first`、`last`、`toggle`、`edit`、`create`、`addAfter`、`addChild`、`comment`、`move`、`delete`、`select`、`prevSet`、`nextSet` 之一。`{}` 恢复默认值。 |
 | `search_prefixes`        | 包含 `spaces`、`sets`、`actions` 的对象；每项为一个互不相同的 ASCII 标点符号（默认 `@`、`#`、`!`）。`{}` 恢复默认值。                                                                                                   |
 

@@ -298,9 +298,11 @@ export default {
   incompleteSection: "Incomplete ({count})",
   selectionMode: "Multi-select mode",
   collapseCompletedDefault: "Collapse completed todos by default",
-  focusAfterCreate:
-    "Keep typing after quick add (turn off to focus the new todo)",
+  focusAfterCreate: "Keep typing after quick add",
+  focusAfterCreateHint: "Turn off to focus the new todo.",
   focusOnOpen: "Focus quick add when opening a list",
+  addTodoAtTop: "Show new todos at the top of the list",
+  searchAllSets: "Search lists from other workspaces in the command palette",
 
   // Global timezone
   settingsDefaultTimezone: "Default Timezone",
