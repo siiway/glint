@@ -73,11 +73,9 @@ export function getPrism(config: AppConfig) {
 }
 
 /**
- * Prism's OIDC `picture` claim is rewritten to a Prism-hosted proxy URL
- * (`/api/proxy/image/<id>`), which may be unreachable from Glint's users or
- * expire when the Prism-side mapping is pruned. The profile resource API
- * (`/api/oauth/me/profile`) also exposes the original avatar URL, so prefer
- * that and fall back to the `picture` claim.
+ * Resolve the calling user's Prism-hosted (proxied) avatar URL. The profile
+ * resource API exposes `avatar_url` already routed through Prism's image
+ * proxy; fall back to the OIDC `picture` claim when unavailable.
  */
 export async function fetchOwnAvatarUrl(
   prism: PrismClient,
@@ -87,14 +85,8 @@ export async function fetchOwnAvatarUrl(
   try {
     const profile = await prism.request<{
       avatar_url?: string | null;
-      unproxied_avatar_url?: string | null;
     }>("GET", "/api/oauth/me/profile", { token: accessToken });
-    return (
-      profile.unproxied_avatar_url ??
-      profile.avatar_url ??
-      fallback ??
-      undefined
-    );
+    return profile.avatar_url ?? fallback ?? undefined;
   } catch {
     return fallback;
   }
@@ -111,7 +103,7 @@ export async function fetchUserTeams(
         id: t.id,
         name: t.name,
         role: (t.role as TeamRole) ?? "member",
-        avatarUrl: t.unproxied_avatar_url ?? t.avatar_url ?? undefined,
+        avatarUrl: t.avatar_url ?? undefined,
       };
     });
   } catch {
